@@ -7,6 +7,9 @@ use Aaix\StripePayments\Payment\Payment;
 use Aaix\StripePayments\Payment\PaymentClaim;
 use Aaix\StripePayments\Payment\PaymentRepository;
 use Aaix\StripePayments\Payment\PaymentStatus;
+use Aaix\StripePayments\PaymentMethod\StripeMethodCatalog;
+use Aaix\StripePayments\Subscription\SubscriptionOrderDetector;
+use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPageLoadedEvent;
@@ -22,6 +25,8 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
     public function __construct(
         private CheckoutConfigProvider $config,
         private PaymentRepository $payments,
+        private StripeMethodCatalog $catalog,
+        private SubscriptionOrderDetector $subscriptionOrders,
     ) {
     }
 
@@ -29,6 +34,7 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
     {
         return [
             CheckoutConfirmPageLoadedEvent::class => 'onConfirm',
+            'subscription.' . CheckoutConfirmPageLoadedEvent::class => 'onConfirm',
             AccountEditOrderPageLoadedEvent::class => 'onEditOrder',
             CheckoutFinishPageLoadedEvent::class => 'onFinish',
         ];
@@ -47,6 +53,9 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
     public function onEditOrder(AccountEditOrderPageLoadedEvent $event): void
     {
         $page = $event->getPage();
+        if ($this->subscriptionOrders->isSubscriptionOrder($page->getOrder(), $event->getSalesChannelContext())) {
+            $page->setPaymentMethods($page->getPaymentMethods()->filter($this->mayRenewSubscription(...)));
+        }
         $this->addConfig($page, $this->config->forOrder($page->getPaymentMethods(), $page->getOrder(), $event->getSalesChannelContext()));
         $payments = $this->payments->forOrder($page->getOrder()->getId());
         $amountDue = MinorUnits::fromAmount($page->getOrder()->getAmountTotal(), $payments[0]->currency ?? '');
@@ -59,6 +68,11 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
     {
         $page = $event->getPage();
         $this->addPayment($page, $this->payments->forOrder($page->getOrder()->getId())[0] ?? null);
+    }
+
+    private function mayRenewSubscription(PaymentMethodEntity $paymentMethod): bool
+    {
+        return $this->catalog->findByTechnicalName($paymentMethod->getTechnicalName())?->isReusable ?? true;
     }
 
     /**

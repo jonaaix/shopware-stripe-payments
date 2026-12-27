@@ -31,6 +31,17 @@ final class StripeMethodCatalog
             : null;
     }
 
+    public function findByPaymentMethodId(string $paymentMethodId): ?StripeMethod
+    {
+        foreach ($this->all() as $method) {
+            if ($method->paymentMethodId() === $paymentMethodId) {
+                return $method;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * @return list<StripeMethod>
      */
@@ -50,10 +61,10 @@ final class StripeMethodCatalog
                     'pt' => 'Cartão de crédito ou débito',
                     'ro' => 'Card de credit sau debit',
                     'tr' => 'Kredi veya banka kartı',
-                ], collectsDetails: true),
-            new StripeMethod('apple_pay', ['en' => 'Apple Pay'], collectsDetails: true, wallet: 'applePay'),
-            new StripeMethod('google_pay', ['en' => 'Google Pay'], collectsDetails: true, wallet: 'googlePay'),
-            new StripeMethod('link', ['en' => 'Link'], collectsDetails: true, wallet: 'link'),
+                ], collectsDetails: true, isReusable: true),
+            new StripeMethod('apple_pay', ['en' => 'Apple Pay'], collectsDetails: true, wallet: 'applePay', isReusable: true),
+            new StripeMethod('google_pay', ['en' => 'Google Pay'], collectsDetails: true, wallet: 'googlePay', isReusable: true),
+            new StripeMethod('link', ['en' => 'Link'], collectsDetails: true, wallet: 'link', isReusable: true),
             new StripeMethod('sepa_debit', [
                     'en' => 'SEPA Direct Debit',
                     'de' => 'SEPA-Lastschrift',
@@ -67,19 +78,19 @@ final class StripeMethodCatalog
                     'pt' => 'Débito direto SEPA',
                     'ro' => 'Debit direct SEPA',
                     'tr' => 'SEPA otomatik ödeme',
-                ], collectsDetails: true, currencies: ['EUR']),
-            new StripeMethod('paypal', ['en' => 'PayPal'], currencies: ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'NOK', 'NZD', 'PLN', 'SEK', 'SGD', 'USD']),
+                ], collectsDetails: true, currencies: ['EUR'], isReusable: true),
+            new StripeMethod('paypal', ['en' => 'PayPal'], currencies: ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'NOK', 'NZD', 'PLN', 'SEK', 'SGD', 'USD'], isReusable: true),
             new StripeMethod('klarna', ['en' => 'Klarna'], currencies: ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'NOK', 'NZD', 'PLN', 'RON', 'SEK', 'USD'], countries: ['AT', 'AU', 'BE', 'CA', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'GR', 'IE', 'IT', 'NL', 'NO', 'NZ', 'PL', 'PT', 'RO', 'SE', 'US']),
             new StripeMethod('billie', ['en' => 'Billie'], currencies: ['CHF', 'DKK', 'EUR', 'GBP', 'NOK', 'SEK'], countries: ['AT', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'NL', 'NO', 'SE'], companiesOnly: true),
             new StripeMethod('customer_balance', ['en' => 'Bank transfer', 'de' => 'Banküberweisung'], currencies: ['EUR']),
-            new StripeMethod('ideal', ['en' => 'iDEAL | Wero'], currencies: ['EUR'], countries: ['NL']),
+            new StripeMethod('ideal', ['en' => 'iDEAL | Wero'], currencies: ['EUR'], countries: ['NL'], isReusable: true),
             new StripeMethod('bancontact', ['en' => 'Bancontact'], currencies: ['EUR'], countries: ['BE']),
             new StripeMethod('eps', ['en' => 'EPS'], currencies: ['EUR'], countries: ['AT']),
             new StripeMethod('p24', ['en' => 'Przelewy24'], currencies: ['EUR', 'PLN'], countries: ['PL']),
             new StripeMethod('blik', ['en' => 'BLIK'], collectsDetails: true, currencies: ['PLN'], countries: ['PL']),
             new StripeMethod('twint', ['en' => 'TWINT'], currencies: ['CHF'], countries: ['CH']),
-            new StripeMethod('amazon_pay', ['en' => 'Amazon Pay'], currencies: ['USD']),
-            new StripeMethod('revolut_pay', ['en' => 'Revolut Pay'], currencies: ['EUR', 'GBP', 'RON', 'HUF', 'PLN', 'DKK'], countries: [...self::EU_COUNTRIES, 'GB']),
+            new StripeMethod('amazon_pay', ['en' => 'Amazon Pay'], currencies: ['USD'], isReusable: true),
+            new StripeMethod('revolut_pay', ['en' => 'Revolut Pay'], currencies: ['EUR', 'GBP', 'RON', 'HUF', 'PLN', 'DKK'], countries: [...self::EU_COUNTRIES, 'GB'], isReusable: true),
             new StripeMethod('pay_by_bank', ['en' => 'Pay by Bank', 'de' => 'Bank-Login'], currencies: ['EUR', 'GBP'], countries: ['FI', 'IE', 'GB']),
             new StripeMethod('multibanco', ['en' => 'Multibanco'], currencies: ['EUR'], countries: ['PT']),
             new StripeMethod('mb_way', ['en' => 'MB WAY'], collectsDetails: true, currencies: ['EUR'], countries: ['PT']),
@@ -90,17 +101,17 @@ final class StripeMethodCatalog
             new StripeMethod('sequra', ['en' => 'SeQura'], collectsDetails: true, currencies: ['EUR'], countries: ['ES', 'FR', 'IT', 'PT']),
             new StripeMethod('mobilepay', ['en' => 'MobilePay'], currencies: ['DKK', 'EUR', 'NOK', 'SEK'], countries: ['DK', 'FI']),
             new StripeMethod('swish', ['en' => 'Swish'], currencies: ['SEK'], countries: ['SE']),
-            new StripeMethod('bacs_debit', ['en' => 'Bacs Direct Debit'], collectsDetails: true, currencies: ['GBP'], countries: ['GB']),
+            new StripeMethod('bacs_debit', ['en' => 'Bacs Direct Debit'], collectsDetails: true, currencies: ['GBP'], countries: ['GB'], isReusable: true),
             new StripeMethod('afterpay_clearpay', ['en' => 'Afterpay / Clearpay'], currencies: ['AUD', 'CAD', 'NZD', 'GBP', 'USD'], countries: ['AU', 'CA', 'NZ', 'GB', 'US']),
             new StripeMethod('affirm', ['en' => 'Affirm'], currencies: ['CAD', 'USD'], countries: ['CA', 'US']),
-            new StripeMethod('cashapp', ['en' => 'Cash App Pay'], currencies: ['USD'], countries: ['US']),
+            new StripeMethod('cashapp', ['en' => 'Cash App Pay'], currencies: ['USD'], countries: ['US'], isReusable: true),
             new StripeMethod('zip', ['en' => 'Zip'], collectsDetails: true, currencies: ['AUD', 'USD'], countries: ['AU', 'US']),
             new StripeMethod('sunbit', ['en' => 'Sunbit'], collectsDetails: true, currencies: ['USD'], countries: ['US']),
-            new StripeMethod('us_bank_account', ['en' => 'ACH Direct Debit'], collectsDetails: true, currencies: ['USD'], countries: ['US']),
+            new StripeMethod('us_bank_account', ['en' => 'ACH Direct Debit'], collectsDetails: true, currencies: ['USD'], countries: ['US'], isReusable: true),
             new StripeMethod('crypto', ['en' => 'Stablecoins'], collectsDetails: true, currencies: ['USD']),
-            new StripeMethod('au_becs_debit', ['en' => 'BECS Direct Debit'], collectsDetails: true, currencies: ['AUD'], countries: ['AU']),
+            new StripeMethod('au_becs_debit', ['en' => 'BECS Direct Debit'], collectsDetails: true, currencies: ['AUD'], countries: ['AU'], isReusable: true),
             new StripeMethod('payto', ['en' => 'PayTo'], collectsDetails: true, currencies: ['AUD'], countries: ['AU']),
-            new StripeMethod('nz_bank_account', ['en' => 'New Zealand BECS Direct Debit'], collectsDetails: true, currencies: ['NZD'], countries: ['NZ']),
+            new StripeMethod('nz_bank_account', ['en' => 'New Zealand BECS Direct Debit'], collectsDetails: true, currencies: ['NZD'], countries: ['NZ'], isReusable: true),
             new StripeMethod('alipay', ['en' => 'Alipay'], currencies: ['AUD', 'CAD', 'CNY', 'EUR', 'GBP', 'HKD', 'JPY', 'MYR', 'NZD', 'SGD', 'USD']),
             new StripeMethod('wechat_pay', ['en' => 'WeChat Pay'], currencies: ['AUD', 'CAD', 'CHF', 'CNY', 'DKK', 'EUR', 'GBP', 'HKD', 'JPY', 'NOK', 'SEK', 'SGD', 'USD']),
             new StripeMethod('grabpay', ['en' => 'GrabPay'], currencies: ['MYR', 'SGD'], countries: ['MY', 'SG']),

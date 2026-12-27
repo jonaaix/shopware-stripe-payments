@@ -18,12 +18,14 @@ return static function (ContainerConfigurator $container): void {
             '../../**/*Exception.php',
             '../../Account/{Account,ApiKeyPair}.php',
             '../../Api/StripeClient.php',
+            '../../Checkout/MandateAcceptance.php',
             '../../Payment/{IntentSnapshot,MethodLabel,MinorUnits,NextStep,Payment,PaymentClaim,PaymentSource,PaymentStatus,TransactionStateMapper}.php',
             '../../PaymentMethod/StripeMethod.php',
             '../../Datev/{Booking,BookingBatchFile,CustomerAccountSource,DatevProfile,OpenItemNumber}.php',
             '../../Payout/{BookingMonth,MonthlyPayouts,OrderReference,Payout,PayoutState,PayoutStatement}.php',
             '../../Refund/{Refund,RefundReason,RefundStatus}.php',
             '../../Rule/{Condition,CustomerHistory.php,DeclineReason.php,DisputeProgress.php,PaymentKind.php,StripeFacts.php}',
+            '../../Subscription/{SavedMethod,SubscriptionContext}.php',
             '../../Transaction/{Period,Transaction,TransactionKind,TransactionPage}.php',
         ]);
 

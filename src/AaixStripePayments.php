@@ -26,7 +26,7 @@ final class AaixStripePayments extends Plugin
         }
 
         $connection = $this->connection();
-        foreach (['aaix_stripe_datev_profile', 'aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
+        foreach (['aaix_stripe_subscription_payment', 'aaix_stripe_datev_profile', 'aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
             $connection->executeStatement('DROP TABLE IF EXISTS ' . $table);
         }
         Migration1798405260CreateRules::removeUnused($connection);

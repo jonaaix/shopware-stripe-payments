@@ -128,6 +128,7 @@
             allowedPaymentMethodTypes: types,
             locale: config.locale.split('-')[0],
             appearance: appearanceFor(container),
+            ...(config.savesMethod ? { setupFutureUsage: 'off_session' } : {}),
         });
     }
 
@@ -200,7 +201,7 @@
         const methods = Object.values(config.methods).filter((method) => method.wallet);
         if (methods.length === 0) return Promise.resolve([]);
 
-        const key = [config.publishableKey, config.currency, ...methods.map((method) => method.wallet).sort()].join();
+        const key = [config.publishableKey, config.currency, config.savesMethod, ...methods.map((method) => method.wallet).sort()].join();
         if (!walletChecks.has(key)) {
             walletChecks.set(key, checkWallets(config, methods).catch((error) => {
                 walletChecks.delete(key);

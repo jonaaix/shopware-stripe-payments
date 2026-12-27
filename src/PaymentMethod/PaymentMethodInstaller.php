@@ -13,7 +13,6 @@ use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\Framework\Plugin\Util\PluginIdProvider;
-use Shopware\Core\Framework\Uuid\Uuid;
 
 final readonly class PaymentMethodInstaller
 {
@@ -31,7 +30,7 @@ final readonly class PaymentMethodInstaller
 
     public function enable(StripeMethod $method, Context $context): void
     {
-        $id = $this->idOf($method);
+        $id = $method->paymentMethodId();
         $exists = $this->paymentMethodRepository->searchIds(new Criteria([$id]), $context)->firstId() !== null;
         $payload = [
             'id' => $id,
@@ -44,7 +43,7 @@ final readonly class PaymentMethodInstaller
 
     public function disable(StripeMethod $method, Context $context): void
     {
-        $this->paymentMethodRepository->update([['id' => $this->idOf($method), 'active' => false]], $context);
+        $this->paymentMethodRepository->update([['id' => $method->paymentMethodId(), 'active' => false]], $context);
     }
 
     /**
@@ -76,11 +75,6 @@ final readonly class PaymentMethodInstaller
             ->addFilter(new EqualsFilter('active', true));
 
         return $this->paymentMethodRepository->search($criteria, $context)->getEntities();
-    }
-
-    private function idOf(StripeMethod $method): string
-    {
-        return Uuid::fromStringToHex($method->technicalName());
     }
 
     /**

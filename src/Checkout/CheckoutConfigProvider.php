@@ -5,6 +5,8 @@ namespace Aaix\StripePayments\Checkout;
 use Aaix\StripePayments\Account\AccountRepository;
 use Aaix\StripePayments\Payment\MinorUnits;
 use Aaix\StripePayments\PaymentMethod\StripeMethodCatalog;
+use Aaix\StripePayments\Subscription\SubscriptionContext;
+use Aaix\StripePayments\Subscription\SubscriptionOrderDetector;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
@@ -29,6 +31,7 @@ final readonly class CheckoutConfigProvider
         #[Autowire(service: 'assets.packages')]
         private Packages $assets,
         private TranslatorInterface $translator,
+        private SubscriptionOrderDetector $subscriptionOrders,
     ) {
     }
 
@@ -40,6 +43,7 @@ final readonly class CheckoutConfigProvider
      *     amount: int,
      *     currency: string,
      *     fieldName: string,
+     *     savesMethod: bool,
      *     unavailableMessage: string,
      *     methods: array<string, array{types: list<string>, collectsDetails: bool, wallet: string|null}>,
      *     billing: Billing|null
@@ -54,6 +58,7 @@ final readonly class CheckoutConfigProvider
             $amount,
             $context->getCurrency()->getIsoCode(),
             self::billing($customer?->getActiveBillingAddress(), $customer?->getEmail()),
+            SubscriptionContext::isActiveIn($context),
             $context,
         );
     }
@@ -68,6 +73,7 @@ final readonly class CheckoutConfigProvider
             $order->getAmountTotal(),
             $order->getCurrency()?->getIsoCode() ?? $context->getCurrency()->getIsoCode(),
             self::billing($order->getBillingAddress(), $order->getOrderCustomer()?->getEmail()),
+            $this->subscriptionOrders->isSubscriptionOrder($order, $context),
             $context,
         );
     }
@@ -77,8 +83,14 @@ final readonly class CheckoutConfigProvider
      *
      * @return array<string, mixed>|null
      */
-    private function provide(PaymentMethodCollection $paymentMethods, float $amount, string $currency, ?array $billing, SalesChannelContext $context): ?array
-    {
+    private function provide(
+        PaymentMethodCollection $paymentMethods,
+        float $amount,
+        string $currency,
+        ?array $billing,
+        bool $savesMethod,
+        SalesChannelContext $context,
+    ): ?array {
         $methods = [];
         foreach ($paymentMethods as $paymentMethod) {
             $method = $this->catalog->findByTechnicalName($paymentMethod->getTechnicalName());
@@ -102,6 +114,7 @@ final readonly class CheckoutConfigProvider
             'amount' => MinorUnits::fromAmount($amount, $currency),
             'currency' => strtolower($currency),
             'fieldName' => StripePaymentHandler::CONFIRMATION_TOKEN_FIELD,
+            'savesMethod' => $savesMethod,
             'unavailableMessage' => strip_tags($this->translator->trans('aaixStripe.checkout.unavailable')),
             'methods' => $methods,
             'billing' => $billing,

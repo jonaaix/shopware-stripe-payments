@@ -4,6 +4,7 @@ namespace Aaix\StripePayments\PaymentMethod;
 
 use Aaix\StripePayments\Account\Account;
 use Aaix\StripePayments\Account\AccountRepository;
+use Aaix\StripePayments\Subscription\SubscriptionContext;
 use Shopware\Core\Checkout\Payment\PaymentMethodEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
@@ -54,6 +55,7 @@ final readonly class StripeMethodAvailability
         return $method !== null
             && $account !== null
             && $account->offers($method->type)
+            && ($method->isReusable || !SubscriptionContext::isActiveIn($context))
             && $method->supports($context->getCurrency()->getIsoCode(), $this->billingCountry($context), $this->isCompany($context));
     }
 

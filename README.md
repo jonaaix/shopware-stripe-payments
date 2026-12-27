@@ -12,6 +12,7 @@ Your shop talks to Stripe directly.
 - **All transactions in one list** under **Orders > Stripe**: payments, refunds, chargebacks, fees and payouts, linked to their orders.
 - **Payouts broken down into their orders**, with a check that they add up to the amount on the bank statement.
 - **DATEV export** per month: every booking names its order, its invoice and its payout.
+- **Ready for subscriptions**: saves the payment method at Stripe and charges renewals without the customer.
 - **20 conditions for the Rule Builder** and five ready-made rules, for fraud risk, chargebacks, declines, cards and more.
 
 ## Installation
@@ -104,6 +105,19 @@ earlier chargeback** and **Regular customer**. Uninstalling the plugin with its 
 - When an order is placed, nothing is paid yet. Use conditions about the payment in flows that start with "paid" or later.
 - The history of a customer needs an account. Guests have none.
 - A chargeback triggers flows when it starts and when the money comes back, not when the bank merely starts its review.
+
+### Subscriptions
+
+The plugin does not manage subscriptions. It is the payment side for those that do, through Shopware's own interface for
+recurring payments, which the Subscriptions of Shopware's commercial plans use.
+
+- The first purchase saves the payment method at Stripe. The shop only remembers which payment belongs to which subscription.
+- Renewals are charged without the customer. If the bank insists on an approval or declines, the order becomes "failed" and
+  the customer can pay it in their account. Renewals then use the new payment method.
+- A subscription checkout only offers Stripe methods that can be charged again: card, Apple Pay, Google Pay, Link, SEPA
+  Direct Debit, PayPal, iDEAL, Amazon Pay, Revolut Pay, Cash App Pay, and direct debits in the UK, US, Australia and New Zealand.
+- After a chargeback nothing is charged on its own any more, until the customer has paid an order of the subscription again.
+- PayPal has to allow recurring payments for your Stripe account, see the PayPal settings in Stripe.
 
 ### When money and order do not match
 

@@ -17,6 +17,10 @@ use Aaix\StripePayments\Payment\TransactionStateUpdater;
 use Aaix\StripePayments\PaymentMethod\StripeMethod;
 use Aaix\StripePayments\PaymentMethod\StripeMethodAvailability;
 use Aaix\StripePayments\PaymentMethod\StripeMethodCatalog;
+use Aaix\StripePayments\Subscription\SavedMethodException;
+use Aaix\StripePayments\Subscription\SavedMethodReader;
+use Aaix\StripePayments\Subscription\SubscriptionContext;
+use Aaix\StripePayments\Subscription\SubscriptionPaymentRepository;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\Cart;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
@@ -53,13 +57,15 @@ final class StripePaymentHandler extends AbstractPaymentHandler
         private readonly TransactionStateUpdater $states,
         private readonly OrderTransactionStateHandler $stateHandler,
         private readonly OrderLocks $locks,
+        private readonly SubscriptionPaymentRepository $subscriptionPayments,
+        private readonly SavedMethodReader $savedMethods,
         private readonly LoggerInterface $logger,
     ) {
     }
 
     public function supports(PaymentHandlerType $type, string $paymentMethodId, Context $context): bool
     {
-        return false;
+        return $type === PaymentHandlerType::RECURRING && $this->catalog->findByPaymentMethodId($paymentMethodId)?->isReusable === true;
     }
 
     public function validate(Cart $cart, RequestDataBag $dataBag, SalesChannelContext $context): ?Struct
@@ -104,6 +110,34 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             $this->logger->error($e->getMessage(), ['orderId' => $order->getId(), 'paymentIntent' => $e->payment->intentRef]);
 
             throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), $e->getMessage(), $e);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function recurring(PaymentTransactionStruct $transaction, Context $context): void
+    {
+        $orderTransaction = $this->transactions->load($transaction->getOrderTransactionId(), $context);
+        if ($orderTransaction->getAmount()->getTotalPrice() <= 0) {
+            $this->stateHandler->paid($orderTransaction->getId(), $context);
+
+            return;
+        }
+
+        $order = $orderTransaction->getOrder() ?? throw PaymentException::invalidTransaction($orderTransaction->getId());
+        $lock = $this->locks->acquire($order->getId());
+
+        try {
+            $covering = $this->earlierPayments->findCoveringPayment($order->getId(), self::amountDue($orderTransaction, $order));
+            if ($covering !== null) {
+                $this->adopt($covering, $orderTransaction, $context);
+
+                return;
+            }
+
+            $this->chargeAgain(SubscriptionContext::subscriptionIds($transaction), $orderTransaction, $order, $context);
+        } catch (StripeException|SavedMethodException|PaymentBlockedException $e) {
+            throw PaymentException::recurringInterrupted($orderTransaction->getId(), $e->getMessage(), $e);
         } finally {
             $lock->release();
         }
@@ -155,17 +189,26 @@ final class StripePaymentHandler extends AbstractPaymentHandler
         if ($method->collectsDetails && $token === null) {
             throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), 'The payment details are missing.');
         }
+        $subscriptionIds = SubscriptionContext::subscriptionIds($transaction);
+        if ($subscriptionIds !== [] && !$method->isReusable) {
+            throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), 'The payment method cannot be charged again for a subscription.');
+        }
 
-        $payment = $this->payments->create(
-            $account->id,
-            $order->getId(),
-            $orderTransaction->getId(),
-            $method->type,
-            self::amountDue($orderTransaction, $order),
-            (string) $order->getCurrency()?->getIsoCode(),
-        );
-
-        $payment = $this->confirm($payment, $method, $order, (string) $transaction->getReturnUrl(), $token, $this->clients->forAccount($account));
+        $client = $this->clients->forAccount($account);
+        $customerRef = $method->type === 'customer_balance' || $subscriptionIds !== []
+            ? (string) $client->post('customers', $this->requests->customer($order))['id']
+            : null;
+        $payment = $this->createPayment($account->id, $method, $orderTransaction, $order);
+        $this->subscriptionPayments->assign($payment, $subscriptionIds);
+        $payment = $this->confirm($payment, $this->requests->build(
+            $payment,
+            $method,
+            $order,
+            (string) $transaction->getReturnUrl(),
+            $token,
+            $customerRef,
+            $subscriptionIds === [] ? null : MandateAcceptance::by($request),
+        ), $client);
         if ($payment->status === PaymentStatus::RequiresPaymentMethod || $payment->status === PaymentStatus::Canceled) {
             throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), $payment->failureReason ?? 'The payment was declined.');
         }
@@ -174,23 +217,41 @@ final class StripePaymentHandler extends AbstractPaymentHandler
         return $payment->nextStep?->kind === NextStep::REDIRECT ? new RedirectResponse((string) $payment->nextStep->url) : null;
     }
 
-    private function confirm(
-        Payment $payment,
-        StripeMethod $method,
-        OrderEntity $order,
-        string $returnUrl,
-        ?string $confirmationToken,
-        StripeClient $client,
-    ): Payment {
+    /**
+     * @param list<string> $subscriptionIds
+     */
+    private function chargeAgain(array $subscriptionIds, OrderTransactionEntity $orderTransaction, OrderEntity $order, Context $context): void
+    {
+        $method = $this->methodOf($orderTransaction);
+        $saved = $this->savedMethods->read($subscriptionIds, $method->type);
+        $payment = $this->createPayment($saved->accountId, $method, $orderTransaction, $order);
+        $this->subscriptionPayments->assign($payment, $subscriptionIds);
+        $payment = $this->confirm($payment, $this->requests->buildRenewal($payment, $saved, $order), $this->synchronizer->clientFor($payment));
+        if (!$payment->status->isCommitted()) {
+            throw PaymentException::recurringInterrupted($orderTransaction->getId(), $payment->failureReason ?? $payment->status->value);
+        }
+        $this->states->apply($payment, $context);
+    }
+
+    private function createPayment(string $accountId, StripeMethod $method, OrderTransactionEntity $orderTransaction, OrderEntity $order): Payment
+    {
+        return $this->payments->create(
+            $accountId,
+            $order->getId(),
+            $orderTransaction->getId(),
+            $method->type,
+            self::amountDue($orderTransaction, $order),
+            (string) $order->getCurrency()?->getIsoCode(),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $request
+     */
+    private function confirm(Payment $payment, array $request, StripeClient $client): Payment
+    {
         try {
-            $customerRef = $method->type === 'customer_balance'
-                ? (string) $client->post('customers', $this->requests->customer($order), $payment->id . '-customer')['id']
-                : null;
-            $intent = $client->post(
-                'payment_intents',
-                $this->requests->build($payment, $method, $order, $returnUrl, $confirmationToken, $customerRef),
-                $payment->id,
-            );
+            $intent = $client->post('payment_intents', $request, $payment->id);
         } catch (StripeException $e) {
             if ($e->paymentIntent !== null) {
                 return $this->synchronizer->record($payment, $e->paymentIntent, $client);

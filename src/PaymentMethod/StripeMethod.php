@@ -2,6 +2,8 @@
 
 namespace Aaix\StripePayments\PaymentMethod;
 
+use Shopware\Core\Framework\Uuid\Uuid;
+
 final readonly class StripeMethod
 {
     public const TECHNICAL_NAME_PREFIX = 'aaix_stripe_';
@@ -11,6 +13,7 @@ final readonly class StripeMethod
      * @param list<string> $currencies empty when every currency is supported
      * @param list<string> $countries billing countries, empty when there is no restriction
      * @param string|null $wallet name of the wallet in Stripe.js, for methods that are paid through its own button
+     * @param bool $isReusable whether it can be charged again later without the customer
      */
     public function __construct(
         public string $type,
@@ -20,12 +23,18 @@ final readonly class StripeMethod
         public array $countries = [],
         public ?string $wallet = null,
         public bool $companiesOnly = false,
+        public bool $isReusable = false,
     ) {
     }
 
     public function technicalName(): string
     {
         return self::TECHNICAL_NAME_PREFIX . $this->type;
+    }
+
+    public function paymentMethodId(): string
+    {
+        return Uuid::fromStringToHex($this->technicalName());
     }
 
     /**

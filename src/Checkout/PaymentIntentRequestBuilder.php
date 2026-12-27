@@ -6,6 +6,7 @@ use Aaix\StripePayments\Payment\IntentSnapshot;
 use Aaix\StripePayments\Payment\Payment;
 use Aaix\StripePayments\Payment\PaymentSynchronizer;
 use Aaix\StripePayments\PaymentMethod\StripeMethod;
+use Aaix\StripePayments\Subscription\SavedMethod;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
 
@@ -24,29 +25,35 @@ final class PaymentIntentRequestBuilder
         string $returnUrl,
         ?string $confirmationToken,
         ?string $customerRef,
+        ?MandateAcceptance $acceptance = null,
     ): array {
-        $billing = $order->getBillingAddress();
-
-        return array_filter([
-            'amount' => $payment->amount,
-            'currency' => strtolower($payment->currency),
-            'confirm' => true,
+        return [...$this->common($payment, $order), ...array_filter([
             // Confirmation tokens default to approvals in Stripe.js, which is gone once the order is placed.
             'use_stripe_sdk' => false,
             'return_url' => $returnUrl,
             'allowed_payment_method_types' => $method->intentTypes(),
             'confirmation_token' => $confirmationToken,
             'payment_method_data' => $confirmationToken === null ? $this->methodData($method, $order) : null,
-            'payment_method_options' => $this->methodOptions($method, $billing),
+            'payment_method_options' => $this->methodOptions($method, $order->getBillingAddress()),
             'customer' => $customerRef,
-            'description' => (string) $order->getOrderNumber(),
-            'shipping' => $this->shipping($order),
-            'metadata' => [
-                PaymentSynchronizer::METADATA_KEY => $payment->id,
-                'order_number' => (string) $order->getOrderNumber(),
-            ],
-            'expand' => IntentSnapshot::EXPAND,
-        ], static fn (mixed $value) => $value !== null);
+            'setup_future_usage' => $acceptance === null ? null : 'off_session',
+            // A confirmation token already carries the consent the customer gave in the payment fields.
+            'mandate_data' => $confirmationToken === null ? $acceptance?->toStripe() : null,
+        ], static fn (mixed $value) => $value !== null)];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function buildRenewal(Payment $payment, SavedMethod $method, OrderEntity $order): array
+    {
+        return [
+            ...$this->common($payment, $order),
+            'off_session' => true,
+            'allowed_payment_method_types' => [$method->type],
+            'customer' => $method->customerRef,
+            'payment_method' => $method->methodRef,
+        ];
     }
 
     /**
@@ -57,6 +64,25 @@ final class PaymentIntentRequestBuilder
         $billing = $this->billingDetails($order);
 
         return array_filter(['name' => $billing['name'] ?? null, 'email' => $billing['email'] ?? null, 'address' => $billing['address'] ?? null]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function common(Payment $payment, OrderEntity $order): array
+    {
+        return array_filter([
+            'amount' => $payment->amount,
+            'currency' => strtolower($payment->currency),
+            'confirm' => true,
+            'description' => (string) $order->getOrderNumber(),
+            'shipping' => $this->shipping($order),
+            'metadata' => [
+                PaymentSynchronizer::METADATA_KEY => $payment->id,
+                'order_number' => (string) $order->getOrderNumber(),
+            ],
+            'expand' => IntentSnapshot::EXPAND,
+        ], static fn (mixed $value) => $value !== null);
     }
 
     /**
