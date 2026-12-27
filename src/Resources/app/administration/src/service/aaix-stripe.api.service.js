@@ -46,6 +46,22 @@ class AaixStripeApiService extends ApiService {
         return this.request('get', `account/${accountId}/transactions`, undefined, filters);
     }
 
+    payouts(accountId, month) {
+        return this.request('get', `account/${accountId}/payouts/${month}`);
+    }
+
+    datevFile(accountId, month) {
+        return this.request('get', `account/${accountId}/payouts/${month}/datev`);
+    }
+
+    datevProfile(accountId) {
+        return this.request('get', `account/${accountId}/datev-profile`);
+    }
+
+    saveDatevProfile(accountId, profile) {
+        return this.request('put', `account/${accountId}/datev-profile`, profile);
+    }
+
     async request(method, path, data, params = {}) {
         const response = await this.httpClient.request({
             method,

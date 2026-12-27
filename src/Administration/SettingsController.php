@@ -23,7 +23,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final readonly class SettingsController
 {
     public const VIEWER = 'aaix_stripe.viewer';
-    private const EDITOR = 'aaix_stripe.editor';
+    public const EDITOR = 'aaix_stripe.editor';
 
     public function __construct(
         private AccountRepository $accounts,

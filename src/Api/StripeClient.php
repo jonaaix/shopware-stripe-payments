@@ -5,6 +5,7 @@ namespace Aaix\StripePayments\Api;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Pool;
 use Psr\Http\Message\ResponseInterface;
 
 final readonly class StripeClient
@@ -15,6 +16,7 @@ final readonly class StripeClient
     private const MAX_ATTEMPTS = 3;
     private const CONNECT_TIMEOUT_SECONDS = 5;
     private const TIMEOUT_SECONDS = 40;
+    private const PARALLEL_REQUESTS = 6;
     private const NOT_SENT = [\CURLE_COULDNT_RESOLVE_HOST, \CURLE_COULDNT_CONNECT];
 
     public function __construct(
@@ -32,6 +34,32 @@ final readonly class StripeClient
     public function get(string $path, array $query = []): array
     {
         return $this->send('GET', $path, ['query' => self::encode($query)]);
+    }
+
+    /**
+     * @template TKey of array-key
+     *
+     * @param array<TKey, array<string, mixed>> $queries
+     *
+     * @return array<TKey, array<string, mixed>>
+     */
+    public function getMany(string $path, array $queries): array
+    {
+        $requests = array_map(
+            fn (array $query) => fn () => $this->http->requestAsync('GET', self::BASE_URL . $path, $this->options(['query' => self::encode($query)])),
+            $queries,
+        );
+        $responses = Pool::batch($this->http, $requests, ['concurrency' => self::PARALLEL_REQUESTS]);
+
+        $answers = [];
+        foreach ($queries as $key => $query) {
+            $response = $responses[$key];
+            $answers[$key] = $response instanceof ResponseInterface && $response->getStatusCode() === 200
+                ? $this->decode($response, false)
+                : $this->get($path, $query);
+        }
+
+        return $answers;
     }
 
     /**
@@ -65,18 +93,7 @@ final readonly class StripeClient
      */
     private function send(string $method, string $path, array $options = []): array
     {
-        $options['headers'] = [
-            'Authorization' => 'Bearer ' . $this->secretKey,
-            'Stripe-Version' => self::API_VERSION,
-            'Accept' => 'application/json',
-            ...($options['headers'] ?? []),
-        ];
-        $options += [
-            'http_errors' => false,
-            'allow_redirects' => false,
-            'connect_timeout' => self::CONNECT_TIMEOUT_SECONDS,
-            'timeout' => self::TIMEOUT_SECONDS,
-        ];
+        $options = $this->options($options);
 
         $isOutcomeUnknown = false;
         for ($attempt = 1; ; ++$attempt) {
@@ -105,6 +122,28 @@ final readonly class StripeClient
 
             return $this->decode($response, $isOutcomeUnknown);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<string, mixed>
+     */
+    private function options(array $options): array
+    {
+        return [
+            ...$options,
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->secretKey,
+                'Stripe-Version' => self::API_VERSION,
+                'Accept' => 'application/json',
+                ...($options['headers'] ?? []),
+            ],
+            'http_errors' => false,
+            'allow_redirects' => false,
+            'connect_timeout' => self::CONNECT_TIMEOUT_SECONDS,
+            'timeout' => self::TIMEOUT_SECONDS,
+        ];
     }
 
     private function shouldRetry(ResponseInterface $response): bool

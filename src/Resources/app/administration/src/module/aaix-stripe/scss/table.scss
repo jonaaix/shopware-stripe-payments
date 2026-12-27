@@ -1,0 +1,72 @@
+.aaix-stripe-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+
+    & > .mt-select {
+        margin-bottom: 0;
+    }
+
+    .mt-datepicker__clear-button {
+        display: none;
+    }
+
+    &__account {
+        width: 300px;
+    }
+}
+
+.aaix-stripe-panel {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-primary-default);
+    border-radius: 12px;
+    background: var(--color-elevation-surface-raised);
+}
+
+.aaix-stripe-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    color: var(--color-text-primary-default);
+
+    th,
+    td {
+        height: 48px;
+        padding: 0 20px;
+        text-align: left;
+    }
+
+    th {
+        height: 40px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-text-secondary-default);
+    }
+
+    td {
+        border-top: 1px solid var(--color-border-secondary-default);
+    }
+
+    .is--figure {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .is--muted {
+        color: var(--color-text-secondary-default);
+    }
+
+    .is--strong {
+        font-weight: 600;
+    }
+
+    .mt-skeleton-bar {
+        margin-bottom: 0;
+    }
+
+    &__external {
+        padding: 8px;
+        color: var(--color-icon-secondary-default);
+    }
+}

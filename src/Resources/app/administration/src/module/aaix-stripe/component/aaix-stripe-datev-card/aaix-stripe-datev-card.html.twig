@@ -1,0 +1,140 @@
+<mt-card class="aaix-stripe-datev-card" position-identifier="aaix-stripe-datev" :title="$t('aaix-stripe.datev.title')">
+    <mt-select
+        v-if="accounts.length > 1"
+        v-model="accountId"
+        :label="$t('aaix-stripe.transaction.account')"
+        :options="accountOptions"
+        :disabled="isSaving"
+    />
+
+    <mt-skeleton-bar v-for="row in isLoading ? 6 : 0" :key="row" />
+
+    <mt-empty-state
+        v-if="!isLoading && loadErrorMessage"
+        icon="regular-exclamation-triangle"
+        :headline="$t('aaix-stripe.loadError')"
+        :description="loadErrorMessage"
+    >
+        <template #button>
+            <mt-button variant="primary" @click="load">{{ $t('aaix-stripe.retry') }}</mt-button>
+        </template>
+    </mt-empty-state>
+
+    <form v-else-if="!isLoading" @submit.prevent="save">
+        <h4>{{ $t('aaix-stripe.datev.section.advisor') }}</h4>
+        <div class="aaix-stripe-datev-card__fields">
+            <mt-text-field
+                v-model="profile.consultantNumber"
+                :label="$t('aaix-stripe.datev.field.consultantNumber')"
+                :error="fieldError('consultantNumber')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-text-field
+                v-model="profile.clientNumber"
+                :label="$t('aaix-stripe.datev.field.clientNumber')"
+                :error="fieldError('clientNumber')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-select
+                v-model="profile.fiscalYearStartMonth"
+                :label="$t('aaix-stripe.datev.field.fiscalYearStartMonth')"
+                :options="monthOptions"
+                :error="fieldError('fiscalYearStartMonth')"
+                :disabled="!canEdit"
+                required
+            />
+            <mt-select
+                v-model="profile.accountNumberLength"
+                :label="$t('aaix-stripe.datev.field.accountNumberLength')"
+                :options="lengthOptions"
+                :error="fieldError('accountNumberLength')"
+                :disabled="!canEdit"
+                required
+            />
+            <mt-select
+                v-model="profile.chartOfAccounts"
+                :label="$t('aaix-stripe.datev.field.chartOfAccounts')"
+                :options="chartOptions"
+                :error="fieldError('chartOfAccounts')"
+                :disabled="!canEdit"
+                :placeholder="$t('aaix-stripe.datev.noChart')"
+                show-clearable-button
+                hide-clearable-button-label
+            />
+        </div>
+
+        <h4>{{ $t('aaix-stripe.datev.section.openItems') }}</h4>
+        <div class="aaix-stripe-datev-card__fields">
+            <mt-select
+                v-model="profile.openItemNumber"
+                :label="$t('aaix-stripe.datev.field.openItemNumber')"
+                :options="options('openItemNumber', ['invoice', 'order'])"
+                :error="fieldError('openItemNumber')"
+                :disabled="!canEdit"
+                required
+            />
+            <mt-select
+                v-model="profile.customerAccountSource"
+                :label="$t('aaix-stripe.datev.field.customerAccountSource')"
+                :options="options('customerAccountSource', ['collective', 'customerNumber'])"
+                :error="fieldError('customerAccountSource')"
+                :disabled="!canEdit"
+                required
+            />
+        </div>
+        <p class="aaix-stripe-datev-card__hint">
+            {{ $t(`aaix-stripe.datev.hint.${profile.openItemNumber}`) }}
+            <template v-if="profile.customerAccountSource === 'customerNumber'">{{ $t('aaix-stripe.datev.hint.customerNumber') }}</template>
+        </p>
+
+        <h4>{{ $t('aaix-stripe.datev.section.accounts') }}</h4>
+        <div class="aaix-stripe-datev-card__fields">
+            <mt-text-field
+                v-model="profile.customerAccount"
+                :label="$t('aaix-stripe.datev.field.customerAccount')"
+                :error="fieldError('customerAccount')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-text-field
+                v-model="profile.balanceAccount"
+                :label="$t('aaix-stripe.datev.field.balanceAccount')"
+                :error="fieldError('balanceAccount')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-text-field
+                v-model="profile.feeAccount"
+                :label="$t('aaix-stripe.datev.field.feeAccount')"
+                :error="fieldError('feeAccount')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-text-field
+                v-model="profile.payoutAccount"
+                :label="$t('aaix-stripe.datev.field.payoutAccount')"
+                :error="fieldError('payoutAccount')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+            <mt-text-field
+                v-model="profile.otherAccount"
+                :label="$t('aaix-stripe.datev.field.otherAccount')"
+                :error="fieldError('otherAccount')"
+                :disabled="!canEdit"
+                inputmode="numeric"
+                required
+            />
+        </div>
+
+        <mt-button v-if="canEdit" type="submit" variant="primary" :disabled="!isComplete" :is-loading="isSaving">{{ $t('global.default.save') }}</mt-button>
+    </form>
+</mt-card>

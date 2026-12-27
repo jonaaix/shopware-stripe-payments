@@ -20,6 +20,8 @@ return static function (ContainerConfigurator $container): void {
             '../../Api/StripeClient.php',
             '../../Payment/{IntentSnapshot,MethodLabel,MinorUnits,NextStep,Payment,PaymentClaim,PaymentStatus,TransactionStateMapper}.php',
             '../../PaymentMethod/StripeMethod.php',
+            '../../Datev/{Booking,BookingBatchFile,CustomerAccountSource,DatevProfile,OpenItemNumber}.php',
+            '../../Payout/{BookingMonth,MonthlyPayouts,OrderReference,Payout,PayoutState,PayoutStatement}.php',
             '../../Transaction/{Period,Transaction,TransactionKind,TransactionPage}.php',
         ]);
 

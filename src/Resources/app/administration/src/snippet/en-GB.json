@@ -7,6 +7,7 @@
         "retry": "Try again",
         "tab": {
             "transactions": "Transactions",
+            "payouts": "Payouts",
             "settings": "Settings"
         },
         "account": {
@@ -65,6 +66,91 @@
                 "other": "Other"
             }
         },
+        "payout": {
+            "payout": "Payout",
+            "open": "Open",
+            "arrivesOn": "Paid out on",
+            "reference": "Payout ID",
+            "transactions": "Transactions",
+            "assignment": "Assignment",
+            "orderNumber": "Order number",
+            "invoiceNumber": "Invoice number",
+            "gross": "Gross",
+            "fee": "Fee",
+            "net": "Bank credit",
+            "currency": "Currency",
+            "sum": "Total",
+            "month": "Month",
+            "previousMonth": "Previous month",
+            "nextMonth": "Next month",
+            "overview": "Overview",
+            "withoutOrder": "No order",
+            "otherMonth": "Booked in {month}",
+            "total": {
+                "gross": "Gross payments",
+                "fee": "Stripe fees",
+                "paidOut": "Paid out",
+                "withoutPayout": "Not paid out yet"
+            },
+            "state": {
+                "complete": "Fully assigned",
+                "missingOrder": "{count} transaction without an order | {count} transactions without an order",
+                "manual": "Paid out manually",
+                "reconciling": "Stripe is still assigning",
+                "withoutPayout": "Not paid out yet",
+                "failed": "Failed",
+                "unbalanced": "Total does not match"
+            },
+            "incompleteTitle": "{month} is not complete yet",
+            "incompleteText": "One transaction has no payout yet. Stripe pays it out on {day} at the earliest. | {count} transactions have no payout yet. Stripe has paid all of them out on {day} at the earliest.",
+            "unbalancedTitle": "Payout does not add up",
+            "unbalancedText": "The transactions do not add up to the amount paid out: {days}. Check these payouts in Stripe before you export.",
+            "loadError": "Payouts not loaded",
+            "empty": "No payouts",
+            "emptyHint": "There are no transactions in {month}."
+        },
+        "datev": {
+            "title": "DATEV",
+            "export": "DATEV export",
+            "setUpFirst": "Set up DATEV for this Stripe account first.",
+            "saved": "DATEV settings saved.",
+            "invalid": "This value is not valid.",
+            "noChart": "Not specified",
+            "currencyTitle": "Only euros in the DATEV export",
+            "currencyText": "Transactions in {currencies} are not included.",
+            "section": {
+                "advisor": "Tax advisor",
+                "openItems": "Open items",
+                "accounts": "Accounts"
+            },
+            "field": {
+                "consultantNumber": "Consultant number",
+                "clientNumber": "Client number",
+                "fiscalYearStartMonth": "Start of the fiscal year",
+                "accountNumberLength": "Length of ledger accounts",
+                "chartOfAccounts": "Chart of accounts",
+                "openItemNumber": "Document field 1",
+                "customerAccountSource": "Customer account",
+                "customerAccount": "Customer payments (collective account)",
+                "balanceAccount": "Stripe balance",
+                "feeAccount": "Stripe fees",
+                "payoutAccount": "Payouts (cash in transit)",
+                "otherAccount": "Unassigned transactions"
+            },
+            "openItemNumber": {
+                "invoice": "Invoice number",
+                "order": "Order number"
+            },
+            "customerAccountSource": {
+                "collective": "Collective account",
+                "customerNumber": "Customer number"
+            },
+            "hint": {
+                "invoice": "Without an invoice, document field 1 holds the order number. Both numbers are always included as well.",
+                "order": "The invoice number is always included as well.",
+                "customerNumber": "If a customer number does not fit the account length, the collective account applies."
+            }
+        },
         "payment": {
             "title": "Stripe payment",
             "sync": "Refresh",
@@ -102,7 +188,9 @@
             "AAIX_STRIPE__REJECTED": "Stripe rejected the key: {reason}",
             "AAIX_STRIPE__ACCOUNT_IN_USE": "The account has payments and cannot be deleted. Remove it from the sales channels instead.",
             "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe did not return the transactions: {reason}",
-            "AAIX_STRIPE__INVALID_PERIOD": "The period is invalid."
+            "AAIX_STRIPE__INVALID_PERIOD": "The period is invalid.",
+            "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV is not set up for this Stripe account.",
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "There are no transactions in euros in this month."
         }
     },
     "sw-privileges": {

@@ -1,4 +1,5 @@
 import template from './aaix-stripe-transactions.html.twig';
+import '../../scss/table.scss';
 import './aaix-stripe-transactions.scss';
 
 const BADGE_VARIANTS = {
@@ -17,7 +18,7 @@ export default {
 
     inject: ['aaixStripeApiService', 'acl'],
 
-    mixins: [Shopware.Mixin.getByName('aaix-stripe-error')],
+    mixins: [Shopware.Mixin.getByName('aaix-stripe-error'), Shopware.Mixin.getByName('aaix-stripe-accounts')],
 
     data() {
         return {
@@ -58,13 +59,6 @@ export default {
 
         isFiltered() {
             return ['from', 'to', 'kind'].some((name) => this.filters[name] !== this.defaultFilters[name]);
-        },
-
-        accountOptions() {
-            return this.accounts.map(({ id, name, livemode }) => ({
-                value: id,
-                label: livemode ? name : `${name} (${this.$t('aaix-stripe.account.test')})`,
-            }));
         },
 
         kindOptions() {
@@ -180,10 +174,6 @@ export default {
 
         moment(value) {
             return Shopware.Filter.getByName('date')(value, { day: '2-digit', month: '2-digit' });
-        },
-
-        money(amount, currency) {
-            return Shopware.Filter.getByName('currency')(amount, currency, 2);
         },
 
         badgeVariant({ kind }) {

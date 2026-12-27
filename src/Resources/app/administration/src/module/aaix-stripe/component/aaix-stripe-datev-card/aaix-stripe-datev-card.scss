@@ -1,0 +1,19 @@
+.aaix-stripe-datev-card {
+    h4 {
+        margin: 8px 0 12px;
+        font-weight: 600;
+        color: var(--color-text-primary-default);
+    }
+
+    &__fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0 16px;
+    }
+
+    &__hint {
+        margin: -8px 0 24px;
+        font-size: 12px;
+        color: var(--color-text-secondary-default);
+    }
+}

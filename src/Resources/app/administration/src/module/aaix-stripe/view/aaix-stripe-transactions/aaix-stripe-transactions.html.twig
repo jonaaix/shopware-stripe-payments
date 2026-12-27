@@ -1,7 +1,7 @@
 <div class="aaix-stripe-transactions">
-    <div v-if="accounts.length" class="aaix-stripe-transactions__filters">
+    <div v-if="accounts.length" class="aaix-stripe-filters">
         <mt-select
-            class="aaix-stripe-transactions__account"
+            class="aaix-stripe-filters__account"
             :model-value="filters.account"
             :options="accountOptions"
             :aria-label="$t('aaix-stripe.transaction.account')"
@@ -28,7 +28,7 @@
         />
     </div>
 
-    <div class="aaix-stripe-transactions__panel">
+    <div class="aaix-stripe-panel">
         <mt-empty-state
             v-if="loadErrorMessage"
             icon="regular-exclamation-triangle"
@@ -62,7 +62,7 @@
             </template>
         </mt-empty-state>
 
-        <table v-else class="aaix-stripe-transactions__table" :aria-busy="isLoading">
+        <table v-else class="aaix-stripe-table" :aria-busy="isLoading">
             <thead>
                 <tr>
                     <th scope="col">{{ $t('aaix-stripe.transaction.date') }}</th>
@@ -104,7 +104,7 @@
                         <a
                             v-if="transaction.dashboardUrl"
                             v-tooltip="{ message: $t('aaix-stripe.payment.openInStripe') }"
-                            class="sw-external-link aaix-stripe-transactions__external"
+                            class="sw-external-link aaix-stripe-table__external"
                             :href="transaction.dashboardUrl"
                             :aria-label="$t('aaix-stripe.payment.openInStripe')"
                             target="_blank"

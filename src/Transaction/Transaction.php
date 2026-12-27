@@ -14,6 +14,7 @@ final readonly class Transaction
         public int $net,
         public string $currency,
         public \DateTimeImmutable $createdAt,
+        public \DateTimeImmutable $availableOn,
         public ?string $description,
         public ?string $intentRef,
         public ?string $payoutRef,
@@ -42,6 +43,7 @@ final readonly class Transaction
             $balanceTransaction['net'],
             strtoupper($balanceTransaction['currency']),
             new \DateTimeImmutable('@' . $balanceTransaction['created']),
+            new \DateTimeImmutable('@' . $balanceTransaction['available_on']),
             $charge['description'] ?? $balanceTransaction['description'] ?? null,
             \is_string($intentRef) ? $intentRef : null,
             ($source['object'] ?? null) === 'payout' ? $source['id'] : null,
@@ -50,6 +52,11 @@ final readonly class Transaction
             $charge['metadata']['order_number'] ?? null,
             null,
         );
+    }
+
+    public function lacksOrder(): bool
+    {
+        return $this->orderNumber === null && $this->kind->belongsToOrder();
     }
 
     public function withOrder(string $orderId, string $orderNumber): self

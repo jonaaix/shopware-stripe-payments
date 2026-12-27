@@ -25,7 +25,7 @@ final class AaixStripePayments extends Plugin
         }
 
         $connection = $this->connection();
-        foreach (['aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
+        foreach (['aaix_stripe_datev_profile', 'aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
             $connection->executeStatement('DROP TABLE IF EXISTS ' . $table);
         }
         $connection->delete('state_machine_transition', ['id' => Uuid::fromHexToBytes(Migration1798394400AllowReopeningRefunds::TRANSITION_ID)]);

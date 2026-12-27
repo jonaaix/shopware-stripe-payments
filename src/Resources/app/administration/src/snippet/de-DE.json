@@ -7,6 +7,7 @@
         "retry": "Erneut versuchen",
         "tab": {
             "transactions": "Transaktionen",
+            "payouts": "Auszahlungen",
             "settings": "Einstellungen"
         },
         "account": {
@@ -65,6 +66,91 @@
                 "other": "Sonstiges"
             }
         },
+        "payout": {
+            "payout": "Auszahlung",
+            "open": "Offen",
+            "arrivesOn": "Auszahlung am",
+            "reference": "Auszahlungsnummer",
+            "transactions": "Vorgänge",
+            "assignment": "Zuordnung",
+            "orderNumber": "Bestellnummer",
+            "invoiceNumber": "Rechnungsnummer",
+            "gross": "Brutto",
+            "fee": "Gebühr",
+            "net": "Bankeingang",
+            "currency": "Währung",
+            "sum": "Summe",
+            "month": "Monat",
+            "previousMonth": "Vorheriger Monat",
+            "nextMonth": "Nächster Monat",
+            "overview": "Übersicht",
+            "withoutOrder": "Ohne Bestellung",
+            "otherMonth": "Gebucht im {month}",
+            "total": {
+                "gross": "Zahlungen brutto",
+                "fee": "Stripe-Gebühren",
+                "paidOut": "Ausgezahlt",
+                "withoutPayout": "Noch nicht ausgezahlt"
+            },
+            "state": {
+                "complete": "Vollständig zugeordnet",
+                "missingOrder": "{count} Vorgang ohne Bestellung | {count} Vorgänge ohne Bestellung",
+                "manual": "Von Hand ausgezahlt",
+                "reconciling": "Stripe ordnet noch zu",
+                "withoutPayout": "Noch nicht ausgezahlt",
+                "failed": "Fehlgeschlagen",
+                "unbalanced": "Summe weicht ab"
+            },
+            "incompleteTitle": "{month} ist noch nicht vollständig",
+            "incompleteText": "Ein Vorgang hat noch keine Auszahlung. Stripe zahlt ihn frühestens am {day} aus. | {count} Vorgänge haben noch keine Auszahlung. Stripe zahlt sie frühestens am {day} vollständig aus.",
+            "unbalancedTitle": "Auszahlung geht nicht auf",
+            "unbalancedText": "Die Vorgänge ergeben nicht den ausgezahlten Betrag: {days}. Prüfe diese Auszahlungen in Stripe, bevor du exportierst.",
+            "loadError": "Auszahlungen nicht geladen",
+            "empty": "Keine Auszahlungen",
+            "emptyHint": "Im {month} gibt es keine Vorgänge."
+        },
+        "datev": {
+            "title": "DATEV",
+            "export": "DATEV-Export",
+            "setUpFirst": "Richte zuerst DATEV für dieses Stripe-Konto ein.",
+            "saved": "DATEV-Einstellungen gespeichert.",
+            "invalid": "Dieser Wert ist ungültig.",
+            "noChart": "Keine Angabe",
+            "currencyTitle": "Nur Euro im DATEV-Export",
+            "currencyText": "Vorgänge in {currencies} sind nicht enthalten.",
+            "section": {
+                "advisor": "Kanzlei",
+                "openItems": "Offene Posten",
+                "accounts": "Konten"
+            },
+            "field": {
+                "consultantNumber": "Beraternummer",
+                "clientNumber": "Mandantennummer",
+                "fiscalYearStartMonth": "Beginn des Wirtschaftsjahres",
+                "accountNumberLength": "Länge der Sachkonten",
+                "chartOfAccounts": "Kontenrahmen",
+                "openItemNumber": "Belegfeld 1",
+                "customerAccountSource": "Kundenkonto",
+                "customerAccount": "Kundenzahlungen (Sammelkonto)",
+                "balanceAccount": "Stripe-Guthaben",
+                "feeAccount": "Stripe-Gebühren",
+                "payoutAccount": "Auszahlungen (Geldtransit)",
+                "otherAccount": "Nicht zugeordnete Vorgänge"
+            },
+            "openItemNumber": {
+                "invoice": "Rechnungsnummer",
+                "order": "Bestellnummer"
+            },
+            "customerAccountSource": {
+                "collective": "Sammelkonto",
+                "customerNumber": "Kundennummer"
+            },
+            "hint": {
+                "invoice": "Ohne Rechnung steht die Bestellnummer im Belegfeld 1. Beide Nummern sind immer zusätzlich enthalten.",
+                "order": "Die Rechnungsnummer ist immer zusätzlich enthalten.",
+                "customerNumber": "Passt eine Kundennummer nicht zur Kontenlänge, gilt das Sammelkonto."
+            }
+        },
         "payment": {
             "title": "Stripe-Zahlung",
             "sync": "Aktualisieren",
@@ -102,7 +188,9 @@
             "AAIX_STRIPE__REJECTED": "Stripe hat den Schlüssel abgelehnt: {reason}",
             "AAIX_STRIPE__ACCOUNT_IN_USE": "Über das Konto liefen bereits Zahlungen, es lässt sich nicht löschen. Entferne es stattdessen aus den Verkaufskanälen.",
             "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe hat die Transaktionen nicht geliefert: {reason}",
-            "AAIX_STRIPE__INVALID_PERIOD": "Der Zeitraum ist ungültig."
+            "AAIX_STRIPE__INVALID_PERIOD": "Der Zeitraum ist ungültig.",
+            "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV ist für dieses Stripe-Konto nicht eingerichtet.",
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "In diesem Monat gibt es keine Vorgänge in Euro."
         }
     },
     "sw-privileges": {

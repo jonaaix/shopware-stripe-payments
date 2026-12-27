@@ -29,6 +29,19 @@ final readonly class Period
         return ['gte' => $this->firstDay->getTimestamp(), 'lt' => $this->lastDay->modify('+1 day')->getTimestamp()];
     }
 
+    /**
+     * @return list<self>
+     */
+    public function split(int $days): array
+    {
+        $parts = [];
+        for ($first = $this->firstDay; $first <= $this->lastDay; $first = $first->modify("+{$days} days")) {
+            $parts[] = new self($first, min($first->modify('+' . ($days - 1) . ' days'), $this->lastDay));
+        }
+
+        return $parts;
+    }
+
     private static function day(string $day, \DateTimeZone $timezone): \DateTimeImmutable
     {
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $day, $timezone);

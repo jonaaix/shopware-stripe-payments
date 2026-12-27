@@ -10,7 +10,7 @@ export default {
 
     inject: ['aaixStripeApiService', 'repositoryFactory', 'acl'],
 
-    mixins: [Shopware.Mixin.getByName('aaix-stripe-error')],
+    mixins: [Shopware.Mixin.getByName('aaix-stripe-error'), Shopware.Mixin.getByName('aaix-stripe-accounts')],
 
     data() {
         return {
@@ -30,13 +30,6 @@ export default {
     computed: {
         canEdit() {
             return this.acl.can('aaix_stripe.editor');
-        },
-
-        accountOptions() {
-            return this.accounts.map(({ id, name, livemode }) => ({
-                value: id,
-                label: livemode ? name : `${name} (${this.$t('aaix-stripe.account.test')})`,
-            }));
         },
 
         availableTypes() {

@@ -22,4 +22,9 @@ enum TransactionKind: string
             default => self::Other,
         };
     }
+
+    public function belongsToOrder(): bool
+    {
+        return \in_array($this, [self::Payment, self::Refund, self::Reversal], true);
+    }
 }

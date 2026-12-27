@@ -1,0 +1,197 @@
+<div class="aaix-stripe-payouts">
+    <div v-if="accounts.length" class="aaix-stripe-filters">
+        <mt-select
+            class="aaix-stripe-filters__account"
+            :model-value="filters.account"
+            :options="accountOptions"
+            :aria-label="$t('aaix-stripe.transaction.account')"
+            @update:model-value="applyFilter({ account: $event })"
+        />
+        <div class="aaix-stripe-payouts__month">
+            <mt-button
+                variant="secondary"
+                square
+                :aria-label="$t('aaix-stripe.payout.previousMonth')"
+                :disabled="!canMoveMonth(1)"
+                @click="moveMonth(1)"
+            >
+                <mt-icon name="regular-chevron-left-xs" size="12px" />
+            </mt-button>
+            <mt-select
+                :model-value="filters.month"
+                :options="monthOptions"
+                :aria-label="$t('aaix-stripe.payout.month')"
+                @update:model-value="applyFilter({ month: $event })"
+            />
+            <mt-button
+                variant="secondary"
+                square
+                :aria-label="$t('aaix-stripe.payout.nextMonth')"
+                :disabled="!canMoveMonth(-1)"
+                @click="moveMonth(-1)"
+            >
+                <mt-icon name="regular-chevron-right-xs" size="12px" />
+            </mt-button>
+        </div>
+        <div class="aaix-stripe-payouts__actions">
+            <mt-button variant="secondary" :disabled="!report || !rows.length" @click="exportOverview">
+                <mt-icon name="regular-table" size="16px" />
+                {{ $t('aaix-stripe.payout.overview') }}
+            </mt-button>
+            <mt-button variant="primary" :disabled="!report || !report.totals.length" :is-loading="isExporting" @click="exportDatev">
+                <mt-icon name="regular-download" size="16px" />
+                {{ $t('aaix-stripe.datev.export') }}
+            </mt-button>
+        </div>
+    </div>
+
+    <div v-if="loadErrorMessage" class="aaix-stripe-panel">
+        <mt-empty-state icon="regular-exclamation-triangle" :headline="$t('aaix-stripe.payout.loadError')" :description="loadErrorMessage">
+            <template #button>
+                <mt-button variant="primary" @click="load">{{ $t('aaix-stripe.retry') }}</mt-button>
+            </template>
+        </mt-empty-state>
+    </div>
+
+    <div v-else-if="!isLoading && !accounts.length" class="aaix-stripe-panel">
+        <mt-empty-state icon="regular-credit-card" :headline="$t('aaix-stripe.account.empty')" :description="$t('aaix-stripe.account.emptyHint')">
+            <template #button>
+                <mt-button variant="primary" @click="$router.push({ name: 'aaix.stripe.index.settings' })">{{ $t('aaix-stripe.tab.settings') }}</mt-button>
+            </template>
+        </mt-empty-state>
+    </div>
+
+    <div v-else-if="report && !rows.length" class="aaix-stripe-panel">
+        <mt-empty-state
+            icon="regular-credit-card"
+            :headline="$t('aaix-stripe.payout.empty')"
+            :description="$t('aaix-stripe.payout.emptyHint', { month: monthName(filters.month) })"
+        />
+    </div>
+
+    <template v-else>
+        <dl class="aaix-stripe-payouts__totals">
+            <template v-if="report">
+                <div v-for="total in totals" :key="total.name" class="aaix-stripe-payouts__total">
+                    <dt>{{ $t(`aaix-stripe.payout.total.${total.name}`) }}</dt>
+                    <dd v-for="value in total.values" :key="value">{{ value }}</dd>
+                </div>
+            </template>
+            <template v-else>
+                <div v-for="tile in 4" :key="tile" class="aaix-stripe-payouts__total"><mt-skeleton-bar /></div>
+            </template>
+        </dl>
+
+        <mt-banner v-if="report && unbalanced.length" variant="critical" :title="$t('aaix-stripe.payout.unbalancedTitle')">
+            {{ $t('aaix-stripe.payout.unbalancedText', { days: unbalanced.map(({ arrivesOn }) => day(arrivesOn)).join(', ') }) }}
+        </mt-banner>
+        <mt-banner
+            v-if="report && report.withoutPayout.length"
+            variant="attention"
+            :title="$t('aaix-stripe.payout.incompleteTitle', { month: monthName(filters.month) })"
+        >
+            {{ $t('aaix-stripe.payout.incompleteText', { count: report.withoutPayout.length, day: day(report.nextPayoutFrom) }, report.withoutPayout.length) }}
+        </mt-banner>
+        <mt-banner v-if="report && report.hasDatevProfile && skippedCurrencies.length" variant="info" :title="$t('aaix-stripe.datev.currencyTitle')">
+            {{ $t('aaix-stripe.datev.currencyText', { currencies: skippedCurrencies.join(', ') }) }}
+        </mt-banner>
+
+        <div class="aaix-stripe-panel">
+            <table class="aaix-stripe-table" :aria-busy="isLoading">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ $t('aaix-stripe.payout.payout') }}</th>
+                        <th scope="col">{{ $t('aaix-stripe.payout.transactions') }}</th>
+                        <th scope="col">{{ $t('aaix-stripe.payout.assignment') }}</th>
+                        <th scope="col" class="is--figure">{{ $t('aaix-stripe.payout.gross') }}</th>
+                        <th scope="col" class="is--figure">{{ $t('aaix-stripe.payout.fee') }}</th>
+                        <th scope="col" class="is--figure">{{ $t('aaix-stripe.payout.net') }}</th>
+                        <th scope="col"><span class="visually-hidden">{{ $t('aaix-stripe.payment.openInStripe') }}</span></th>
+                    </tr>
+                </thead>
+                <tbody v-if="isLoading">
+                    <tr v-for="row in 8" :key="row">
+                        <td :colspan="columnCount"><mt-skeleton-bar /></td>
+                    </tr>
+                </tbody>
+                <tbody v-for="row in report ? rows : []" :key="row.id">
+                    <tr class="aaix-stripe-payouts__payout" :class="{ 'is--expandable': row.transactions.length }" @click="toggle(row)">
+                        <td class="is--strong">
+                            <button
+                                v-if="row.transactions.length"
+                                type="button"
+                                class="aaix-stripe-payouts__toggle"
+                                :aria-expanded="isOpen(row)"
+                                @click.stop="toggle(row)"
+                            >
+                                <mt-icon :name="isOpen(row) ? 'regular-chevron-down-xs' : 'regular-chevron-right-xs'" size="12px" />
+                                {{ row.arrivesOn ? day(row.arrivesOn) : $t('aaix-stripe.payout.open') }}
+                            </button>
+                            <span v-else class="aaix-stripe-payouts__label">{{ day(row.arrivesOn) }}</span>
+                        </td>
+                        <td class="is--muted">{{ row.transactions.length || '–' }}</td>
+                        <td><mt-badge :variant="stateVariant(row)">{{ stateLabel(row) }}</mt-badge></td>
+                        <td class="is--figure">{{ row.transactions.length ? money(row.gross, row.currency) : '–' }}</td>
+                        <td class="is--figure is--muted">{{ row.transactions.length ? money(0 - row.fee, row.currency) : '–' }}</td>
+                        <td class="is--figure is--strong">{{ money(row.net, row.currency) }}</td>
+                        <td class="is--figure">
+                            <a
+                                v-if="row.dashboardUrl"
+                                v-tooltip="{ message: $t('aaix-stripe.payment.openInStripe') }"
+                                class="sw-external-link aaix-stripe-table__external"
+                                :href="row.dashboardUrl"
+                                :aria-label="$t('aaix-stripe.payment.openInStripe')"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                @click.stop
+                            >
+                                <mt-icon name="regular-external-link" size="16px" />
+                            </a>
+                        </td>
+                    </tr>
+                    <template v-if="isOpen(row)">
+                        <tr v-for="transaction in row.transactions" :key="transaction.id" class="aaix-stripe-payouts__transaction">
+                            <td>
+                                <span class="aaix-stripe-payouts__label">
+                                    <router-link
+                                        v-if="transaction.orderId && acl.can('order.viewer')"
+                                        :to="{ name: 'sw.order.detail', params: { id: transaction.orderId } }"
+                                    >
+                                        {{ transaction.orderNumber }}
+                                    </router-link>
+                                    <template v-else-if="transaction.orderNumber">{{ transaction.orderNumber }}</template>
+                                    <mt-badge v-else-if="transaction.lacksOrder" variant="attention">{{ $t('aaix-stripe.payout.withoutOrder') }}</mt-badge>
+                                    <template v-else>{{ $t(`aaix-stripe.transaction.kind.${transaction.kind}`) }}</template>
+                                    <span class="is--muted">{{ transaction.invoiceNumbers.join(', ') }}</span>
+                                </span>
+                            </td>
+                            <td class="is--muted">{{ day(transaction.bookedOn) }}</td>
+                            <td class="is--muted">
+                                {{ [$t(`aaix-stripe.transaction.kind.${transaction.kind}`), transaction.methodName].filter(Boolean).join(' · ') }}
+                                <mt-badge v-if="!transaction.bookedOn.startsWith(filters.month)" variant="neutral">
+                                    {{ $t('aaix-stripe.payout.otherMonth', { month: monthName(transaction.bookedOn) }) }}
+                                </mt-badge>
+                            </td>
+                            <td class="is--figure">{{ money(transaction.amount, transaction.currency) }}</td>
+                            <td class="is--figure is--muted">{{ money(0 - transaction.fee, transaction.currency) }}</td>
+                            <td class="is--figure">{{ money(transaction.net, transaction.currency) }}</td>
+                            <td class="is--figure">
+                                <a
+                                    v-if="transaction.dashboardUrl"
+                                    v-tooltip="{ message: $t('aaix-stripe.payment.openInStripe') }"
+                                    class="sw-external-link aaix-stripe-table__external"
+                                    :href="transaction.dashboardUrl"
+                                    :aria-label="$t('aaix-stripe.payment.openInStripe')"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <mt-icon name="regular-external-link" size="16px" />
+                                </a>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </template>
+</div>

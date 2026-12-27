@@ -177,6 +177,7 @@ final class TransactionReaderTest extends TestCase
             'net' => 960,
             'currency' => 'eur',
             'created' => 1798300000,
+            'available_on' => 1798700000,
             'description' => null,
             'source' => [...self::charge(), ...$charge],
             ...$changes,
