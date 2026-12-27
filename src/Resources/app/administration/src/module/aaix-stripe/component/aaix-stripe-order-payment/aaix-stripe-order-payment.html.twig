@@ -6,7 +6,7 @@
     :is-loading="isSyncing"
 >
     <template #headerRight>
-        <mt-button v-if="acl.can('order.editor')" variant="secondary" size="small" ghost :disabled="isSyncing" @click="sync">
+        <mt-button v-if="acl.can('order.editor')" variant="secondary" size="small" ghost :disabled="isSyncing" @click="sync(latest)">
             {{ $t('aaix-stripe.payment.sync') }}
         </mt-button>
         <mt-button v-if="latest.dashboardUrl" variant="secondary" size="small" is="a" :link="latest.dashboardUrl">
@@ -23,6 +23,15 @@
             </div>
             <mt-badge :variant="badgeVariant(payment)">{{ $t(`aaix-stripe.payment.state.${payment.state}`) }}</mt-badge>
             <span class="aaix-stripe-order-payment__amount">{{ money(payment.amount, payment.currency) }}</span>
+            <mt-button
+                v-if="payment.refundable > 0 && acl.can('orders.aaix_stripe_refund')"
+                variant="secondary"
+                size="small"
+                :disabled="isSyncing"
+                @click="refundingId = payment.id"
+            >
+                {{ $t('aaix-stripe.refund.open') }}
+            </mt-button>
         </header>
 
         <dl v-if="payment.id === latest.id" class="aaix-stripe-order-payment__facts">
@@ -31,5 +40,32 @@
                 <dd class="aaix-stripe-order-payment__value">{{ fact.value }}</dd>
             </div>
         </dl>
+
+        <div v-if="refundsError || refunds[payment.id]?.length || (isLoadingRefunds && payment.amountRefunded > 0)" class="aaix-stripe-order-payment__refunds">
+            <h4 class="aaix-stripe-order-payment__name">{{ $t('aaix-stripe.refund.list') }}</h4>
+            <p v-if="refundsError" class="aaix-stripe-order-payment__error">
+                {{ refundsError }}
+                <mt-button variant="secondary" size="small" @click="loadRefunds">{{ $t('aaix-stripe.retry') }}</mt-button>
+            </p>
+            <mt-skeleton-bar v-else-if="!refunds[payment.id]" />
+            <table v-else>
+                <tbody>
+                    <tr v-for="refund in refunds[payment.id]" :key="refund.ref">
+                        <td>{{ dateTime(refund.createdAt) }}</td>
+                        <td class="aaix-stripe-order-payment__note">{{ refundNote(refund) }}</td>
+                        <td><mt-badge :variant="refundBadgeVariant(refund)">{{ $t(`aaix-stripe.refund.status.${refund.status}`) }}</mt-badge></td>
+                        <td class="aaix-stripe-order-payment__refund-amount">{{ money(refund.amount, refund.currency) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
+
+    <aaix-stripe-refund-modal
+        v-if="refundingPayment"
+        :payment="refundingPayment"
+        @close="closeRefund"
+        @refunded="finishRefund"
+        @outdated="load"
+    />
 </mt-card>

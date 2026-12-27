@@ -22,6 +22,7 @@ return static function (ContainerConfigurator $container): void {
             '../../PaymentMethod/StripeMethod.php',
             '../../Datev/{Booking,BookingBatchFile,CustomerAccountSource,DatevProfile,OpenItemNumber}.php',
             '../../Payout/{BookingMonth,MonthlyPayouts,OrderReference,Payout,PayoutState,PayoutStatement}.php',
+            '../../Refund/{Refund,RefundReason,RefundStatus}.php',
             '../../Transaction/{Period,Transaction,TransactionKind,TransactionPage}.php',
         ]);
 

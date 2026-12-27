@@ -4,6 +4,10 @@ namespace Aaix\StripePayments\Payment;
 
 final readonly class Payment
 {
+    private const METHODS_WITHOUT_REFUNDS = ['boleto', 'oxxo'];
+    private const CLOSED_DISPUTES = ['won', 'warning_closed', 'prevented'];
+    private const INQUIRIES = ['warning_needs_response', 'warning_under_review'];
+
     public function __construct(
         public string $id,
         public string $accountId,
@@ -38,6 +42,16 @@ final readonly class Payment
         return $this->status->isCommitted() && !$this->isFullyRefunded() && $this->disputeStatus !== 'lost';
     }
 
+    public function refundable(): int
+    {
+        $isBlocked = $this->hasOpenDispute() && !\in_array($this->disputeStatus, self::INQUIRIES, true);
+        if ($this->status !== PaymentStatus::Succeeded || $isBlocked || \in_array($this->methodType, self::METHODS_WITHOUT_REFUNDS, true)) {
+            return 0;
+        }
+
+        return max(0, $this->amountReceived - $this->amountRefunded);
+    }
+
     public function claimOn(int $amountDue): PaymentClaim
     {
         $amount = $this->status === PaymentStatus::Succeeded ? $this->amountReceived : $this->amount;
@@ -53,6 +67,6 @@ final readonly class Payment
 
     public function hasOpenDispute(): bool
     {
-        return $this->disputeStatus !== null && !\in_array($this->disputeStatus, ['won', 'warning_closed', 'prevented'], true);
+        return $this->disputeStatus !== null && !\in_array($this->disputeStatus, self::CLOSED_DISPUTES, true);
     }
 }

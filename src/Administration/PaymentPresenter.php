@@ -36,6 +36,7 @@ final readonly class PaymentPresenter
             'currency' => $payment->currency,
             'amount' => MinorUnits::toAmount($payment->amount, $payment->currency),
             'amountRefunded' => MinorUnits::toAmount($payment->amountRefunded, $payment->currency),
+            'refundable' => MinorUnits::toAmount($payment->refundable(), $payment->currency),
             'settlementCurrency' => $settlementCurrency,
             'fee' => $payment->fee === null ? null : MinorUnits::toAmount($payment->fee, $settlementCurrency),
             'net' => $payout === null ? null : MinorUnits::toAmount($payout, $settlementCurrency),

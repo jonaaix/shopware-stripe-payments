@@ -42,6 +42,14 @@ class AaixStripeApiService extends ApiService {
         return this.request('post', `payment/${paymentId}/sync`, {});
     }
 
+    paymentRefunds(paymentId) {
+        return this.request('get', `payment/${paymentId}/refunds`);
+    }
+
+    refundPayment(paymentId, refund) {
+        return this.request('post', `payment/${paymentId}/refunds`, refund);
+    }
+
     transactions(accountId, filters) {
         return this.request('get', `account/${accountId}/transactions`, undefined, filters);
     }

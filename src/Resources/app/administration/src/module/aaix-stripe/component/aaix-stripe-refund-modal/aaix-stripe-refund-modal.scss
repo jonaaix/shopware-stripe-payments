@@ -1,0 +1,21 @@
+.aaix-stripe-refund-modal {
+    .mt-banner {
+        margin-bottom: 20px;
+    }
+
+    &__refundable {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        font-variant-numeric: tabular-nums;
+
+        dt {
+            color: var(--color-text-secondary-default);
+        }
+
+        dd {
+            font-weight: 600;
+            color: var(--color-text-primary-default);
+        }
+    }
+}

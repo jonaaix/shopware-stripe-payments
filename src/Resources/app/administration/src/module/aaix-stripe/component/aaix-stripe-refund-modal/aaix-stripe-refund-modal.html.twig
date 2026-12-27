@@ -1,0 +1,46 @@
+<sw-modal
+    class="aaix-stripe-refund-modal"
+    variant="small"
+    :title="$t('aaix-stripe.refund.title')"
+    :is-loading="isRefunding"
+    @modal-close="close"
+>
+    <mt-banner v-if="error" :variant="isOutcomeUnknown ? 'attention' : 'critical'">{{ error }}</mt-banner>
+
+    <dl class="aaix-stripe-refund-modal__refundable">
+        <dt>{{ $t('aaix-stripe.refund.refundable') }}</dt>
+        <dd>{{ money(payment.refundable, payment.currency) }}</dd>
+    </dl>
+
+    <mt-number-field
+        v-model="amount"
+        :label="$t('aaix-stripe.refund.amount')"
+        :min="0"
+        :digits="digits"
+        :error="amountError"
+        :disabled="isOutcomeUnknown"
+        :show-controls="false"
+        fill-digits
+        required
+        @input-change="amount = $event"
+    >
+        <template #suffix>{{ payment.currency }}</template>
+    </mt-number-field>
+
+    <mt-select
+        v-model="reason"
+        :label="$t('aaix-stripe.refund.reasonLabel')"
+        :options="reasonOptions"
+        :disabled="isOutcomeUnknown"
+        :hint="hint"
+        hide-clearable-button
+        required
+    />
+
+    <template #modal-footer>
+        <mt-button variant="secondary" size="small" :disabled="isRefunding" @click="close">{{ $t('global.default.cancel') }}</mt-button>
+        <mt-button variant="critical" size="small" :disabled="!canRefund" @click="refund">
+            {{ isOutcomeUnknown ? $t('aaix-stripe.retry') : $t('aaix-stripe.refund.confirm', { amount: money(amount ?? 0, payment.currency) }) }}
+        </mt-button>
+    </template>
+</sw-modal>

@@ -178,6 +178,42 @@
                 "disputed": "Angefochten"
             }
         },
+        "refund": {
+            "open": "Erstatten",
+            "title": "Zahlung erstatten",
+            "list": "Erstattungen",
+            "refundable": "Erstattbar",
+            "amount": "Betrag",
+            "reasonLabel": "Grund",
+            "confirm": "{amount} erstatten",
+            "done": "{amount} erstattet.",
+            "tooMuch": "Der Betrag ist höher als der erstattbare Betrag.",
+            "reason": {
+                "requested_by_customer": "Auf Kundenwunsch",
+                "duplicate": "Doppelte Zahlung",
+                "fraudulent": "Betrugsverdacht",
+                "expired_uncaptured_charge": "Autorisierung abgelaufen"
+            },
+            "hint": {
+                "fraudulent": "Stripe sperrt Karte und E-Mail-Adresse für weitere Zahlungen.",
+                "bankAccount": "Fehlt die Bankverbindung, fragt Stripe sie per E-Mail beim Kunden ab."
+            },
+            "status": {
+                "succeeded": "Erstattet",
+                "pending": "Unterwegs",
+                "requires_action": "Wartet auf Bankdaten",
+                "failed": "Fehlgeschlagen",
+                "canceled": "Abgebrochen"
+            },
+            "failure": {
+                "lost_or_stolen_card": "Karte verloren oder gestohlen",
+                "expired_or_canceled_card": "Karte abgelaufen oder gekündigt",
+                "charge_for_pending_refund_disputed": "Zahlung wurde angefochten",
+                "insufficient_funds": "Stripe-Guthaben zu niedrig",
+                "declined": "Von der Bank abgelehnt",
+                "merchant_request": "Vom Händler abgebrochen"
+            }
+        },
         "error": {
             "unknown": "Die Aktion ist fehlgeschlagen. Versuche es erneut.",
             "AAIX_STRIPE__UNREADABLE_SECRET": "Der gespeicherte Schlüssel ist nicht lesbar. Gib die Schlüssel erneut ein.",
@@ -190,13 +226,24 @@
             "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe hat die Transaktionen nicht geliefert: {reason}",
             "AAIX_STRIPE__INVALID_PERIOD": "Der Zeitraum ist ungültig.",
             "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV ist für dieses Stripe-Konto nicht eingerichtet.",
-            "AAIX_STRIPE__NOTHING_TO_EXPORT": "In diesem Monat gibt es keine Vorgänge in Euro."
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "In diesem Monat gibt es keine Vorgänge in Euro.",
+            "AAIX_STRIPE__NOT_REFUNDABLE": "Diese Zahlung lässt sich nicht mehr erstatten.",
+            "AAIX_STRIPE__INVALID_REFUND_AMOUNT": "Der Betrag muss größer als null sein und darf den erstattbaren Betrag nicht übersteigen.",
+            "AAIX_STRIPE__REFUNDED_MEANWHILE": "Inzwischen wurde an anderer Stelle erstattet. Der erstattbare Betrag ist aktualisiert.",
+            "AAIX_STRIPE__REFUND_NOT_CREATED": "Es wurde nichts erstattet. Stripe meldet: {reason}",
+            "AAIX_STRIPE__REFUND_UNKNOWN": "Es ist unklar, ob die Erstattung angekommen ist. Versuche es erneut, es wird nicht doppelt erstattet.",
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe hat die Erstattungen nicht geliefert: {reason}"
         }
     },
     "sw-privileges": {
         "permissions": {
             "aaix_stripe": {
                 "label": "Stripe"
+            }
+        },
+        "additional_permissions": {
+            "orders": {
+                "aaix_stripe_refund": "Stripe-Zahlungen erstatten"
             }
         }
     }

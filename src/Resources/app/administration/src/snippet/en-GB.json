@@ -178,6 +178,42 @@
                 "disputed": "Disputed"
             }
         },
+        "refund": {
+            "open": "Refund",
+            "title": "Refund payment",
+            "list": "Refunds",
+            "refundable": "Refundable",
+            "amount": "Amount",
+            "reasonLabel": "Reason",
+            "confirm": "Refund {amount}",
+            "done": "{amount} refunded.",
+            "tooMuch": "The amount is higher than the refundable amount.",
+            "reason": {
+                "requested_by_customer": "Requested by customer",
+                "duplicate": "Duplicate payment",
+                "fraudulent": "Suspected fraud",
+                "expired_uncaptured_charge": "Authorization expired"
+            },
+            "hint": {
+                "fraudulent": "Stripe blocks the card and email address for further payments.",
+                "bankAccount": "If the bank details are missing, Stripe asks the customer for them by email."
+            },
+            "status": {
+                "succeeded": "Refunded",
+                "pending": "On its way",
+                "requires_action": "Waiting for bank details",
+                "failed": "Failed",
+                "canceled": "Cancelled"
+            },
+            "failure": {
+                "lost_or_stolen_card": "Card lost or stolen",
+                "expired_or_canceled_card": "Card expired or cancelled",
+                "charge_for_pending_refund_disputed": "Payment was disputed",
+                "insufficient_funds": "Stripe balance too low",
+                "declined": "Declined by the bank",
+                "merchant_request": "Cancelled by the merchant"
+            }
+        },
         "error": {
             "unknown": "The action failed. Try again.",
             "AAIX_STRIPE__UNREADABLE_SECRET": "The stored key cannot be read. Enter the keys again.",
@@ -190,13 +226,24 @@
             "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe did not return the transactions: {reason}",
             "AAIX_STRIPE__INVALID_PERIOD": "The period is invalid.",
             "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV is not set up for this Stripe account.",
-            "AAIX_STRIPE__NOTHING_TO_EXPORT": "There are no transactions in euros in this month."
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "There are no transactions in euros in this month.",
+            "AAIX_STRIPE__NOT_REFUNDABLE": "This payment can no longer be refunded.",
+            "AAIX_STRIPE__INVALID_REFUND_AMOUNT": "The amount must be greater than zero and no higher than the refundable amount.",
+            "AAIX_STRIPE__REFUNDED_MEANWHILE": "A refund was made elsewhere in the meantime. The refundable amount is updated.",
+            "AAIX_STRIPE__REFUND_NOT_CREATED": "Nothing was refunded. Stripe says: {reason}",
+            "AAIX_STRIPE__REFUND_UNKNOWN": "It is unclear whether the refund went through. Try again, it will not refund twice.",
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe did not return the refunds: {reason}"
         }
     },
     "sw-privileges": {
         "permissions": {
             "aaix_stripe": {
                 "label": "Stripe"
+            }
+        },
+        "additional_permissions": {
+            "orders": {
+                "aaix_stripe_refund": "Refund Stripe payments"
             }
         }
     }

@@ -7,6 +7,7 @@ Shopware.Component.register('aaix-stripe-payouts', () => import('./view/aaix-str
 Shopware.Component.register('aaix-stripe-settings', () => import('./view/aaix-stripe-settings'));
 Shopware.Component.register('aaix-stripe-account-modal', () => import('./component/aaix-stripe-account-modal'));
 Shopware.Component.register('aaix-stripe-datev-card', () => import('./component/aaix-stripe-datev-card'));
+Shopware.Component.register('aaix-stripe-refund-modal', () => import('./component/aaix-stripe-refund-modal'));
 Shopware.Component.register('aaix-stripe-order-payment', () => import('./component/aaix-stripe-order-payment'));
 
 const meta = { privilege: 'aaix_stripe.viewer' };

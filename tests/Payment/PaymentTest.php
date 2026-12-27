@@ -44,6 +44,33 @@ final class PaymentTest extends TestCase
         yield 'cancelled' => [PaymentClaim::None, PaymentStatus::Canceled];
     }
 
+    #[DataProvider('refundableAmounts')]
+    public function testSaysWhatCanBeRefunded(int $expected, PaymentStatus $status, int $refunded = 0, ?string $dispute = null, string $method = 'card'): void
+    {
+        $payment = new Payment(
+            'p', 'a', 'o', 't', 'pi_1', $method, null, $status, 'EUR', 1000,
+            1000, $refunded, null, null, null, null, $dispute, null, null, new \DateTimeImmutable(),
+        );
+
+        self::assertSame($expected, $payment->refundable());
+    }
+
+    /**
+     * @return iterable<string, array{0: int, 1: PaymentStatus, 2?: int, 3?: string|null, 4?: string}>
+     */
+    public static function refundableAmounts(): iterable
+    {
+        yield 'paid' => [1000, PaymentStatus::Succeeded];
+        yield 'partly refunded' => [600, PaymentStatus::Succeeded, 400];
+        yield 'fully refunded' => [0, PaymentStatus::Succeeded, 1000];
+        yield 'direct debit on its way' => [0, PaymentStatus::Processing];
+        yield 'dispute open' => [0, PaymentStatus::Succeeded, 0, 'needs_response'];
+        yield 'dispute lost' => [0, PaymentStatus::Succeeded, 0, 'lost'];
+        yield 'dispute won' => [1000, PaymentStatus::Succeeded, 0, 'won'];
+        yield 'inquiry before a dispute' => [1000, PaymentStatus::Succeeded, 0, 'warning_needs_response'];
+        yield 'method without refunds' => [0, PaymentStatus::Succeeded, 0, null, 'boleto'];
+    }
+
     public function testReadsAPartlyPaidBankTransfer(): void
     {
         $snapshot = IntentSnapshot::fromStripe([

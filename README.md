@@ -8,6 +8,7 @@ Your shop talks to Stripe directly.
 - **Apple Pay, Google Pay and Link** in the same checkout, shown only on devices that support them.
 - **One Stripe account per sales channel**, or one for all of them.
 - **Payment details in the order**: card, fee, net amount, refunds, fraud risk.
+- **Refunds from the order**, in full or in part, with a permission of their own.
 - **All transactions in one list** under **Orders > Stripe**: payments, refunds, chargebacks, fees and payouts, linked to their orders.
 - **Payouts broken down into their orders**, with a check that they add up to the amount on the bank statement.
 - **DATEV export** per month: every booking names its order, its invoice and its payout.
@@ -72,8 +73,16 @@ downloads.
 
 ### Refunds
 
-A partial refund sets the order to "refunded (partially)", only a full one to "refunded". The plugin also allows to reopen
-a refunded payment, which Shopware does not.
+Refund a payment in the details of its order, or in Stripe. A partial refund sets the order to "refunded (partially)", only
+a full one to "refunded". The plugin also allows to reopen a refunded payment, which Shopware does not.
+
+- Refunding needs its own permission, **Refund Stripe payments**, among the additional permissions of a role.
+- Repeating a refund whose answer was lost does not refund twice. If somebody else refunded in the meantime, nothing is
+  refunded until you have seen the new amount.
+- The order lists every refund with its state. When a bank returns the money, the refund is shown as failed and the order goes
+  back to "paid" without a mail. The customer then has to get the money in another way.
+- For bank transfers, Konbini and PromptPay, Stripe asks the customer for missing bank details by mail.
+- Boleto and OXXO payments cannot be refunded, neither can payments with an open or lost dispute.
 
 ### When money and order do not match
 
@@ -86,8 +95,8 @@ a refunded payment, which Shopware does not.
 
 ### Restricted keys
 
-A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers, Webhook Endpoints and Payment
-Method Domains, and read access to Charges, Balance Transactions, Refunds, Payouts, Disputes, Events and Payment Method
+A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Refunds, Customers, Webhook Endpoints and
+Payment Method Domains, and read access to Charges, Balance Transactions, Payouts, Disputes, Events and Payment Method
 Configurations.
 
 ## Own checkouts
