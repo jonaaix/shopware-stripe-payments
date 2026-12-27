@@ -1,7 +1,8 @@
 {
     "aaixStripe": {
         "checkout": {
-            "unavailable": "The payment fields could not be loaded. Reload the page or choose another payment method."
+            "unavailable": "The payment fields could not be loaded. Reload the page or choose another payment method.",
+            "walletUnavailable": "This payment method is not available on this device. Choose another payment method."
         },
         "nextStep": {
             "instructions": {

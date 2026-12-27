@@ -5,12 +5,15 @@ Your shop talks to Stripe directly.
 
 - **Real names.** Every Stripe payment method is its own payment method in Shopware: "SEPA Direct Debit", "Klarna", "iDEAL | Wero".
 - **Shopware's checkout stays.** Card and bank details are entered on the confirm page. Stripe Checkout is not used.
+- **Apple Pay, Google Pay and Link** in the same checkout, shown only on devices that support them.
 - **One Stripe account per sales channel**, or one for all of them.
 - **Payment details in the order**: card, fee, net amount, refunds, fraud risk.
 
 ## Installation
 
-Put the plugin into `custom/plugins/AaixStripePayments`, then:
+Upload `AaixStripePayments.zip` under **Extensions > My extensions** in the administration, then install and activate it.
+
+Or put the plugin into `custom/plugins/AaixStripePayments` and run:
 
 ```bash
 bin/console plugin:refresh
@@ -29,6 +32,11 @@ Open **Settings > Extensions > Stripe** in the administration.
 The webhook is registered automatically when `APP_URL` is a public https address. In addition, the shop asks Stripe every
 five minutes for events it has missed, such as refunds. This needs Shopware's scheduled tasks to run.
 
+### Apple Pay, Google Pay and Link
+
+They need https and a domain that is registered with Stripe. The plugin registers the domains of a sales channel when it
+is assigned to an account and when one of the methods is switched on. After adding a domain, refresh the account.
+
 ### Mails
 
 Customers get no mail while they are still paying. The mail of the state "paid" is only sent when the money arrives later,
@@ -42,8 +50,8 @@ a refunded payment, which Shopware does not.
 
 ### Restricted keys
 
-A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers and Webhook Endpoints, and read
-access to Charges, Balance Transactions, Disputes, Events and Payment Method Configurations.
+A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers, Webhook Endpoints and Payment
+Method Domains, and read access to Charges, Balance Transactions, Disputes, Events and Payment Method Configurations.
 
 ## Own checkouts
 
@@ -54,14 +62,31 @@ const fields = await window.AaixStripePayments.mount(container, config, paymentM
 const token = await fields.confirmationToken();
 ```
 
+Methods with a `wallet` in the config are paid through the wallet's own button instead of the order button:
+
+```js
+const wallets = await window.AaixStripePayments.availableWallets(config);
+await window.AaixStripePayments.mountWallet(container, config, paymentMethodId, {
+    mayPay: () => form.reportValidity(),
+    pay: (token) => placeOrder(token),
+    fail: (message) => showError(message),
+});
+```
+
+Hide the methods whose wallet is not in `wallets`.
+
 `config` comes from `Aaix\StripePayments\Checkout\CheckoutConfigProvider`. Send the token with the order in the field
 named by `config.fieldName`.
 
-## Tests
+## Development
 
 ```bash
 phpunit
+git archive --format=zip --prefix=AaixStripePayments/ -o AaixStripePayments.zip HEAD
 ```
+
+The second command builds the installable zip from the committed files. Build the administration first when its sources
+have changed.
 
 ## License
 

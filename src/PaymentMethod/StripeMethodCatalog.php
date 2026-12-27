@@ -51,6 +51,9 @@ final class StripeMethodCatalog
                     'ro' => 'Card de credit sau debit',
                     'tr' => 'Kredi veya banka kartı',
                 ], collectsDetails: true),
+            new StripeMethod('apple_pay', ['en' => 'Apple Pay'], collectsDetails: true, wallet: 'applePay'),
+            new StripeMethod('google_pay', ['en' => 'Google Pay'], collectsDetails: true, wallet: 'googlePay'),
+            new StripeMethod('link', ['en' => 'Link'], collectsDetails: true, wallet: 'link'),
             new StripeMethod('sepa_debit', [
                     'en' => 'SEPA Direct Debit',
                     'de' => 'SEPA-Lastschrift',
@@ -67,7 +70,7 @@ final class StripeMethodCatalog
                 ], collectsDetails: true, currencies: ['EUR']),
             new StripeMethod('paypal', ['en' => 'PayPal'], currencies: ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'HKD', 'NOK', 'NZD', 'PLN', 'SEK', 'SGD', 'USD']),
             new StripeMethod('klarna', ['en' => 'Klarna'], currencies: ['AUD', 'CAD', 'CHF', 'CZK', 'DKK', 'EUR', 'GBP', 'NOK', 'NZD', 'PLN', 'RON', 'SEK', 'USD'], countries: ['AT', 'AU', 'BE', 'CA', 'CH', 'CZ', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'GR', 'IE', 'IT', 'NL', 'NO', 'NZ', 'PL', 'PT', 'RO', 'SE', 'US']),
-            new StripeMethod('billie', ['en' => 'Billie'], currencies: ['CHF', 'DKK', 'EUR', 'GBP', 'NOK', 'SEK'], countries: ['AT', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'NL', 'NO', 'SE']),
+            new StripeMethod('billie', ['en' => 'Billie'], currencies: ['CHF', 'DKK', 'EUR', 'GBP', 'NOK', 'SEK'], countries: ['AT', 'CH', 'DE', 'DK', 'ES', 'FI', 'FR', 'GB', 'NL', 'NO', 'SE'], companiesOnly: true),
             new StripeMethod('customer_balance', ['en' => 'Bank transfer', 'de' => 'Banküberweisung'], currencies: ['EUR']),
             new StripeMethod('ideal', ['en' => 'iDEAL | Wero'], currencies: ['EUR'], countries: ['NL']),
             new StripeMethod('bancontact', ['en' => 'Bancontact'], currencies: ['EUR'], countries: ['BE']),

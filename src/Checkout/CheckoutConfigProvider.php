@@ -41,7 +41,7 @@ final readonly class CheckoutConfigProvider
      *     currency: string,
      *     fieldName: string,
      *     unavailableMessage: string,
-     *     methods: array<string, array{type: string, collectsDetails: bool}>,
+     *     methods: array<string, array{types: list<string>, collectsDetails: bool, wallet: string|null}>,
      *     billing: Billing|null
      * }|null
      */
@@ -83,7 +83,11 @@ final readonly class CheckoutConfigProvider
         foreach ($paymentMethods as $paymentMethod) {
             $method = $this->catalog->findByTechnicalName($paymentMethod->getTechnicalName());
             if ($method !== null) {
-                $methods[$paymentMethod->getId()] = ['type' => $method->type, 'collectsDetails' => $method->collectsDetails && $amount > 0];
+                $methods[$paymentMethod->getId()] = [
+                    'types' => $method->intentTypes(),
+                    'collectsDetails' => $method->collectsDetails && $amount > 0,
+                    'wallet' => $amount > 0 ? $method->wallet : null,
+                ];
             }
         }
         $account = $methods === [] ? null : $this->accounts->forSalesChannel($context->getSalesChannelId());

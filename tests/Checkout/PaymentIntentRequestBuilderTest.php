@@ -22,6 +22,13 @@ final class PaymentIntentRequestBuilderTest extends TestCase
         self::assertArrayNotHasKey('payment_method_data', $request);
     }
 
+    public function testAllowsTheTypesTheWalletButtonIsBuiltWith(): void
+    {
+        self::assertSame(['card'], $this->build('apple_pay', 'ctoken_1')['allowed_payment_method_types']);
+        self::assertSame(['card'], $this->build('google_pay', 'ctoken_1')['allowed_payment_method_types']);
+        self::assertSame(['card', 'link'], $this->build('link', 'ctoken_1')['allowed_payment_method_types']);
+    }
+
     public function testSendsTheMethodItselfWhenNothingWasEntered(): void
     {
         $request = $this->build('klarna', null);

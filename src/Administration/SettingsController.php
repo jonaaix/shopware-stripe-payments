@@ -7,6 +7,7 @@ use Aaix\StripePayments\Account\AccountConnector;
 use Aaix\StripePayments\Account\AccountException;
 use Aaix\StripePayments\Account\AccountRepository;
 use Aaix\StripePayments\Account\ApiKeyPair;
+use Aaix\StripePayments\Account\PaymentDomainRegistrar;
 use Aaix\StripePayments\PaymentMethod\PaymentMethodInstaller;
 use Aaix\StripePayments\PaymentMethod\StripeMethod;
 use Aaix\StripePayments\PaymentMethod\StripeMethodCatalog;
@@ -27,6 +28,7 @@ final readonly class SettingsController
     public function __construct(
         private AccountRepository $accounts,
         private AccountConnector $connector,
+        private PaymentDomainRegistrar $domains,
         private PaymentMethodInstaller $paymentMethods,
         private StripeMethodCatalog $catalog,
     ) {
@@ -72,7 +74,10 @@ final readonly class SettingsController
     #[Route(path: '/api/_action/aaix-stripe/account/{accountId}/refresh', name: 'api.action.aaix-stripe.account.refresh', defaults: ['_acl' => [self::EDITOR]], methods: ['POST'])]
     public function refresh(string $accountId): JsonResponse
     {
-        return new JsonResponse(self::present($this->connector->refresh($this->accounts->get($accountId))));
+        $account = $this->connector->refresh($this->accounts->get($accountId));
+        $this->domains->register($account);
+
+        return new JsonResponse(self::present($account));
     }
 
     #[Route(path: '/api/_action/aaix-stripe/account/{accountId}', name: 'api.action.aaix-stripe.account.delete', defaults: ['_acl' => [self::EDITOR]], methods: ['DELETE'])]
@@ -93,10 +98,14 @@ final readonly class SettingsController
     public function assign(string $salesChannelId, Request $request, Context $context): Response
     {
         $accountId = $request->request->getString('accountId');
+        $account = $accountId === '' ? null : $this->accounts->get($accountId);
         $isNew = !isset($this->accounts->assignments()[$salesChannelId]);
-        $this->accounts->assign($salesChannelId, $accountId === '' ? null : $this->accounts->get($accountId)->id);
-        if ($isNew && $accountId !== '') {
-            $this->paymentMethods->offerIn($salesChannelId, $context);
+        $this->accounts->assign($salesChannelId, $account?->id);
+        if ($account !== null) {
+            if ($isNew) {
+                $this->paymentMethods->offerIn($salesChannelId, $context);
+            }
+            $this->domains->register($account);
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
@@ -106,9 +115,11 @@ final readonly class SettingsController
     public function toggle(string $type, Request $request, Context $context): Response
     {
         $method = $this->catalog->find($type) ?? throw new NotFoundHttpException('The payment method does not exist.');
-        $request->request->getBoolean('enabled')
-            ? $this->paymentMethods->enable($method, $context)
-            : $this->paymentMethods->disable($method, $context);
+        $isEnabled = $request->request->getBoolean('enabled');
+        $isEnabled ? $this->paymentMethods->enable($method, $context) : $this->paymentMethods->disable($method, $context);
+        if ($isEnabled && $method->needsRegisteredDomain()) {
+            array_map($this->domains->register(...), $this->accounts->all());
+        }
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

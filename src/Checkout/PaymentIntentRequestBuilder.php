@@ -34,7 +34,7 @@ final class PaymentIntentRequestBuilder
             // Confirmation tokens default to approvals in Stripe.js, which is gone once the order is placed.
             'use_stripe_sdk' => false,
             'return_url' => $returnUrl,
-            'allowed_payment_method_types' => [$method->type],
+            'allowed_payment_method_types' => $method->intentTypes(),
             'confirmation_token' => $confirmationToken,
             'payment_method_data' => $confirmationToken === null ? $this->methodData($method, $order) : null,
             'payment_method_options' => $this->methodOptions($method, $billing),

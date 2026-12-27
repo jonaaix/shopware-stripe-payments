@@ -1,7 +1,8 @@
 {
     "aaixStripe": {
         "checkout": {
-            "unavailable": "Die Zahlungsfelder konnten nicht geladen werden. Laden Sie die Seite neu oder wählen Sie eine andere Zahlungsart."
+            "unavailable": "Die Zahlungsfelder konnten nicht geladen werden. Laden Sie die Seite neu oder wählen Sie eine andere Zahlungsart.",
+            "walletUnavailable": "Diese Zahlungsart ist auf diesem Gerät nicht verfügbar. Wählen Sie eine andere Zahlungsart."
         },
         "nextStep": {
             "instructions": {

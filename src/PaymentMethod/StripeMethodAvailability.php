@@ -54,7 +54,12 @@ final readonly class StripeMethodAvailability
         return $method !== null
             && $account !== null
             && $account->offers($method->type)
-            && $method->supports($context->getCurrency()->getIsoCode(), $this->billingCountry($context));
+            && $method->supports($context->getCurrency()->getIsoCode(), $this->billingCountry($context), $this->isCompany($context));
+    }
+
+    private function isCompany(SalesChannelContext $context): bool
+    {
+        return trim((string) $context->getCustomer()?->getActiveBillingAddress()?->getCompany()) !== '';
     }
 
     private function billingCountry(SalesChannelContext $context): ?string

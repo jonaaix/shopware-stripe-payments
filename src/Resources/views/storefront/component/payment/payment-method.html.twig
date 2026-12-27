@@ -10,6 +10,7 @@
             <div class="aaix-stripe mb-3"
                  data-aaix-stripe-config="{{ stripeConfig.all|json_encode }}"
                  data-aaix-stripe-method="{{ payment.id }}"
+                 data-aaix-stripe-wallet-unavailable="{{ 'aaixStripe.checkout.walletUnavailable'|trans|striptags }}"
                  data-aaix-stripe-unavailable="{{ 'aaixStripe.checkout.unavailable'|trans|striptags }}">
                 <div class="placeholder-glow" data-aaix-stripe-loading aria-hidden="true">
                     <span class="placeholder col-12 mb-2" style="height: 44px"></span>
@@ -18,6 +19,12 @@
                 <div data-aaix-stripe-fields></div>
                 <div class="alert alert-danger mt-3 mb-0" role="alert" data-aaix-stripe-error hidden></div>
             </div>
+            <script src="{{ stripeConfig.scriptUrl }}" defer></script>
+        {% endblock %}
+    {% elseif stripeConfig.methods[payment.id].wallet ?? false %}
+        {% block component_payment_method_aaix_stripe_wallet %}
+            <span hidden data-aaix-stripe-wallet="{{ payment.id }}" data-aaix-stripe-config="{{ stripeConfig.all|json_encode }}"></span>
+            <style>.payment-method:has([data-aaix-stripe-wallet]) { display: none; }</style>
             <script src="{{ stripeConfig.scriptUrl }}" defer></script>
         {% endblock %}
     {% endif %}
