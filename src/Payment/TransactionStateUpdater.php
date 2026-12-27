@@ -4,6 +4,8 @@ namespace Aaix\StripePayments\Payment;
 
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
+use Shopware\Core\Content\Flow\Dispatching\Action\SendMailAction;
+use Shopware\Core\Content\MailTemplate\Subscriber\MailSendSubscriberConfig;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
 use Shopware\Core\Defaults;
@@ -37,6 +39,11 @@ final readonly class TransactionStateUpdater
             OrderTransactionStates::STATE_PAID => [OrderTransactionStates::STATE_OPEN],
             OrderTransactionStates::STATE_CHARGEBACK => [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_PAID],
         ],
+        OrderTransactionStates::STATE_REFUNDED => [
+            OrderTransactionStates::STATE_PAID => [OrderTransactionStates::STATE_OPEN],
+            OrderTransactionStates::STATE_PARTIALLY_REFUNDED => [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_PAID],
+            OrderTransactionStates::STATE_CHARGEBACK => [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_PAID],
+        ],
     ];
 
     private const NEEDS_PAID_FIRST = [
@@ -55,13 +62,12 @@ final readonly class TransactionStateUpdater
     public function follow(Payment $before, Payment $after, Context $context): void
     {
         $hasMoved = TransactionStateMapper::targetState($before) !== TransactionStateMapper::targetState($after);
-        // Without news from Stripe, a state that was set by hand stays.
-        if ($hasMoved || \in_array($this->currentState($after->orderTransactionId), self::BEHIND_STRIPE, true)) {
-            $this->apply($after, $context);
+        if ($hasMoved || $this->isBehindStripe($after->orderTransactionId)) {
+            $this->apply($after, $context, $before->nextStep?->kind === NextStep::INSTRUCTIONS);
         }
     }
 
-    public function apply(Payment $payment, Context $context): void
+    public function apply(Payment $payment, Context $context, bool $hadInstructions = false): void
     {
         $target = TransactionStateMapper::targetState($payment);
         $current = $this->currentState($payment->orderTransactionId);
@@ -78,7 +84,7 @@ final readonly class TransactionStateUpdater
         }
 
         try {
-            $this->move($payment->orderTransactionId, $current, $target, $context);
+            $this->move($payment, $current, $target, $hadInstructions, $context);
         } catch (IllegalTransitionException) {
             $this->logger->warning('The order payment state cannot follow Stripe.', [
                 'orderTransactionId' => $payment->orderTransactionId,
@@ -101,17 +107,58 @@ final readonly class TransactionStateUpdater
         return $state === false ? null : $state;
     }
 
-    private function move(string $orderTransactionId, string $current, string $target, Context $context): void
+    private function isBehindStripe(string $orderTransactionId): bool
+    {
+        return \in_array($this->currentState($orderTransactionId), self::BEHIND_STRIPE, true) && !$this->wasSetByHand($orderTransactionId);
+    }
+
+    private function wasSetByHand(string $orderTransactionId): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT user_id IS NOT NULL OR integration_id IS NOT NULL FROM state_machine_history
+             WHERE referenced_id = ? AND referenced_version_id = ? ORDER BY created_at DESC LIMIT 1',
+            [Uuid::fromHexToBytes($orderTransactionId), Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+        );
+    }
+
+    private function move(Payment $payment, string $current, string $target, bool $hadInstructions, Context $context): void
     {
         foreach (self::detour($current, $target) as $step) {
-            $this->transitionQuietly($orderTransactionId, $step, $context);
+            $this->transitionQuietly($payment->orderTransactionId, $step, $context);
         }
 
-        $isReturn = \in_array($current, [OrderTransactionStates::STATE_PARTIALLY_REFUNDED, OrderTransactionStates::STATE_CHARGEBACK], true)
+        $isReturn = \in_array($current, self::NEEDS_PAID_FIRST, true)
             && \in_array($target, [OrderTransactionStates::STATE_PAID, OrderTransactionStates::STATE_PARTIALLY_REFUNDED], true);
-        $isReturn
-            ? $this->transitionQuietly($orderTransactionId, $target, $context)
-            : $this->transition($orderTransactionId, $target, $context);
+        if ($isReturn) {
+            $this->transitionQuietly($payment->orderTransactionId, $target, $context);
+
+            return;
+        }
+
+        $isNews = match ($target) {
+            OrderTransactionStates::STATE_UNCONFIRMED => false,
+            OrderTransactionStates::STATE_PAID => $hadInstructions || $current === OrderTransactionStates::STATE_IN_PROGRESS || $this->hasDownloads($payment->orderId),
+            default => true,
+        };
+        $this->transition($payment->orderTransactionId, $target, $isNews ? $context : self::withoutMails($context));
+    }
+
+    private function hasDownloads(string $orderId): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM order_line_item item
+             INNER JOIN order_line_item_download download ON download.order_line_item_id = item.id AND download.order_line_item_version_id = item.version_id
+             WHERE item.order_id = ? AND item.version_id = ? LIMIT 1',
+            [Uuid::fromHexToBytes($orderId), Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+        );
+    }
+
+    private static function withoutMails(Context $context): Context
+    {
+        $silent = clone $context;
+        $silent->addExtension(SendMailAction::MAIL_CONFIG_EXTENSION, new MailSendSubscriberConfig(true));
+
+        return $silent;
     }
 
     /**

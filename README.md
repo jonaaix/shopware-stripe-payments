@@ -29,6 +29,16 @@ Open **Settings > Extensions > Stripe** in the administration.
 The webhook is registered automatically when `APP_URL` is a public https address. In addition, the shop asks Stripe every
 five minutes for events it has missed, such as refunds. This needs Shopware's scheduled tasks to run.
 
+### Mails
+
+Customers get no mail while they are still paying. The mail of the state "paid" is only sent when the money arrives later,
+for example by direct debit or bank transfer, or when the order contains downloads.
+
+### Refunds
+
+A partial refund sets the order to "refunded (partially)", only a full one to "refunded". The plugin also allows to reopen
+a refunded payment, which Shopware does not.
+
 ### Restricted keys
 
 A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers and Webhook Endpoints, and read

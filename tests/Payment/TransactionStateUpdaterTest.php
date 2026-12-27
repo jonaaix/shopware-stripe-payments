@@ -2,6 +2,7 @@
 
 namespace Aaix\StripePayments\Tests\Payment;
 
+use Aaix\StripePayments\Payment\NextStep;
 use Aaix\StripePayments\Payment\Payment;
 use Aaix\StripePayments\Payment\PaymentStatus;
 use Aaix\StripePayments\Payment\TransactionStateUpdater;
@@ -10,10 +11,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler;
+use Shopware\Core\Content\Flow\Dispatching\Action\SendMailAction;
 use Shopware\Core\Framework\Context;
 
 final class TransactionStateUpdaterTest extends TestCase
 {
+    private const ORDER = '01a0b45ef3e373739f6c818372f6a4f8';
     private const TRANSACTION = '01a0b45ef3e373739f6c818372843d4c';
 
     /**
@@ -25,17 +28,18 @@ final class TransactionStateUpdaterTest extends TestCase
      * @param list<string> $expected
      */
     #[DataProvider('changes')]
-    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected): void
+    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false): void
     {
         $context = Context::createCLIContext();
-        $this->updater($current)->follow($before, $after, $context);
+        $this->updater($current, $wasSetByHand, $hasDownloads)->follow($before, $after, $context);
 
         self::assertSame($expected, $this->steps);
         self::assertFalse($context->hasState(Context::SKIP_TRIGGER_FLOW));
+        self::assertFalse($context->hasExtension(SendMailAction::MAIL_CONFIG_EXTENSION));
     }
 
     /**
-     * @return iterable<string, array{string, Payment, Payment, list<string>}>
+     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool}>
      */
     public static function changes(): iterable
     {
@@ -65,29 +69,53 @@ final class TransactionStateUpdaterTest extends TestCase
         yield 'attempt expired, order still unpaid' => [
             'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0, null, PaymentStatus::Canceled), ['cancel'],
         ];
-        yield 'payment stored, state change interrupted' => ['open', self::payment(0), self::payment(0), ['paid']];
+        yield 'payment stored, state change interrupted' => ['open', self::payment(0), self::payment(0), ['paid (no mail)']];
+        yield 'waiting for the bank' => [
+            'open', self::payment(0, null, PaymentStatus::Created), self::payment(0, null, PaymentStatus::RequiresAction), ['processUnconfirmed (no mail)'],
+        ];
+        yield 'approved at the bank' => ['unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0), ['paid (no mail)']];
+        yield 'downloads approved at the bank' => [
+            'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0), ['paid'], false, true,
+        ];
+        yield 'direct debit collected days later' => ['in_progress', self::payment(0, null, PaymentStatus::Processing), self::payment(0), ['paid']];
+        yield 'bank transfer arrived' => [
+            'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction, new NextStep(NextStep::INSTRUCTIONS, 'https://x')), self::payment(0), ['paid'],
+        ];
+        yield 'full refund failed' => ['refunded', self::payment(1000), self::payment(0), ['reopen (quiet)', 'paid (quiet)']];
+        yield 'one of two refunds failed' => [
+            'refunded', self::payment(1000), self::payment(400), ['reopen (quiet)', 'paid (quiet)', 'refundPartially (quiet)'],
+        ];
+        yield 'refund reopened by hand' => ['open', self::payment(1000), self::payment(1000), [], true];
     }
 
-    private function updater(string $current): TransactionStateUpdater
+    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads): TransactionStateUpdater
     {
         $connection = $this->createStub(Connection::class);
-        $connection->method('fetchOne')->willReturn($current);
+        $connection->method('fetchOne')->willReturnCallback(static fn (string $sql) => match (true) {
+            str_contains($sql, 'state_machine_history') => $wasSetByHand,
+            str_contains($sql, 'order_line_item_download') => $hasDownloads,
+            default => $current,
+        });
 
         $handler = $this->createStub(OrderTransactionStateHandler::class);
-        foreach (['reopen', 'paid', 'refund', 'refundPartially', 'chargeback', 'cancel'] as $method) {
+        foreach (['reopen', 'paid', 'refund', 'refundPartially', 'chargeback', 'cancel', 'processUnconfirmed'] as $method) {
             $handler->method($method)->willReturnCallback(function (string $id, Context $context) use ($method): void {
-                $this->steps[] = $method . ($context->hasState(Context::SKIP_TRIGGER_FLOW) ? ' (quiet)' : '');
+                $this->steps[] = $method . match (true) {
+                    $context->hasState(Context::SKIP_TRIGGER_FLOW) => ' (quiet)',
+                    $context->hasExtension(SendMailAction::MAIL_CONFIG_EXTENSION) => ' (no mail)',
+                    default => '',
+                };
             });
         }
 
         return new TransactionStateUpdater($handler, $connection, new NullLogger());
     }
 
-    private static function payment(int $refunded, ?string $dispute = null, PaymentStatus $status = PaymentStatus::Succeeded): Payment
+    private static function payment(int $refunded, ?string $dispute = null, PaymentStatus $status = PaymentStatus::Succeeded, ?NextStep $nextStep = null): Payment
     {
         return new Payment(
-            'p', 'a', 'o', self::TRANSACTION, 'pi_1', 'card', null, $status, 'EUR', 1000,
-            1000, $refunded, null, null, null, null, $dispute, null, null, new \DateTimeImmutable(),
+            'p', 'a', self::ORDER, self::TRANSACTION, 'pi_1', 'card', null, $status, 'EUR', 1000,
+            1000, $refunded, null, null, null, null, $dispute, null, $nextStep, new \DateTimeImmutable(),
         );
     }
 }
