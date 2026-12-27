@@ -22,7 +22,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route(defaults: ['_routeScope' => ['api']])]
 final readonly class SettingsController
 {
-    private const VIEWER = 'aaix_stripe.viewer';
+    public const VIEWER = 'aaix_stripe.viewer';
     private const EDITOR = 'aaix_stripe.editor';
 
     public function __construct(

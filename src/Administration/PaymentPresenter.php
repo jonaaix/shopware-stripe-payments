@@ -43,7 +43,7 @@ final readonly class PaymentPresenter
             'disputeStatus' => $payment->disputeStatus,
             'failureReason' => $payment->failureReason,
             'accountName' => $account->name,
-            'dashboardUrl' => $payment->intentRef === null ? null : self::dashboardUrl($account->accountRef, $account->livemode, $payment->intentRef),
+            'dashboardUrl' => $payment->intentRef === null ? null : $account->dashboardUrl('payments/' . $payment->intentRef),
             'createdAt' => $payment->createdAt->format(\DATE_ATOM),
         ];
     }
@@ -71,13 +71,5 @@ final readonly class PaymentPresenter
             $payment->status->isClosed() => 'canceled',
             default => 'pending',
         };
-    }
-
-    private static function dashboardUrl(?string $accountRef, bool $livemode, string $intentRef): string
-    {
-        return 'https://dashboard.stripe.com/'
-            . ($accountRef === null ? '' : $accountRef . '/')
-            . ($livemode ? '' : 'test/')
-            . 'payments/' . $intentRef;
     }
 }

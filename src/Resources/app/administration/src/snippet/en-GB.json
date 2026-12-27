@@ -5,6 +5,10 @@
         "loadError": "Settings not loaded",
         "loadErrorHint": "The connection to the shop failed.",
         "retry": "Try again",
+        "tab": {
+            "transactions": "Transactions",
+            "settings": "Settings"
+        },
         "account": {
             "title": "Stripe accounts",
             "empty": "No Stripe account connected",
@@ -35,6 +39,31 @@
             "allCurrencies": "All currencies",
             "more": "{names} and {count} more",
             "unavailable": "Not active in Stripe"
+        },
+        "transaction": {
+            "account": "Stripe account",
+            "from": "From",
+            "to": "To",
+            "date": "Date",
+            "kindLabel": "Type",
+            "allKinds": "All types",
+            "order": "Order",
+            "method": "Payment method",
+            "amount": "Amount",
+            "net": "Net",
+            "loadMore": "Load more",
+            "loadError": "Transactions not loaded",
+            "empty": "No transactions",
+            "emptyHint": "Nothing matches in the selected period.",
+            "resetFilters": "Reset filters",
+            "kind": {
+                "payment": "Payment",
+                "refund": "Refund",
+                "reversal": "Chargeback",
+                "payout": "Payout",
+                "fee": "Fee",
+                "other": "Other"
+            }
         },
         "payment": {
             "title": "Stripe payment",
@@ -71,7 +100,9 @@
             "AAIX_STRIPE__MIXED_ACCOUNTS": "The keys belong to different Stripe accounts.",
             "AAIX_STRIPE__DIFFERENT_ACCOUNT": "The keys belong to another Stripe account or mode. Connect them as a new account.",
             "AAIX_STRIPE__REJECTED": "Stripe rejected the key: {reason}",
-            "AAIX_STRIPE__ACCOUNT_IN_USE": "The account has payments and cannot be deleted. Remove it from the sales channels instead."
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "The account has payments and cannot be deleted. Remove it from the sales channels instead.",
+            "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe did not return the transactions: {reason}",
+            "AAIX_STRIPE__INVALID_PERIOD": "The period is invalid."
         }
     },
     "sw-privileges": {

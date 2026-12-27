@@ -1,8 +1,12 @@
 import '../../mixin/aaix-stripe-error.mixin';
 
-Shopware.Component.register('aaix-stripe-settings', () => import('./page/aaix-stripe-settings'));
+Shopware.Component.register('aaix-stripe-index', () => import('./page/aaix-stripe-index'));
+Shopware.Component.register('aaix-stripe-transactions', () => import('./view/aaix-stripe-transactions'));
+Shopware.Component.register('aaix-stripe-settings', () => import('./view/aaix-stripe-settings'));
 Shopware.Component.register('aaix-stripe-account-modal', () => import('./component/aaix-stripe-account-modal'));
 Shopware.Component.register('aaix-stripe-order-payment', () => import('./component/aaix-stripe-order-payment'));
+
+const meta = { privilege: 'aaix_stripe.viewer' };
 
 Shopware.Module.register('aaix-stripe', {
     type: 'plugin',
@@ -13,17 +17,26 @@ Shopware.Module.register('aaix-stripe', {
     icon: 'regular-credit-card',
 
     routes: {
-        settings: {
-            component: 'aaix-stripe-settings',
-            path: 'settings',
-            meta: { parentPath: 'sw.settings.index.plugins', privilege: 'aaix_stripe.viewer' },
+        index: {
+            component: 'aaix-stripe-index',
+            path: 'index',
+            meta,
+            redirect: { name: 'aaix.stripe.index.transactions' },
+            children: {
+                transactions: { component: 'aaix-stripe-transactions', path: 'transactions', meta },
+                settings: { component: 'aaix-stripe-settings', path: 'settings', meta },
+            },
         },
     },
 
-    settingsItem: {
-        group: 'plugins',
-        to: 'aaix.stripe.settings',
-        icon: 'regular-credit-card',
-        privilege: 'aaix_stripe.viewer',
-    },
+    navigation: [
+        {
+            id: 'aaix-stripe',
+            path: 'aaix.stripe.index',
+            label: 'aaix-stripe.title',
+            parent: 'sw-order',
+            position: 100,
+            privilege: 'aaix_stripe.viewer',
+        },
+    ],
 });

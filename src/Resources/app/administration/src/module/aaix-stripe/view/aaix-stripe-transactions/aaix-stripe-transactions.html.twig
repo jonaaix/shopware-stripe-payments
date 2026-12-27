@@ -1,0 +1,130 @@
+<div class="aaix-stripe-transactions">
+    <div v-if="accounts.length" class="aaix-stripe-transactions__filters">
+        <mt-select
+            class="aaix-stripe-transactions__account"
+            :model-value="filters.account"
+            :options="accountOptions"
+            :aria-label="$t('aaix-stripe.transaction.account')"
+            @update:model-value="applyFilter({ account: $event })"
+        />
+        <div
+            v-for="name in ['from', 'to']"
+            :key="name"
+            class="aaix-stripe-transactions__day"
+            role="group"
+            :aria-label="$t(`aaix-stripe.transaction.${name}`)"
+        >
+            <mt-datepicker date-type="date" time-zone="UTC" :model-value="filters[name]" @update:model-value="applyDay(name, $event)" />
+        </div>
+        <mt-select
+            class="aaix-stripe-transactions__kind"
+            :model-value="filters.kind"
+            :options="kindOptions"
+            :placeholder="$t('aaix-stripe.transaction.allKinds')"
+            :aria-label="$t('aaix-stripe.transaction.kindLabel')"
+            show-clearable-button
+            hide-clearable-button-label
+            @update:model-value="applyFilter({ kind: $event })"
+        />
+    </div>
+
+    <div class="aaix-stripe-transactions__panel">
+        <mt-empty-state
+            v-if="loadErrorMessage"
+            icon="regular-exclamation-triangle"
+            :headline="$t('aaix-stripe.transaction.loadError')"
+            :description="loadErrorMessage"
+        >
+            <template #button>
+                <mt-button variant="primary" @click="load">{{ $t('aaix-stripe.retry') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <mt-empty-state
+            v-else-if="!isLoading && !accounts.length"
+            icon="regular-credit-card"
+            :headline="$t('aaix-stripe.account.empty')"
+            :description="$t('aaix-stripe.account.emptyHint')"
+        >
+            <template #button>
+                <mt-button variant="primary" @click="$router.push({ name: 'aaix.stripe.index.settings' })">{{ $t('aaix-stripe.tab.settings') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <mt-empty-state
+            v-else-if="!isLoading && !transactions.length"
+            icon="regular-credit-card"
+            :headline="$t('aaix-stripe.transaction.empty')"
+            :description="$t('aaix-stripe.transaction.emptyHint')"
+        >
+            <template v-if="isFiltered" #button>
+                <mt-button variant="primary" @click="resetFilters">{{ $t('aaix-stripe.transaction.resetFilters') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <table v-else class="aaix-stripe-transactions__table" :aria-busy="isLoading">
+            <thead>
+                <tr>
+                    <th scope="col">{{ $t('aaix-stripe.transaction.date') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.transaction.kindLabel') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.transaction.order') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.transaction.method') }}</th>
+                    <th scope="col" class="is--figure">{{ $t('aaix-stripe.transaction.amount') }}</th>
+                    <th scope="col" class="is--figure">{{ $t('aaix-stripe.payment.fee') }}</th>
+                    <th scope="col" class="is--figure">{{ $t('aaix-stripe.transaction.net') }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ $t('aaix-stripe.payment.openInStripe') }}</span></th>
+                </tr>
+            </thead>
+            <tbody v-if="isLoading">
+                <tr v-for="row in 8" :key="row">
+                    <td colspan="8"><mt-skeleton-bar /></td>
+                </tr>
+            </tbody>
+            <tbody v-else>
+                <tr v-for="transaction in transactions" :key="transaction.id">
+                    <td class="is--muted">{{ moment(transaction.createdAt) }}</td>
+                    <td><mt-badge :variant="badgeVariant(transaction)">{{ $t(`aaix-stripe.transaction.kind.${transaction.kind}`) }}</mt-badge></td>
+                    <td>
+                        <router-link
+                            v-if="transaction.orderId && acl.can('order.viewer')"
+                            :to="{ name: 'sw.order.detail', params: { id: transaction.orderId } }"
+                        >
+                            {{ transaction.orderNumber }}
+                        </router-link>
+                        <template v-else>{{ transaction.orderNumber ?? '–' }}</template>
+                    </td>
+                    <td>
+                        {{ transaction.methodName ?? '–' }}
+                        <span v-if="transaction.methodLabel" class="is--muted">{{ transaction.methodLabel }}</span>
+                    </td>
+                    <td class="is--figure">{{ money(transaction.amount, transaction.currency) }}</td>
+                    <td class="is--figure">{{ money(0 - transaction.fee, transaction.currency) }}</td>
+                    <td class="is--figure is--strong">{{ money(transaction.net, transaction.currency) }}</td>
+                    <td class="is--figure">
+                        <a
+                            v-if="transaction.dashboardUrl"
+                            v-tooltip="{ message: $t('aaix-stripe.payment.openInStripe') }"
+                            class="sw-external-link aaix-stripe-transactions__external"
+                            :href="transaction.dashboardUrl"
+                            :aria-label="$t('aaix-stripe.payment.openInStripe')"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <mt-icon name="regular-external-link" size="16px" />
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <mt-button
+        v-if="nextCursor"
+        class="aaix-stripe-transactions__more"
+        variant="secondary"
+        :is-loading="isLoadingMore"
+        @click="loadMore"
+    >
+        {{ $t('aaix-stripe.transaction.loadMore') }}
+    </mt-button>
+</div>

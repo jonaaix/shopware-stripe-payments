@@ -1,0 +1,12 @@
+<sw-page class="aaix-stripe-index">
+    <template #smart-bar-header>
+        <h2>{{ $t('aaix-stripe.title') }}</h2>
+    </template>
+
+    <template #content>
+        <div class="aaix-stripe-index__content">
+            <mt-tabs position-identifier="aaix-stripe" :default-item="$route.name" :items="tabs" />
+            <router-view />
+        </div>
+    </template>
+</sw-page>

@@ -27,10 +27,6 @@ export default {
         };
     },
 
-    metaInfo() {
-        return { title: this.$createTitle() };
-    },
-
     computed: {
         canEdit() {
             return this.acl.can('aaix_stripe.editor');

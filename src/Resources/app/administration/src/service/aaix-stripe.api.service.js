@@ -42,12 +42,16 @@ class AaixStripeApiService extends ApiService {
         return this.request('post', `payment/${paymentId}/sync`, {});
     }
 
-    async request(method, path, data) {
+    transactions(accountId, filters) {
+        return this.request('get', `account/${accountId}/transactions`, undefined, filters);
+    }
+
+    async request(method, path, data, params = {}) {
         const response = await this.httpClient.request({
             method,
             url: `${this.getApiBasePath()}/${path}`,
             data,
-            params: { locale: Shopware.Store.get('session').currentLocale },
+            params: { ...params, locale: Shopware.Store.get('session').currentLocale },
             headers: this.getBasicHeaders(),
         });
 

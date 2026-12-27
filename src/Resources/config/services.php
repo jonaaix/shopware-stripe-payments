@@ -18,8 +18,9 @@ return static function (ContainerConfigurator $container): void {
             '../../**/*Exception.php',
             '../../Account/{Account,ApiKeyPair}.php',
             '../../Api/StripeClient.php',
-            '../../Payment/{IntentSnapshot,MinorUnits,NextStep,Payment,PaymentClaim,PaymentStatus,TransactionStateMapper}.php',
+            '../../Payment/{IntentSnapshot,MethodLabel,MinorUnits,NextStep,Payment,PaymentClaim,PaymentStatus,TransactionStateMapper}.php',
             '../../PaymentMethod/StripeMethod.php',
+            '../../Transaction/{Period,Transaction,TransactionKind,TransactionPage}.php',
         ]);
 
     $services->load('Aaix\\StripePayments\\Administration\\', '../../Administration/*Controller.php')

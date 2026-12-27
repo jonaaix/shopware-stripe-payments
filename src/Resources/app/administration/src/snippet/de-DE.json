@@ -5,6 +5,10 @@
         "loadError": "Einstellungen nicht geladen",
         "loadErrorHint": "Die Verbindung zum Shop ist fehlgeschlagen.",
         "retry": "Erneut versuchen",
+        "tab": {
+            "transactions": "Transaktionen",
+            "settings": "Einstellungen"
+        },
         "account": {
             "title": "Stripe-Konten",
             "empty": "Kein Stripe-Konto verbunden",
@@ -35,6 +39,31 @@
             "allCurrencies": "Alle Währungen",
             "more": "{names} und {count} weitere",
             "unavailable": "In Stripe nicht aktiviert"
+        },
+        "transaction": {
+            "account": "Stripe-Konto",
+            "from": "Von",
+            "to": "Bis",
+            "date": "Datum",
+            "kindLabel": "Vorgang",
+            "allKinds": "Alle Vorgänge",
+            "order": "Bestellung",
+            "method": "Zahlungsart",
+            "amount": "Betrag",
+            "net": "Netto",
+            "loadMore": "Mehr laden",
+            "loadError": "Transaktionen nicht geladen",
+            "empty": "Keine Transaktionen",
+            "emptyHint": "Im gewählten Zeitraum gibt es keine passenden Vorgänge.",
+            "resetFilters": "Filter zurücksetzen",
+            "kind": {
+                "payment": "Zahlung",
+                "refund": "Erstattung",
+                "reversal": "Rückbuchung",
+                "payout": "Auszahlung",
+                "fee": "Gebühr",
+                "other": "Sonstiges"
+            }
         },
         "payment": {
             "title": "Stripe-Zahlung",
@@ -71,7 +100,9 @@
             "AAIX_STRIPE__MIXED_ACCOUNTS": "Die Schlüssel gehören zu verschiedenen Stripe-Konten.",
             "AAIX_STRIPE__DIFFERENT_ACCOUNT": "Die Schlüssel gehören zu einem anderen Stripe-Konto oder Modus. Verbinde sie als neues Konto.",
             "AAIX_STRIPE__REJECTED": "Stripe hat den Schlüssel abgelehnt: {reason}",
-            "AAIX_STRIPE__ACCOUNT_IN_USE": "Über das Konto liefen bereits Zahlungen, es lässt sich nicht löschen. Entferne es stattdessen aus den Verkaufskanälen."
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "Über das Konto liefen bereits Zahlungen, es lässt sich nicht löschen. Entferne es stattdessen aus den Verkaufskanälen.",
+            "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe hat die Transaktionen nicht geliefert: {reason}",
+            "AAIX_STRIPE__INVALID_PERIOD": "Der Zeitraum ist ungültig."
         }
     },
     "sw-privileges": {

@@ -1,6 +1,6 @@
 Shopware.Service('privileges').addPrivilegeMappingEntry({
     category: 'permissions',
-    parent: 'settings',
+    parent: 'orders',
     key: 'aaix_stripe',
     roles: {
         viewer: {

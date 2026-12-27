@@ -8,6 +8,7 @@ Your shop talks to Stripe directly.
 - **Apple Pay, Google Pay and Link** in the same checkout, shown only on devices that support them.
 - **One Stripe account per sales channel**, or one for all of them.
 - **Payment details in the order**: card, fee, net amount, refunds, fraud risk.
+- **All transactions in one list** under **Orders > Stripe**: payments, refunds, chargebacks, fees and payouts, linked to their orders.
 
 ## Installation
 
@@ -23,7 +24,7 @@ bin/console cache:clear
 
 ## Setup
 
-Open **Settings > Extensions > Stripe** in the administration.
+Open **Orders > Stripe** in the administration and switch to the **Settings** tab.
 
 1. Connect a Stripe account with its publishable and secret key.
 2. Assign it to your sales channels.
@@ -60,7 +61,8 @@ a refunded payment, which Shopware does not.
 ### Restricted keys
 
 A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers, Webhook Endpoints and Payment
-Method Domains, and read access to Charges, Balance Transactions, Disputes, Events and Payment Method Configurations.
+Method Domains, and read access to Charges, Balance Transactions, Refunds, Payouts, Disputes, Events and Payment Method
+Configurations.
 
 ## Own checkouts
 

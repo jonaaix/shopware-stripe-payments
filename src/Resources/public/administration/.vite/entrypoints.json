@@ -4,12 +4,14 @@
     "aaix-stripe-payments": {
       "css": [],
       "dynamic": [
-        "/bundles/aaixstripepayments/administration/assets/index-QXp9arC1.js",
+        "/bundles/aaixstripepayments/administration/assets/index-Cc25ZSvg.js",
+        "/bundles/aaixstripepayments/administration/assets/index-C1EzoYHD.js",
+        "/bundles/aaixstripepayments/administration/assets/index-QljsEb3Q.js",
         "/bundles/aaixstripepayments/administration/assets/index-C_LReMyw.js",
         "/bundles/aaixstripepayments/administration/assets/index-kxoJ_Sfz.js"
       ],
       "js": [
-        "/bundles/aaixstripepayments/administration/assets/aaix-stripe-payments-CVuGKinw.js"
+        "/bundles/aaixstripepayments/administration/assets/aaix-stripe-payments-C77ZqwkH.js"
       ],
       "legacy": false,
       "preload": []

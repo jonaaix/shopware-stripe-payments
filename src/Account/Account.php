@@ -32,6 +32,11 @@ final readonly class Account
         return \in_array($methodType, $this->availableMethods, true);
     }
 
+    public function dashboardUrl(string $path): string
+    {
+        return 'https://dashboard.stripe.com/' . ($this->accountRef === null ? '' : $this->accountRef . '/') . ($this->livemode ? '' : 'test/') . $path;
+    }
+
     /**
      * @param array<string, mixed> $changes
      */
