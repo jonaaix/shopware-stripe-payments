@@ -137,10 +137,29 @@ final readonly class TransactionStateUpdater
 
         $isNews = match ($target) {
             OrderTransactionStates::STATE_UNCONFIRMED => false,
-            OrderTransactionStates::STATE_PAID => $hadInstructions || $current === OrderTransactionStates::STATE_IN_PROGRESS || $this->hasDownloads($payment->orderId),
+            OrderTransactionStates::STATE_PAID => $hadInstructions
+                || $current === OrderTransactionStates::STATE_IN_PROGRESS
+                || $this->hasUnsuccessfulAttempt($payment->orderId)
+                || $this->hasDownloads($payment->orderId),
             default => true,
         };
         $this->transition($payment->orderTransactionId, $target, $isNews ? $context : self::withoutMails($context));
+    }
+
+    private function hasUnsuccessfulAttempt(string $orderId): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM order_transaction attempt
+             INNER JOIN state_machine_history history ON history.referenced_id = attempt.id AND history.referenced_version_id = attempt.version_id
+             INNER JOIN state_machine_state state ON state.id = history.to_state_id
+             WHERE attempt.order_id = ? AND attempt.version_id = ? AND state.technical_name IN (?, ?) LIMIT 1',
+            [
+                Uuid::fromHexToBytes($orderId),
+                Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                OrderTransactionStates::STATE_FAILED,
+                OrderTransactionStates::STATE_CANCELLED,
+            ],
+        );
     }
 
     private function hasDownloads(string $orderId): bool

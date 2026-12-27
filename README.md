@@ -32,7 +32,8 @@ five minutes for events it has missed, such as refunds. This needs Shopware's sc
 ### Mails
 
 Customers get no mail while they are still paying. The mail of the state "paid" is only sent when the money arrives later,
-for example by direct debit or bank transfer, or when the order contains downloads.
+for example by direct debit or bank transfer, when an earlier attempt failed or was cancelled, or when the order contains
+downloads.
 
 ### Refunds
 

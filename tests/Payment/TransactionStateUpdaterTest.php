@@ -28,10 +28,10 @@ final class TransactionStateUpdaterTest extends TestCase
      * @param list<string> $expected
      */
     #[DataProvider('changes')]
-    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false): void
+    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false): void
     {
         $context = Context::createCLIContext();
-        $this->updater($current, $wasSetByHand, $hasDownloads)->follow($before, $after, $context);
+        $this->updater($current, $wasSetByHand, $hasDownloads, $hasUnsuccessfulAttempt)->follow($before, $after, $context);
 
         self::assertSame($expected, $this->steps);
         self::assertFalse($context->hasState(Context::SKIP_TRIGGER_FLOW));
@@ -39,7 +39,7 @@ final class TransactionStateUpdaterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool}>
+     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool, 6?: bool}>
      */
     public static function changes(): iterable
     {
@@ -77,6 +77,9 @@ final class TransactionStateUpdaterTest extends TestCase
         yield 'downloads approved at the bank' => [
             'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0), ['paid'], false, true,
         ];
+        yield 'second attempt paid after a failed one' => [
+            'open', self::payment(0, null, PaymentStatus::Created), self::payment(0), ['paid'], false, false, true,
+        ];
         yield 'direct debit collected days later' => ['in_progress', self::payment(0, null, PaymentStatus::Processing), self::payment(0), ['paid']];
         yield 'bank transfer arrived' => [
             'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction, new NextStep(NextStep::INSTRUCTIONS, 'https://x')), self::payment(0), ['paid'],
@@ -88,10 +91,11 @@ final class TransactionStateUpdaterTest extends TestCase
         yield 'refund reopened by hand' => ['open', self::payment(1000), self::payment(1000), [], true];
     }
 
-    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads): TransactionStateUpdater
+    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads, bool $hasUnsuccessfulAttempt): TransactionStateUpdater
     {
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturnCallback(static fn (string $sql) => match (true) {
+            str_contains($sql, 'history.to_state_id') => $hasUnsuccessfulAttempt,
             str_contains($sql, 'state_machine_history') => $wasSetByHand,
             str_contains($sql, 'order_line_item_download') => $hasDownloads,
             default => $current,
