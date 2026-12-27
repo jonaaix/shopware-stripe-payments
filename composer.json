@@ -3,7 +3,7 @@
     "description": "Open source Stripe payments for Shopware 6: every payment method under its real name, inside the Shopware checkout",
     "type": "shopware-platform-plugin",
     "version": "0.1.0",
-    "license": "MIT",
+    "license": "GPL-3.0-or-later",
     "authors": [
         {
             "name": "Jonas Gnioui",

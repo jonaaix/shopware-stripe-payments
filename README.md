@@ -171,4 +171,7 @@ have changed.
 
 ## License
 
-MIT
+Copyright (C) 2026 Jonas Gnioui
+
+GPL v3 or later, see [LICENSE](LICENSE). You may use, change and share the plugin, also commercially. Whoever passes on a
+changed version has to share its source under the same license.
