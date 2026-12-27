@@ -1,0 +1,84 @@
+{
+    "aaix-stripe": {
+        "title": "Stripe",
+        "description": "Stripe payments",
+        "loadError": "Settings not loaded",
+        "loadErrorHint": "The connection to the shop failed.",
+        "retry": "Try again",
+        "account": {
+            "title": "Stripe accounts",
+            "empty": "No Stripe account connected",
+            "emptyHint": "Connect an account to accept payments with Stripe.",
+            "connect": "Connect account",
+            "edit": "Edit",
+            "editTitle": "Edit account",
+            "refresh": "Synchronize",
+            "name": "Name",
+            "publishableKey": "Publishable key",
+            "secretKey": "Secret key",
+            "findKeys": "API keys in Stripe",
+            "live": "Live",
+            "test": "Test",
+            "liveUpdates": "Instant updates",
+            "liveUpdatesHint": "Stripe reports every change to the shop immediately.",
+            "scheduledUpdates": "Updates every 5 minutes",
+            "scheduledUpdatesHint": "The shop is not reachable for Stripe and asks for changes itself.",
+            "deleteTitle": "Delete account",
+            "deleteText": "Delete the account \"{name}\"? Its sales channels will no longer accept payments with Stripe."
+        },
+        "salesChannel": {
+            "title": "Sales channels",
+            "none": "No Stripe account"
+        },
+        "method": {
+            "title": "Payment methods",
+            "allCurrencies": "All currencies",
+            "more": "{names} and {count} more",
+            "unavailable": "Not active in Stripe"
+        },
+        "payment": {
+            "title": "Stripe payment",
+            "sync": "Refresh",
+            "openInStripe": "Open in Stripe",
+            "fee": "Stripe fee",
+            "net": "Net amount",
+            "refunded": "Refunded",
+            "riskLevel": "Fraud risk",
+            "account": "Stripe account",
+            "reference": "Payment ID",
+            "risk": {
+                "normal": "Normal",
+                "elevated": "Elevated",
+                "highest": "High"
+            },
+            "state": {
+                "paid": "Paid",
+                "authorized": "Authorized",
+                "processing": "Processing",
+                "pending": "Pending",
+                "partiallyRefunded": "Partially refunded",
+                "refunded": "Refunded",
+                "canceled": "Cancelled",
+                "failed": "Failed",
+                "disputed": "Disputed"
+            }
+        },
+        "error": {
+            "unknown": "The action failed. Try again.",
+            "AAIX_STRIPE__UNREADABLE_SECRET": "The stored key cannot be read. Enter the keys again.",
+            "AAIX_STRIPE__INVALID_KEYS": "These are not valid Stripe API keys.",
+            "AAIX_STRIPE__MIXED_MODES": "One key is a test key, the other a live key.",
+            "AAIX_STRIPE__MIXED_ACCOUNTS": "The keys belong to different Stripe accounts.",
+            "AAIX_STRIPE__DIFFERENT_ACCOUNT": "The keys belong to another Stripe account or mode. Connect them as a new account.",
+            "AAIX_STRIPE__REJECTED": "Stripe rejected the key: {reason}",
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "The account has payments and cannot be deleted. Remove it from the sales channels instead."
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "aaix_stripe": {
+                "label": "Stripe"
+            }
+        }
+    }
+}

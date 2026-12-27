@@ -1,0 +1,37 @@
+{
+  "main.js": {
+    "file": "assets/aaix-stripe-payments-CVuGKinw.js",
+    "name": "aaix-stripe-payments",
+    "src": "main.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "module/aaix-stripe/page/aaix-stripe-settings/index.js",
+      "module/aaix-stripe/component/aaix-stripe-account-modal/index.js",
+      "module/aaix-stripe/component/aaix-stripe-order-payment/index.js"
+    ]
+  },
+  "module/aaix-stripe/component/aaix-stripe-account-modal/index.js": {
+    "file": "assets/index-C_LReMyw.js",
+    "name": "index",
+    "src": "module/aaix-stripe/component/aaix-stripe-account-modal/index.js",
+    "isDynamicEntry": true
+  },
+  "module/aaix-stripe/component/aaix-stripe-order-payment/index.js": {
+    "file": "assets/index-kxoJ_Sfz.js",
+    "name": "index",
+    "src": "module/aaix-stripe/component/aaix-stripe-order-payment/index.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/index-zZmK8PX6.css"
+    ]
+  },
+  "module/aaix-stripe/page/aaix-stripe-settings/index.js": {
+    "file": "assets/index-QXp9arC1.js",
+    "name": "index",
+    "src": "module/aaix-stripe/page/aaix-stripe-settings/index.js",
+    "isDynamicEntry": true,
+    "css": [
+      "assets/index-CSPKK9tu.css"
+    ]
+  }
+}

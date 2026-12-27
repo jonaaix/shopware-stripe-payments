@@ -1,0 +1,6 @@
+{% sw_extends '@Storefront/storefront/page/checkout/finish/finish-details.html.twig' %}
+
+{% block page_checkout_finish_content %}
+    {{ parent() }}
+    {% sw_include '@AaixStripePayments/storefront/component/aaix-stripe/next-step.html.twig' %}
+{% endblock %}

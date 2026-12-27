@@ -1,0 +1,27 @@
+{
+  "base": "/bundles/aaixstripepayments/administration/",
+  "entryPoints": {
+    "aaix-stripe-payments": {
+      "css": [],
+      "dynamic": [
+        "/bundles/aaixstripepayments/administration/assets/index-QXp9arC1.js",
+        "/bundles/aaixstripepayments/administration/assets/index-C_LReMyw.js",
+        "/bundles/aaixstripepayments/administration/assets/index-kxoJ_Sfz.js"
+      ],
+      "js": [
+        "/bundles/aaixstripepayments/administration/assets/aaix-stripe-payments-CVuGKinw.js"
+      ],
+      "legacy": false,
+      "preload": []
+    }
+  },
+  "legacy": false,
+  "metadatas": {},
+  "version": [
+    "7.1.0",
+    7,
+    1,
+    0
+  ],
+  "viteServer": null
+}

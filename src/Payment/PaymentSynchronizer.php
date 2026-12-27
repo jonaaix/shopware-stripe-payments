@@ -1,0 +1,102 @@
+<?php declare(strict_types=1);
+
+namespace Aaix\StripePayments\Payment;
+
+use Aaix\StripePayments\Account\AccountRepository;
+use Aaix\StripePayments\Api\StripeClient;
+use Aaix\StripePayments\Api\StripeClientFactory;
+use Shopware\Core\Framework\Context;
+use Symfony\Component\Lock\LockFactory;
+
+final readonly class PaymentSynchronizer
+{
+    public const METADATA_KEY = 'aaix_payment_id';
+
+    private const LOCK_SECONDS = 60;
+    private const RECOVERY_WINDOW_SECONDS = 600;
+
+    public function __construct(
+        private PaymentRepository $payments,
+        private AccountRepository $accounts,
+        private StripeClientFactory $clients,
+        private TransactionStateUpdater $states,
+        private LockFactory $locks,
+    ) {
+    }
+
+    public function sync(Payment $payment, Context $context): Payment
+    {
+        $lock = $this->locks->createLock('aaix-stripe-payment-' . $payment->id, self::LOCK_SECONDS);
+        $lock->acquire(true);
+
+        try {
+            $current = $this->refresh($payment);
+            if ($this->payments->leadingForTransaction($current->orderTransactionId)?->id === $current->id) {
+                $this->states->follow($payment, $current, $context);
+            }
+
+            return $current;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function refresh(Payment $payment): Payment
+    {
+        $client = $this->clientFor($payment);
+        $intent = $payment->intentRef === null
+            ? $this->findLostIntent($payment, $client)
+            : $client->get('payment_intents/' . rawurlencode($payment->intentRef), ['expand' => IntentSnapshot::EXPAND]);
+
+        return $intent === null
+            ? $this->payments->markFailed($payment, PaymentStatus::Abandoned, null)
+            : $this->record($payment, $intent, $client);
+    }
+
+    /**
+     * @param array<string, mixed> $intent
+     */
+    public function record(Payment $payment, array $intent, StripeClient $client): Payment
+    {
+        $snapshot = IntentSnapshot::fromStripe($intent);
+
+        return $this->payments->record($payment, $snapshot, $snapshot->isDisputed ? $this->disputeStatus($snapshot->intentRef, $client) : null);
+    }
+
+    public function clientFor(Payment $payment): StripeClient
+    {
+        return $this->clients->forAccount($this->accounts->get($payment->accountId));
+    }
+
+    private function disputeStatus(string $intentRef, StripeClient $client): ?string
+    {
+        return $client->get('disputes', ['payment_intent' => $intentRef, 'limit' => 1])['data'][0]['status'] ?? null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function findLostIntent(Payment $payment, StripeClient $client): ?array
+    {
+        $query = [
+            'created' => [
+                'gte' => $payment->createdAt->getTimestamp() - self::RECOVERY_WINDOW_SECONDS,
+                'lte' => $payment->createdAt->getTimestamp() + self::RECOVERY_WINDOW_SECONDS,
+            ],
+            'limit' => 100,
+            'expand' => array_map(static fn (string $path) => 'data.' . $path, IntentSnapshot::EXPAND),
+        ];
+
+        do {
+            $page = $client->get('payment_intents', $query);
+            foreach ($page['data'] as $intent) {
+                if (($intent['metadata'][self::METADATA_KEY] ?? null) === $payment->id) {
+                    return $intent;
+                }
+                $query['starting_after'] = $intent['id'];
+            }
+        } while ($page['has_more']);
+
+        return null;
+    }
+}

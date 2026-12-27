@@ -1,0 +1,34 @@
+<?php declare(strict_types=1);
+
+use Aaix\StripePayments\Api\StripeClientFactory;
+use Aaix\StripePayments\Payment\ReconcilePaymentsTask;
+use GuzzleHttp\Client;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
+
+return static function (ContainerConfigurator $container): void {
+    $services = $container->services()->defaults()->autowire()->autoconfigure();
+
+    $services->load('Aaix\\StripePayments\\', '../../')
+        ->exclude([
+            '../../Resources',
+            '../../Migration',
+            '../../AaixStripePayments.php',
+            '../../**/*Exception.php',
+            '../../Account/{Account,ApiKeyPair}.php',
+            '../../Api/StripeClient.php',
+            '../../Payment/{IntentSnapshot,MinorUnits,NextStep,Payment,PaymentStatus,TransactionStateMapper}.php',
+            '../../PaymentMethod/StripeMethod.php',
+        ]);
+
+    $services->load('Aaix\\StripePayments\\Administration\\', '../../Administration/*Controller.php')
+        ->tag('controller.service_arguments')
+        ->public();
+    $services->load('Aaix\\StripePayments\\Webhook\\', '../../Webhook/*Controller.php')
+        ->tag('controller.service_arguments')
+        ->public();
+
+    $services->set(StripeClientFactory::class)->arg('$http', inline_service(Client::class));
+    $services->set(ReconcilePaymentsTask::class)->tag('shopware.scheduled.task');
+};

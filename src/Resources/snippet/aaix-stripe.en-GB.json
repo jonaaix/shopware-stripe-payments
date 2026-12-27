@@ -1,0 +1,36 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "The payment fields could not be loaded. Reload the page or choose another payment method."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Complete your payment",
+                "text": "Your order is placed. The payment details tell you how to pay.",
+                "button": "Open payment details"
+            },
+            "approve": {
+                "title": "Confirm your payment",
+                "text": "Your order is placed. Confirm the payment in the app of your payment provider."
+            }
+        },
+        "failure": {
+            "insufficient_funds": "Your card does not have sufficient funds. Use another card or payment method.",
+            "expired_card": "Your card has expired. Use another card.",
+            "incorrect_cvc": "The security code of your card is incorrect. Check it and try again.",
+            "invalid_cvc": "The security code of your card is incorrect. Check it and try again.",
+            "incorrect_number": "Your card number is incorrect. Check it and try again.",
+            "card_not_supported": "Your card does not support this purchase. Use another card or payment method.",
+            "card_velocity_exceeded": "Your card limit has been reached. Use another card or payment method.",
+            "withdrawal_count_limit_exceeded": "Your card limit has been reached. Use another card or payment method.",
+            "payment_intent_authentication_failure": "The payment was not confirmed with your bank. Try again or choose another payment method.",
+            "authentication_required": "Your bank requires a confirmation for this payment. Try again.",
+            "processing_error": "The payment could not be processed. Try again in a moment.",
+            "generic_decline": "Your bank declined the payment. Contact your bank or choose another payment method.",
+            "do_not_honor": "Your bank declined the payment. Contact your bank or choose another payment method.",
+            "card_declined": "Your bank declined the payment. Contact your bank or choose another payment method.",
+            "payment_method_provider_decline": "The payment provider declined the payment. Choose another payment method.",
+            "payment_method_customer_decline": "The payment was cancelled. Try again or choose another payment method."
+        }
+    }
+}

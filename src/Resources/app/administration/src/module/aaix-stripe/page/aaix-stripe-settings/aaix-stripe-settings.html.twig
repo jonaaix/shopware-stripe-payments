@@ -1,0 +1,136 @@
+<sw-page class="aaix-stripe-settings">
+    <template #smart-bar-header>
+        <h2>{{ $t('aaix-stripe.title') }}</h2>
+    </template>
+
+    <template #content>
+        <sw-card-view>
+            <mt-card v-if="isLoading" position-identifier="aaix-stripe-loading">
+                <mt-skeleton-bar v-for="row in 4" :key="row" />
+            </mt-card>
+
+            <mt-card v-else-if="hasLoadError" position-identifier="aaix-stripe-error">
+                <mt-empty-state
+                    icon="regular-exclamation-triangle"
+                    :headline="$t('aaix-stripe.loadError')"
+                    :description="$t('aaix-stripe.loadErrorHint')"
+                    :button-text="$t('aaix-stripe.retry')"
+                    @button-click="load"
+                />
+            </mt-card>
+
+            <mt-card v-else-if="!accounts.length" position-identifier="aaix-stripe-empty">
+                <mt-empty-state
+                    icon="regular-credit-card"
+                    :headline="$t('aaix-stripe.account.empty')"
+                    :description="$t('aaix-stripe.account.emptyHint')"
+                    :button-text="canEdit ? $t('aaix-stripe.account.connect') : undefined"
+                    @button-click="openAccount()"
+                />
+            </mt-card>
+
+            <template v-else>
+                <mt-card
+                    class="aaix-stripe-settings__list"
+                    position-identifier="aaix-stripe-accounts"
+                    :title="$t('aaix-stripe.account.title')"
+                >
+                    <template #headerRight>
+                        <mt-button v-if="canEdit" variant="secondary" size="small" @click="openAccount()">
+                            {{ $t('aaix-stripe.account.connect') }}
+                        </mt-button>
+                    </template>
+
+                    <div v-for="account in accounts" :key="account.id" class="aaix-stripe-row">
+                        <span class="aaix-stripe-row__icon"><mt-icon name="regular-credit-card" size="18px" /></span>
+                        <div class="aaix-stripe-row__main">
+                            <p class="aaix-stripe-row__name">{{ account.name }}</p>
+                            <p class="aaix-stripe-row__hint">{{ account.accountRef || `•••• ${account.secretKeyHint}` }}</p>
+                        </div>
+                        <span
+                            v-tooltip="{ message: $t(account.hasWebhook ? 'aaix-stripe.account.liveUpdatesHint' : 'aaix-stripe.account.scheduledUpdatesHint') }"
+                            class="aaix-stripe-row__hint"
+                        >
+                            {{ $t(account.hasWebhook ? 'aaix-stripe.account.liveUpdates' : 'aaix-stripe.account.scheduledUpdates') }}
+                        </span>
+                        <mt-badge :variant="account.livemode ? 'positive' : 'attention'">
+                            {{ $t(account.livemode ? 'aaix-stripe.account.live' : 'aaix-stripe.account.test') }}
+                        </mt-badge>
+                        <sw-context-button v-if="canEdit" :disabled="busyKey === account.id || undefined">
+                            <sw-context-menu-item @click="openAccount(account)">{{ $t('aaix-stripe.account.edit') }}</sw-context-menu-item>
+                            <sw-context-menu-item @click="refreshAccount(account)">{{ $t('aaix-stripe.account.refresh') }}</sw-context-menu-item>
+                            <sw-context-menu-item variant="danger" @click="accountToDelete = account">{{ $t('global.default.delete') }}</sw-context-menu-item>
+                        </sw-context-button>
+                    </div>
+                </mt-card>
+
+                <mt-card
+                    class="aaix-stripe-settings__list"
+                    position-identifier="aaix-stripe-sales-channels"
+                    :title="$t('aaix-stripe.salesChannel.title')"
+                >
+                    <div v-for="salesChannel in salesChannels" :key="salesChannel.id" class="aaix-stripe-row">
+                        <p class="aaix-stripe-row__main aaix-stripe-row__name">{{ salesChannel.translated.name }}</p>
+                        <mt-select
+                            class="aaix-stripe-row__select"
+                            :model-value="assignments[salesChannel.id] ?? null"
+                            :options="accountOptions"
+                            :placeholder="$t('aaix-stripe.salesChannel.none')"
+                            :aria-label="salesChannel.translated.name"
+                            :disabled="!canEdit || busyKey === salesChannel.id"
+                            show-clearable-button
+                            hide-clearable-button-label
+                            @update:model-value="assign(salesChannel.id, $event)"
+                        />
+                    </div>
+                </mt-card>
+
+                <mt-card
+                    class="aaix-stripe-settings__list"
+                    position-identifier="aaix-stripe-methods"
+                    :title="$t('aaix-stripe.method.title')"
+                >
+                    <div
+                        v-for="method in methodRows"
+                        :key="method.type"
+                        class="aaix-stripe-row"
+                        :class="{ 'aaix-stripe-row--muted': !method.isAvailable }"
+                    >
+                        <div class="aaix-stripe-row__main">
+                            <p class="aaix-stripe-row__name">{{ method.name }}</p>
+                            <p class="aaix-stripe-row__hint">{{ method.scope }}</p>
+                        </div>
+                        <mt-badge v-if="!method.isAvailable" variant="neutral">{{ $t('aaix-stripe.method.unavailable') }}</mt-badge>
+                        <mt-switch
+                            :model-value="method.enabled"
+                            :aria-label="method.name"
+                            :disabled="!canEdit || busyKey === method.type || (!method.isAvailable && !method.enabled)"
+                            remove-top-margin
+                            @update:model-value="toggle(method, $event)"
+                        />
+                    </div>
+                </mt-card>
+            </template>
+        </sw-card-view>
+
+        <aaix-stripe-account-modal
+            v-if="isAccountModalOpen"
+            :account="editedAccount"
+            @close="isAccountModalOpen = false"
+            @saved="onAccountSaved"
+        />
+
+        <sw-modal
+            v-if="accountToDelete"
+            variant="small"
+            :title="$t('aaix-stripe.account.deleteTitle')"
+            @modal-close="accountToDelete = null"
+        >
+            <p>{{ $t('aaix-stripe.account.deleteText', { name: accountToDelete.name }) }}</p>
+            <template #modal-footer>
+                <mt-button variant="secondary" size="small" @click="accountToDelete = null">{{ $t('global.default.cancel') }}</mt-button>
+                <mt-button variant="critical" size="small" @click="deleteAccount">{{ $t('global.default.delete') }}</mt-button>
+            </template>
+        </sw-modal>
+    </template>
+</sw-page>

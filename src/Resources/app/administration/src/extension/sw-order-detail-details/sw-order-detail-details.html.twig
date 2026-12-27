@@ -1,0 +1,5 @@
+{% block sw_order_detail_details_payment %}
+    {% parent %}
+
+    <aaix-stripe-order-payment :order-id="orderId" />
+{% endblock %}

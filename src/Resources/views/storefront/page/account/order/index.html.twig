@@ -1,0 +1,14 @@
+{% sw_extends '@Storefront/storefront/page/account/order/index.html.twig' %}
+
+{% block page_checkout_confirm_header %}
+    {{ parent() }}
+
+    {% set failureReason = page.extensions.aaixStripePayment.failureReason %}
+    {% if page.errorCode and failureReason %}
+        {% set failureKey = 'aaixStripe.failure.' ~ failureReason %}
+        {% set failureText = failureKey|trans %}
+        {% if failureText != failureKey %}
+            {% sw_include '@Storefront/storefront/utilities/alert.html.twig' with { type: 'danger', content: failureText } %}
+        {% endif %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% sw_extends '@Storefront/storefront/component/payment/payment-method.html.twig' %}
+
+{% block component_payment_method_field %}
+    {{ parent() }}
+
+    {% set stripeConfig = page.extensions.aaixStripeConfig %}
+    {% set currentMethodId = selectedPaymentMethodId ?? context.paymentMethod.id %}
+    {% if stripeConfig and payment.id is same as(currentMethodId) and stripeConfig.methods[payment.id].collectsDetails ?? false %}
+        {% block component_payment_method_aaix_stripe %}
+            <div class="aaix-stripe mb-3"
+                 data-aaix-stripe-config="{{ stripeConfig.all|json_encode }}"
+                 data-aaix-stripe-method="{{ payment.id }}"
+                 data-aaix-stripe-unavailable="{{ 'aaixStripe.checkout.unavailable'|trans|striptags }}">
+                <div class="placeholder-glow" data-aaix-stripe-loading aria-hidden="true">
+                    <span class="placeholder col-12 mb-2" style="height: 44px"></span>
+                    <span class="placeholder col-12" style="height: 44px"></span>
+                </div>
+                <div data-aaix-stripe-fields></div>
+                <div class="alert alert-danger mt-3 mb-0" role="alert" data-aaix-stripe-error hidden></div>
+            </div>
+            <script src="{{ stripeConfig.scriptUrl }}" defer></script>
+        {% endblock %}
+    {% endif %}
+{% endblock %}

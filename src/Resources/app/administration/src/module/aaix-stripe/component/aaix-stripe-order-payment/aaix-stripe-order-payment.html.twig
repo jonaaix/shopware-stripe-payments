@@ -1,0 +1,35 @@
+<mt-card
+    v-if="latest"
+    class="aaix-stripe-order-payment"
+    position-identifier="aaix-stripe-order-payment"
+    :title="$t('aaix-stripe.payment.title')"
+    :is-loading="isSyncing"
+>
+    <template #headerRight>
+        <mt-button v-if="acl.can('order.editor')" variant="secondary" size="small" ghost :disabled="isSyncing" @click="sync">
+            {{ $t('aaix-stripe.payment.sync') }}
+        </mt-button>
+        <mt-button v-if="latest.dashboardUrl" variant="secondary" size="small" is="a" :link="latest.dashboardUrl">
+            {{ $t('aaix-stripe.payment.openInStripe') }}
+        </mt-button>
+    </template>
+
+    <section v-for="payment in payments" :key="payment.id" class="aaix-stripe-order-payment__item">
+        <header class="aaix-stripe-order-payment__header">
+            <div class="aaix-stripe-order-payment__method">
+                <p class="aaix-stripe-order-payment__name">{{ payment.methodName }}</p>
+                <p v-if="payment.methodLabel && payment.methodLabel !== payment.methodName" class="aaix-stripe-order-payment__label">{{ payment.methodLabel }}</p>
+                <p v-if="payment.failureReason && payment.state === 'failed'" class="aaix-stripe-order-payment__label">{{ failureLabel(payment) }}</p>
+            </div>
+            <mt-badge :variant="badgeVariant(payment)">{{ $t(`aaix-stripe.payment.state.${payment.state}`) }}</mt-badge>
+            <span class="aaix-stripe-order-payment__amount">{{ money(payment.amount, payment.currency) }}</span>
+        </header>
+
+        <dl v-if="payment.id === latest.id" class="aaix-stripe-order-payment__facts">
+            <div v-for="fact in facts(payment)" :key="fact.key">
+                <dt class="aaix-stripe-order-payment__label">{{ $t(`aaix-stripe.payment.${fact.key}`) }}</dt>
+                <dd class="aaix-stripe-order-payment__value">{{ fact.value }}</dd>
+            </div>
+        </dl>
+    </section>
+</mt-card>

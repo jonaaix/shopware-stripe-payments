@@ -1,0 +1,39 @@
+{
+    "name": "aaix/shopware-stripe-payments",
+    "description": "Open source Stripe payments for Shopware 6: every payment method under its real name, inside the Shopware checkout",
+    "type": "shopware-platform-plugin",
+    "version": "0.1.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Jonas Gnioui",
+            "email": "jonaaix@icloud.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
+    },
+    "extra": {
+        "shopware-plugin-class": "Aaix\\StripePayments\\AaixStripePayments",
+        "label": {
+            "de-DE": "Stripe-Zahlungen (Open Source)",
+            "en-GB": "Stripe Payments (Open Source)"
+        },
+        "description": {
+            "de-DE": "Alle Stripe-Zahlungsarten unter ihrem echten Namen, direkt in der Shopware-Kasse.",
+            "en-GB": "Every Stripe payment method under its real name, right inside the Shopware checkout."
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Aaix\\StripePayments\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Aaix\\StripePayments\\Tests\\": "tests/"
+        }
+    }
+}

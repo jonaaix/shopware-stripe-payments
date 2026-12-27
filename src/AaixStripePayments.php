@@ -1,0 +1,46 @@
+<?php declare(strict_types=1);
+
+namespace Aaix\StripePayments;
+
+use Aaix\StripePayments\Checkout\StripePaymentHandler;
+use Doctrine\DBAL\Connection;
+use Shopware\Core\Framework\Plugin;
+use Shopware\Core\Framework\Plugin\Context\DeactivateContext;
+use Shopware\Core\Framework\Plugin\Context\UninstallContext;
+
+final class AaixStripePayments extends Plugin
+{
+    public function deactivate(DeactivateContext $deactivateContext): void
+    {
+        $this->switchOffPaymentMethods();
+    }
+
+    public function uninstall(UninstallContext $uninstallContext): void
+    {
+        $this->switchOffPaymentMethods();
+        if ($uninstallContext->keepUserData()) {
+            return;
+        }
+
+        $connection = $this->connection();
+        foreach (['aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
+            $connection->executeStatement('DROP TABLE IF EXISTS ' . $table);
+        }
+    }
+
+    private function switchOffPaymentMethods(): void
+    {
+        $this->connection()->executeStatement(
+            'UPDATE payment_method SET active = 0 WHERE handler_identifier = ?',
+            [StripePaymentHandler::class],
+        );
+    }
+
+    private function connection(): Connection
+    {
+        $connection = $this->container?->get(Connection::class);
+        \assert($connection instanceof Connection);
+
+        return $connection;
+    }
+}

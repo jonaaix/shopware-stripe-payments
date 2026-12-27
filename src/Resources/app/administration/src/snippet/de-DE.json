@@ -1,0 +1,84 @@
+{
+    "aaix-stripe": {
+        "title": "Stripe",
+        "description": "Stripe-Zahlungen",
+        "loadError": "Einstellungen nicht geladen",
+        "loadErrorHint": "Die Verbindung zum Shop ist fehlgeschlagen.",
+        "retry": "Erneut versuchen",
+        "account": {
+            "title": "Stripe-Konten",
+            "empty": "Kein Stripe-Konto verbunden",
+            "emptyHint": "Verbinde ein Konto, um Zahlungen über Stripe anzunehmen.",
+            "connect": "Konto verbinden",
+            "edit": "Bearbeiten",
+            "editTitle": "Konto bearbeiten",
+            "refresh": "Abgleichen",
+            "name": "Name",
+            "publishableKey": "Veröffentlichbarer Schlüssel",
+            "secretKey": "Geheimschlüssel",
+            "findKeys": "API-Schlüssel in Stripe",
+            "live": "Live",
+            "test": "Test",
+            "liveUpdates": "Sofortige Updates",
+            "liveUpdatesHint": "Stripe meldet jede Änderung sofort an den Shop.",
+            "scheduledUpdates": "Updates alle 5 Minuten",
+            "scheduledUpdatesHint": "Der Shop ist für Stripe nicht erreichbar und fragt Änderungen selbst ab.",
+            "deleteTitle": "Konto löschen",
+            "deleteText": "Konto „{name}“ löschen? Zugeordnete Verkaufskanäle nehmen dann keine Zahlungen über Stripe mehr an."
+        },
+        "salesChannel": {
+            "title": "Verkaufskanäle",
+            "none": "Kein Stripe-Konto"
+        },
+        "method": {
+            "title": "Zahlungsarten",
+            "allCurrencies": "Alle Währungen",
+            "more": "{names} und {count} weitere",
+            "unavailable": "In Stripe nicht aktiviert"
+        },
+        "payment": {
+            "title": "Stripe-Zahlung",
+            "sync": "Aktualisieren",
+            "openInStripe": "In Stripe öffnen",
+            "fee": "Stripe-Gebühr",
+            "net": "Auszahlungsbetrag",
+            "refunded": "Erstattet",
+            "riskLevel": "Betrugsrisiko",
+            "account": "Stripe-Konto",
+            "reference": "Zahlungs-ID",
+            "risk": {
+                "normal": "Normal",
+                "elevated": "Erhöht",
+                "highest": "Hoch"
+            },
+            "state": {
+                "paid": "Bezahlt",
+                "authorized": "Autorisiert",
+                "processing": "In Bearbeitung",
+                "pending": "Ausstehend",
+                "partiallyRefunded": "Teilweise erstattet",
+                "refunded": "Erstattet",
+                "canceled": "Abgebrochen",
+                "failed": "Fehlgeschlagen",
+                "disputed": "Angefochten"
+            }
+        },
+        "error": {
+            "unknown": "Die Aktion ist fehlgeschlagen. Versuche es erneut.",
+            "AAIX_STRIPE__UNREADABLE_SECRET": "Der gespeicherte Schlüssel ist nicht lesbar. Gib die Schlüssel erneut ein.",
+            "AAIX_STRIPE__INVALID_KEYS": "Das sind keine gültigen Stripe-API-Schlüssel.",
+            "AAIX_STRIPE__MIXED_MODES": "Ein Schlüssel ist ein Test-, der andere ein Live-Schlüssel.",
+            "AAIX_STRIPE__MIXED_ACCOUNTS": "Die Schlüssel gehören zu verschiedenen Stripe-Konten.",
+            "AAIX_STRIPE__DIFFERENT_ACCOUNT": "Die Schlüssel gehören zu einem anderen Stripe-Konto oder Modus. Verbinde sie als neues Konto.",
+            "AAIX_STRIPE__REJECTED": "Stripe hat den Schlüssel abgelehnt: {reason}",
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "Über das Konto liefen bereits Zahlungen, es lässt sich nicht löschen. Entferne es stattdessen aus den Verkaufskanälen."
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "aaix_stripe": {
+                "label": "Stripe"
+            }
+        }
+    }
+}

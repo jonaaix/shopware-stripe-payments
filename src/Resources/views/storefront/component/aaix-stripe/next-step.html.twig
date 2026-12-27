@@ -1,0 +1,12 @@
+{% set nextStep = page.extensions.aaixStripePayment.nextStep %}
+{% if nextStep and nextStep.kind != 'redirect' %}
+    <div class="alert alert-info mt-3" role="status">
+        <div class="alert-content-container">
+            <p class="fw-bold mb-1">{{ ('aaixStripe.nextStep.' ~ nextStep.kind ~ '.title')|trans }}</p>
+            <p class="mb-0">{{ ('aaixStripe.nextStep.' ~ nextStep.kind ~ '.text')|trans }}</p>
+            {% if nextStep.url %}
+                <a class="btn btn-primary mt-3" href="{{ nextStep.url }}" target="_blank" rel="noopener">{{ 'aaixStripe.nextStep.instructions.button'|trans }}</a>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

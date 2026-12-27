@@ -1,0 +1,53 @@
+.mt-card.aaix-stripe-settings__list .mt-card__content {
+    padding: 0;
+}
+
+.aaix-stripe-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+
+    & + & {
+        border-top: 1px solid var(--color-border-secondary-default);
+    }
+
+    &--muted .aaix-stripe-row__main {
+        opacity: 0.6;
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        color: var(--color-icon-brand-default);
+        background: var(--color-background-tertiary-default);
+    }
+
+    &__main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: 600;
+        color: var(--color-text-primary-default);
+    }
+
+    &__hint {
+        font-size: 12px;
+        color: var(--color-text-secondary-default);
+    }
+
+    &__select {
+        width: 320px;
+    }
+
+    & .mt-select.mt-select,
+    & .mt-switch.mt-switch {
+        margin-bottom: 0;
+    }
+}

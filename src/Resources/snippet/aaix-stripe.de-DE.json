@@ -1,0 +1,36 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "Die Zahlungsfelder konnten nicht geladen werden. Laden Sie die Seite neu oder wählen Sie eine andere Zahlungsart."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Zahlung abschließen",
+                "text": "Die Bestellung ist eingegangen. Wie Sie bezahlen, steht in den Zahlungsdetails.",
+                "button": "Zahlungsdetails öffnen"
+            },
+            "approve": {
+                "title": "Zahlung bestätigen",
+                "text": "Die Bestellung ist eingegangen. Bestätigen Sie die Zahlung in der App Ihres Zahlungsanbieters."
+            }
+        },
+        "failure": {
+            "insufficient_funds": "Die Karte ist nicht ausreichend gedeckt. Nutzen Sie eine andere Karte oder Zahlungsart.",
+            "expired_card": "Die Karte ist abgelaufen. Nutzen Sie eine andere Karte.",
+            "incorrect_cvc": "Die Prüfnummer der Karte stimmt nicht. Prüfen Sie sie und versuchen Sie es erneut.",
+            "invalid_cvc": "Die Prüfnummer der Karte stimmt nicht. Prüfen Sie sie und versuchen Sie es erneut.",
+            "incorrect_number": "Die Kartennummer stimmt nicht. Prüfen Sie sie und versuchen Sie es erneut.",
+            "card_not_supported": "Die Karte unterstützt diesen Kauf nicht. Nutzen Sie eine andere Karte oder Zahlungsart.",
+            "card_velocity_exceeded": "Das Kartenlimit ist erreicht. Nutzen Sie eine andere Karte oder Zahlungsart.",
+            "withdrawal_count_limit_exceeded": "Das Kartenlimit ist erreicht. Nutzen Sie eine andere Karte oder Zahlungsart.",
+            "payment_intent_authentication_failure": "Die Zahlung wurde nicht bei der Bank bestätigt. Versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart.",
+            "authentication_required": "Die Bank verlangt eine Bestätigung für diese Zahlung. Versuchen Sie es erneut.",
+            "processing_error": "Die Zahlung konnte nicht verarbeitet werden. Versuchen Sie es gleich noch einmal.",
+            "generic_decline": "Die Bank hat die Zahlung abgelehnt. Wenden Sie sich an Ihre Bank oder wählen Sie eine andere Zahlungsart.",
+            "do_not_honor": "Die Bank hat die Zahlung abgelehnt. Wenden Sie sich an Ihre Bank oder wählen Sie eine andere Zahlungsart.",
+            "card_declined": "Die Bank hat die Zahlung abgelehnt. Wenden Sie sich an Ihre Bank oder wählen Sie eine andere Zahlungsart.",
+            "payment_method_provider_decline": "Der Zahlungsanbieter hat die Zahlung abgelehnt. Wählen Sie eine andere Zahlungsart.",
+            "payment_method_customer_decline": "Die Zahlung wurde abgebrochen. Versuchen Sie es erneut oder wählen Sie eine andere Zahlungsart."
+        }
+    }
+}

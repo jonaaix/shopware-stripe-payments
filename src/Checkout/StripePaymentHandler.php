@@ -1,0 +1,250 @@
+<?php declare(strict_types=1);
+
+namespace Aaix\StripePayments\Checkout;
+
+use Aaix\StripePayments\Account\Account;
+use Aaix\StripePayments\Account\AccountRepository;
+use Aaix\StripePayments\Api\StripeClient;
+use Aaix\StripePayments\Api\StripeClientFactory;
+use Aaix\StripePayments\Api\StripeException;
+use Aaix\StripePayments\Payment\MinorUnits;
+use Aaix\StripePayments\Payment\NextStep;
+use Aaix\StripePayments\Payment\Payment;
+use Aaix\StripePayments\Payment\PaymentRepository;
+use Aaix\StripePayments\Payment\PaymentStatus;
+use Aaix\StripePayments\Payment\PaymentSynchronizer;
+use Aaix\StripePayments\Payment\TransactionStateUpdater;
+use Aaix\StripePayments\PaymentMethod\StripeMethod;
+use Aaix\StripePayments\PaymentMethod\StripeMethodAvailability;
+use Aaix\StripePayments\PaymentMethod\StripeMethodCatalog;
+use Psr\Log\LoggerInterface;
+use Shopware\Core\Checkout\Cart\Cart;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
+use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\AbstractPaymentHandler;
+use Shopware\Core\Checkout\Payment\Cart\PaymentHandler\PaymentHandlerType;
+use Shopware\Core\Checkout\Payment\Cart\PaymentTransactionStruct;
+use Shopware\Core\Checkout\Payment\PaymentException;
+use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\Struct\Struct;
+use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Lock\LockFactory;
+
+#[AutoconfigureTag('shopware.payment.method')]
+final class StripePaymentHandler extends AbstractPaymentHandler
+{
+    public const CONFIRMATION_TOKEN_FIELD = 'aaixStripeConfirmationToken';
+
+    private const LOCK_SECONDS = 120;
+
+    public function __construct(
+        private readonly AccountRepository $accounts,
+        private readonly StripeClientFactory $clients,
+        private readonly StripeMethodCatalog $catalog,
+        private readonly StripeMethodAvailability $availability,
+        private readonly OrderTransactionLoader $transactions,
+        private readonly PaymentIntentRequestBuilder $requests,
+        private readonly EarlierPaymentResolver $earlierPayments,
+        private readonly PaymentRepository $payments,
+        private readonly PaymentSynchronizer $synchronizer,
+        private readonly TransactionStateUpdater $states,
+        private readonly OrderTransactionStateHandler $stateHandler,
+        private readonly LockFactory $locks,
+        private readonly LoggerInterface $logger,
+    ) {
+    }
+
+    public function supports(PaymentHandlerType $type, string $paymentMethodId, Context $context): bool
+    {
+        return false;
+    }
+
+    public function validate(Cart $cart, RequestDataBag $dataBag, SalesChannelContext $context): ?Struct
+    {
+        $paymentMethod = $context->getPaymentMethod();
+        if (!$this->availability->isAvailable($paymentMethod, $context)) {
+            throw PaymentException::validatePreparedPaymentInterrupted('The Stripe payment method is not available for this order.');
+        }
+
+        $needsDetails = $this->catalog->findByTechnicalName($paymentMethod->getTechnicalName())?->collectsDetails;
+        if ($needsDetails && $cart->getPrice()->getTotalPrice() > 0 && self::confirmationToken($dataBag->get(self::CONFIRMATION_TOKEN_FIELD)) === null) {
+            throw PaymentException::validatePreparedPaymentInterrupted('The payment details are missing.');
+        }
+
+        return null;
+    }
+
+    public function pay(Request $request, PaymentTransactionStruct $transaction, Context $context, ?Struct $validateStruct): ?RedirectResponse
+    {
+        $orderTransaction = $this->transactions->load($transaction->getOrderTransactionId(), $context);
+        if ($orderTransaction->getAmount()->getTotalPrice() <= 0) {
+            $this->stateHandler->paid($orderTransaction->getId(), $context);
+
+            return null;
+        }
+
+        $order = $orderTransaction->getOrder() ?? throw PaymentException::invalidTransaction($orderTransaction->getId());
+        $lock = $this->locks->createLock('aaix-stripe-order-' . $order->getId(), self::LOCK_SECONDS);
+        $lock->acquire(true);
+
+        try {
+            $covering = $this->earlierPayments->findCoveringPayment($order->getId());
+            if ($covering !== null) {
+                $this->adopt($covering, $orderTransaction, $context);
+
+                return null;
+            }
+
+            return $this->charge($request, $transaction, $orderTransaction, $order, $context);
+        } catch (StripeException $e) {
+            throw $this->interrupted($orderTransaction->getId(), $e);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function finalize(Request $request, PaymentTransactionStruct $transaction, Context $context): void
+    {
+        $orderTransactionId = $transaction->getOrderTransactionId();
+        $payment = $this->payments->latestForTransaction($orderTransactionId) ?? throw PaymentException::invalidTransaction($orderTransactionId);
+
+        try {
+            $payment = $this->synchronizer->refresh($payment);
+        } catch (StripeException $e) {
+            // The outcome is unknown, so the order stays unconfirmed until the webhook or the reconciliation settles it.
+            $this->logger->warning('The payment result could not be read after the return from Stripe.', $this->logContext($orderTransactionId, $e));
+
+            return;
+        }
+
+        if ($payment->status->isCommitted()) {
+            $this->states->apply($payment, $context);
+
+            return;
+        }
+
+        $isAlreadyFailed = $this->states->currentState($orderTransactionId) === OrderTransactionStates::STATE_FAILED;
+        if ($payment->status === PaymentStatus::RequiresAction && !$isAlreadyFailed) {
+            throw PaymentException::customerCanceled($orderTransactionId, 'The customer returned without completing the payment.');
+        }
+
+        throw PaymentException::asyncFinalizeInterrupted($orderTransactionId, $payment->failureReason ?? $payment->status->value);
+    }
+
+    private function charge(
+        Request $request,
+        PaymentTransactionStruct $transaction,
+        OrderTransactionEntity $orderTransaction,
+        OrderEntity $order,
+        Context $context,
+    ): ?RedirectResponse {
+        $method = $this->methodOf($orderTransaction);
+        $account = $this->accountFor($order, $orderTransaction->getId());
+        $token = $method->collectsDetails ? self::confirmationToken($request->request->get(self::CONFIRMATION_TOKEN_FIELD)) : null;
+        if ($method->collectsDetails && $token === null) {
+            throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), 'The payment details are missing.');
+        }
+
+        $currency = (string) $order->getCurrency()?->getIsoCode();
+        $payment = $this->payments->create(
+            $account->id,
+            $order->getId(),
+            $orderTransaction->getId(),
+            $method->type,
+            MinorUnits::fromAmount($orderTransaction->getAmount()->getTotalPrice(), $currency),
+            $currency,
+        );
+
+        $payment = $this->confirm($payment, $method, $order, (string) $transaction->getReturnUrl(), $token, $this->clients->forAccount($account));
+        if ($payment->status === PaymentStatus::RequiresPaymentMethod || $payment->status === PaymentStatus::Canceled) {
+            throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), $payment->failureReason ?? 'The payment was declined.');
+        }
+        $this->states->apply($payment, $context);
+
+        return $payment->nextStep?->kind === NextStep::REDIRECT ? new RedirectResponse((string) $payment->nextStep->url) : null;
+    }
+
+    private function confirm(
+        Payment $payment,
+        StripeMethod $method,
+        OrderEntity $order,
+        string $returnUrl,
+        ?string $confirmationToken,
+        StripeClient $client,
+    ): Payment {
+        try {
+            $customerRef = $method->type === 'customer_balance'
+                ? (string) $client->post('customers', $this->requests->customer($order), $payment->id . '-customer')['id']
+                : null;
+            $intent = $client->post(
+                'payment_intents',
+                $this->requests->build($payment, $method, $order, $returnUrl, $confirmationToken, $customerRef),
+                $payment->id,
+            );
+        } catch (StripeException $e) {
+            if ($e->paymentIntent !== null) {
+                return $this->synchronizer->record($payment, $e->paymentIntent, $client);
+            }
+            if ($e->httpStatus >= 400 && $e->httpStatus < 500) {
+                $this->payments->markFailed($payment, PaymentStatus::Abandoned, $e->reason());
+            }
+
+            throw $e;
+        }
+
+        return $this->synchronizer->record($payment, $intent, $client);
+    }
+
+    private function adopt(Payment $payment, OrderTransactionEntity $orderTransaction, Context $context): void
+    {
+        if ($payment->orderTransactionId !== $orderTransaction->getId()) {
+            $original = $this->transactions->load($payment->orderTransactionId, $context);
+            $this->transactions->changePaymentMethod($orderTransaction->getId(), $original->getPaymentMethodId(), $context);
+            $payment = $this->payments->moveToTransaction($payment, $orderTransaction->getId());
+        }
+        $this->states->apply($payment, $context);
+    }
+
+    private function methodOf(OrderTransactionEntity $orderTransaction): StripeMethod
+    {
+        return $this->catalog->findByTechnicalName($orderTransaction->getPaymentMethod()?->getTechnicalName())
+            ?? throw PaymentException::unknownPaymentMethodById($orderTransaction->getPaymentMethodId());
+    }
+
+    private function accountFor(OrderEntity $order, string $orderTransactionId): Account
+    {
+        return $this->accounts->forSalesChannel($order->getSalesChannelId())
+            ?? throw PaymentException::asyncProcessInterrupted($orderTransactionId, 'No Stripe account is assigned to the sales channel.');
+    }
+
+    private function interrupted(string $orderTransactionId, StripeException $e): PaymentException
+    {
+        $this->logger->error('Stripe did not accept the payment.', $this->logContext($orderTransactionId, $e));
+
+        return PaymentException::asyncProcessInterrupted($orderTransactionId, $e->getMessage(), $e);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function logContext(string $orderTransactionId, StripeException $e): array
+    {
+        return [
+            'orderTransactionId' => $orderTransactionId,
+            'reason' => $e->getMessage(),
+            'code' => $e->reason(),
+            'stripeRequest' => $e->requestRef,
+        ];
+    }
+
+    private static function confirmationToken(mixed $value): ?string
+    {
+        return \is_string($value) && preg_match('/^ctoken_\w+$/', $value) === 1 ? $value : null;
+    }
+}

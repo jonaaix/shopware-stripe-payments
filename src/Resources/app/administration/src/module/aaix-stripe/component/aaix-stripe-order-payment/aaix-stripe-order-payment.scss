@@ -1,0 +1,51 @@
+.aaix-stripe-order-payment {
+    &.mt-card .mt-card__content {
+        padding: 0;
+    }
+
+    &__item + &__item {
+        border-top: 1px solid var(--color-border-secondary-default);
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 24px;
+    }
+
+    &__method {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__name,
+    &__value {
+        font-weight: 600;
+        color: var(--color-text-primary-default);
+    }
+
+    &__value {
+        overflow-wrap: anywhere;
+    }
+
+    &__label {
+        font-size: 12px;
+        color: var(--color-text-secondary-default);
+    }
+
+    &__amount {
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-text-primary-default);
+    }
+
+    &__facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px 24px;
+        padding: 16px 24px;
+        border-top: 1px solid var(--color-border-secondary-default);
+        font-variant-numeric: tabular-nums;
+    }
+}
