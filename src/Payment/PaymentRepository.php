@@ -53,13 +53,10 @@ final readonly class PaymentRepository
             'SELECT * FROM aaix_stripe_payment WHERE order_transaction_id = ? ORDER BY created_at DESC',
             [Uuid::fromHexToBytes($orderTransactionId)],
         ));
-        foreach ($payments as $payment) {
-            if ($payment->status->isCommitted()) {
-                return $payment;
-            }
-        }
+        $committed = array_values(array_filter($payments, static fn (Payment $payment) => $payment->status->isCommitted()));
+        $holding = array_values(array_filter($committed, static fn (Payment $payment) => $payment->holdsMoney()));
 
-        return $payments[0] ?? null;
+        return $holding[0] ?? $committed[0] ?? $payments[0] ?? null;
     }
 
     /**
@@ -80,17 +77,19 @@ final readonly class PaymentRepository
     {
         $rows = $this->connection->fetchAllAssociative(
             'SELECT * FROM aaix_stripe_payment
-             WHERE status IN (:undecided)
-               AND created_at BETWEEN :oldest AND :settled
-               AND (synced_at IS NULL OR synced_at < :slow OR (created_at > :recent AND synced_at < :fast))
+             WHERE (sync_due = 1 AND synced_at < :retry)
+                OR (status IN (:undecided)
+                    AND created_at BETWEEN :oldest AND :settled
+                    AND (synced_at IS NULL OR synced_at < :slow OR (created_at > :recent AND synced_at < :fast)))
              ORDER BY synced_at IS NOT NULL, synced_at
              LIMIT ' . $limit,
             [
                 'undecided' => array_column(PaymentStatus::undecided(), 'value'),
                 'oldest' => self::format($now->modify('-60 days')),
-                'settled' => self::format($now->modify('-5 minutes')),
+                'settled' => self::format($now->modify('-' . PaymentSynchronizer::OUTCOME_WINDOW_SECONDS . ' seconds')),
                 'recent' => self::format($now->modify('-1 day')),
                 'fast' => self::format($now->modify('-4 minutes')),
+                'retry' => self::format($now->modify('-1 hour')),
                 'slow' => self::format($now->modify('-6 hours')),
             ],
             ['undecided' => ArrayParameterType::STRING],
@@ -127,9 +126,9 @@ final readonly class PaymentRepository
         return $this->update($payment, ['order_transaction_id' => Uuid::fromHexToBytes($orderTransactionId)]);
     }
 
-    public function touch(Payment $payment): void
+    public function retryLater(Payment $payment): void
     {
-        $this->update($payment, []);
+        $this->update($payment, ['sync_due' => 1]);
     }
 
     /**
@@ -139,7 +138,7 @@ final readonly class PaymentRepository
     {
         $this->connection->update(
             'aaix_stripe_payment',
-            [...$changes, 'synced_at' => self::format(new \DateTimeImmutable())],
+            ['sync_due' => 0, ...$changes, 'synced_at' => self::format(new \DateTimeImmutable())],
             ['id' => Uuid::fromHexToBytes($payment->id)],
         );
 

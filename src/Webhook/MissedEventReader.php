@@ -7,6 +7,7 @@ use Aaix\StripePayments\Account\AccountRepository;
 use Aaix\StripePayments\Account\WebhookRegistrar;
 use Aaix\StripePayments\Api\StripeClientFactory;
 use Aaix\StripePayments\Payment\Payment;
+use Aaix\StripePayments\Payment\PaymentRepository;
 use Aaix\StripePayments\Payment\PaymentSynchronizer;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
@@ -14,13 +15,13 @@ use Shopware\Core\Framework\Context;
 final readonly class MissedEventReader
 {
     private const OVERLAP = '-5 minutes';
-    private const RETRY_WINDOW = '-1 day';
 
     public function __construct(
         private AccountRepository $accounts,
         private StripeClientFactory $clients,
         private EventPaymentResolver $resolver,
         private PaymentSynchronizer $synchronizer,
+        private PaymentRepository $payments,
         private LoggerInterface $logger,
     ) {
     }
@@ -39,19 +40,16 @@ final readonly class MissedEventReader
     private function catchUpAccount(Account $account, \DateTimeImmutable $now, Context $context): void
     {
         $since = $this->accounts->eventsReadUntil($account->id);
-        $isComplete = true;
         foreach ($this->affectedPayments($account, $since->modify(self::OVERLAP)) as $payment) {
             try {
                 $this->synchronizer->sync($payment, $context);
             } catch (\Throwable $e) {
-                $isComplete = false;
+                $this->payments->retryLater($payment);
                 $this->logger->error('A Stripe payment could not follow its events.', ['paymentIntent' => $payment->intentRef, 'reason' => $e->getMessage()]);
             }
         }
 
-        if ($isComplete || $since < $now->modify(self::RETRY_WINDOW)) {
-            $this->accounts->markEventsRead($account->id, $now);
-        }
+        $this->accounts->markEventsRead($account->id, $now);
     }
 
     /**

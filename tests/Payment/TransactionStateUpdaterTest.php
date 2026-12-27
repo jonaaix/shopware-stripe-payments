@@ -28,10 +28,10 @@ final class TransactionStateUpdaterTest extends TestCase
      * @param list<string> $expected
      */
     #[DataProvider('changes')]
-    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false): void
+    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false, string $amountDue = '10.00', bool $wasReplaced = false): void
     {
         $context = Context::createCLIContext();
-        $this->updater($current, $wasSetByHand, $hasDownloads, $hasUnsuccessfulAttempt)->follow($before, $after, $context);
+        $this->updater($current, $wasSetByHand, $hasDownloads, $hasUnsuccessfulAttempt, $amountDue, $wasReplaced)->follow($before, $after, $context);
 
         self::assertSame($expected, $this->steps);
         self::assertFalse($context->hasState(Context::SKIP_TRIGGER_FLOW));
@@ -39,7 +39,7 @@ final class TransactionStateUpdaterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool, 6?: bool}>
+     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool, 6?: bool, 7?: string, 8?: bool}>
      */
     public static function changes(): iterable
     {
@@ -61,7 +61,7 @@ final class TransactionStateUpdaterTest extends TestCase
             'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(400), ['paid (quiet)', 'refundPartially'],
         ];
         yield 'state set by hand, no news from Stripe' => ['refunded_partially', self::payment(0), self::payment(0), []];
-        yield 'cancelled by hand, no news from Stripe' => ['cancelled', self::payment(0), self::payment(0), []];
+        yield 'cancelled by hand, no news from Stripe' => ['cancelled', self::payment(0), self::payment(0), [], true];
         yield 'refund stored, state change interrupted' => ['paid', self::payment(400), self::payment(400), ['refundPartially']];
         yield 'attempt expired after the order was paid otherwise' => [
             'paid', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0, null, PaymentStatus::Canceled), [],
@@ -88,21 +88,40 @@ final class TransactionStateUpdaterTest extends TestCase
         yield 'one of two refunds failed' => [
             'refunded', self::payment(1000), self::payment(400), ['reopen (quiet)', 'paid (quiet)', 'refundPartially (quiet)'],
         ];
+        yield 'paid, but the customer came back too early' => ['cancelled', self::payment(0), self::payment(0), ['paid'], false, false, true];
+        yield 'customer switched to another method' => ['cancelled', self::payment(0), self::payment(0), [], false, false, true, '10.00', true];
+        yield 'rest returned, state change interrupted' => ['refunded_partially', self::payment(1000), self::payment(1000), ['refund']];
+        yield 'dispute won, state change interrupted' => ['chargeback', self::payment(0, 'won'), self::payment(0, 'won'), ['paid (quiet)']];
+        yield 'order got more expensive before the payment' => [
+            'unconfirmed', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0), ['payPartially'], false, false, false, '15.00',
+        ];
+        yield 'order got more expensive and was cancelled' => [
+            'cancelled', self::payment(0, null, PaymentStatus::Canceled), self::payment(0), ['reopen (quiet)', 'payPartially'], false, false, false, '15.00',
+        ];
+        yield 'order got more expensive after the payment' => ['paid', self::payment(0), self::payment(0), [], false, false, false, '15.00'];
+        yield 'part of a bank transfer arrived' => [
+            'unconfirmed',
+            self::payment(0, null, PaymentStatus::RequiresAction, null, 0),
+            self::payment(0, null, PaymentStatus::RequiresAction, null, 400),
+            ['payPartially'],
+        ];
         yield 'refund reopened by hand' => ['open', self::payment(1000), self::payment(1000), [], true];
     }
 
-    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads, bool $hasUnsuccessfulAttempt): TransactionStateUpdater
+    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads, bool $hasUnsuccessfulAttempt, string $amountDue, bool $wasReplaced): TransactionStateUpdater
     {
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturnCallback(static fn (string $sql) => match (true) {
             str_contains($sql, 'history.to_state_id') => $hasUnsuccessfulAttempt,
             str_contains($sql, 'state_machine_history') => $wasSetByHand,
             str_contains($sql, 'order_line_item_download') => $hasDownloads,
+            str_contains($sql, 'order_transaction newer') => $wasReplaced,
+            str_contains($sql, 'totalPrice') => $amountDue,
             default => $current,
         });
 
         $handler = $this->createStub(OrderTransactionStateHandler::class);
-        foreach (['reopen', 'paid', 'refund', 'refundPartially', 'chargeback', 'cancel', 'processUnconfirmed'] as $method) {
+        foreach (['reopen', 'paid', 'payPartially', 'refund', 'refundPartially', 'chargeback', 'cancel', 'processUnconfirmed'] as $method) {
             $handler->method($method)->willReturnCallback(function (string $id, Context $context) use ($method): void {
                 $this->steps[] = $method . match (true) {
                     $context->hasState(Context::SKIP_TRIGGER_FLOW) => ' (quiet)',
@@ -115,11 +134,11 @@ final class TransactionStateUpdaterTest extends TestCase
         return new TransactionStateUpdater($handler, $connection, new NullLogger());
     }
 
-    private static function payment(int $refunded, ?string $dispute = null, PaymentStatus $status = PaymentStatus::Succeeded, ?NextStep $nextStep = null): Payment
+    private static function payment(int $refunded, ?string $dispute = null, PaymentStatus $status = PaymentStatus::Succeeded, ?NextStep $nextStep = null, ?int $received = null): Payment
     {
         return new Payment(
             'p', 'a', self::ORDER, self::TRANSACTION, 'pi_1', 'card', null, $status, 'EUR', 1000,
-            1000, $refunded, null, null, null, null, $dispute, null, $nextStep, new \DateTimeImmutable(),
+            $received ?? ($status === PaymentStatus::Succeeded ? 1000 : 0), $refunded, null, null, null, null, $dispute, null, $nextStep, new \DateTimeImmutable(),
         );
     }
 }

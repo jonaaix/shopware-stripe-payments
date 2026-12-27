@@ -34,14 +34,11 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Lock\LockFactory;
 
 #[AutoconfigureTag('shopware.payment.method')]
 final class StripePaymentHandler extends AbstractPaymentHandler
 {
     public const CONFIRMATION_TOKEN_FIELD = 'aaixStripeConfirmationToken';
-
-    private const LOCK_SECONDS = 120;
 
     public function __construct(
         private readonly AccountRepository $accounts,
@@ -55,7 +52,7 @@ final class StripePaymentHandler extends AbstractPaymentHandler
         private readonly PaymentSynchronizer $synchronizer,
         private readonly TransactionStateUpdater $states,
         private readonly OrderTransactionStateHandler $stateHandler,
-        private readonly LockFactory $locks,
+        private readonly OrderLocks $locks,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -90,11 +87,10 @@ final class StripePaymentHandler extends AbstractPaymentHandler
         }
 
         $order = $orderTransaction->getOrder() ?? throw PaymentException::invalidTransaction($orderTransaction->getId());
-        $lock = $this->locks->createLock('aaix-stripe-order-' . $order->getId(), self::LOCK_SECONDS);
-        $lock->acquire(true);
+        $lock = $this->locks->acquire($order->getId());
 
         try {
-            $covering = $this->earlierPayments->findCoveringPayment($order->getId());
+            $covering = $this->earlierPayments->findCoveringPayment($order->getId(), self::amountDue($orderTransaction, $order));
             if ($covering !== null) {
                 $this->adopt($covering, $orderTransaction, $context);
 
@@ -104,6 +100,10 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             return $this->charge($request, $transaction, $orderTransaction, $order, $context);
         } catch (StripeException $e) {
             throw $this->interrupted($orderTransaction->getId(), $e);
+        } catch (PaymentBlockedException $e) {
+            $this->logger->error($e->getMessage(), ['orderId' => $order->getId(), 'paymentIntent' => $e->payment->intentRef]);
+
+            throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), $e->getMessage(), $e);
         } finally {
             $lock->release();
         }
@@ -129,6 +129,11 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             return;
         }
 
+        // The webhook can overtake the customer's return.
+        if ($this->states->isSettled($orderTransactionId)) {
+            return;
+        }
+
         $isAlreadyFailed = $this->states->currentState($orderTransactionId) === OrderTransactionStates::STATE_FAILED;
         if ($payment->status === PaymentStatus::RequiresAction && !$isAlreadyFailed) {
             throw PaymentException::customerCanceled($orderTransactionId, 'The customer returned without completing the payment.');
@@ -151,14 +156,13 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             throw PaymentException::asyncProcessInterrupted($orderTransaction->getId(), 'The payment details are missing.');
         }
 
-        $currency = (string) $order->getCurrency()?->getIsoCode();
         $payment = $this->payments->create(
             $account->id,
             $order->getId(),
             $orderTransaction->getId(),
             $method->type,
-            MinorUnits::fromAmount($orderTransaction->getAmount()->getTotalPrice(), $currency),
-            $currency,
+            self::amountDue($orderTransaction, $order),
+            (string) $order->getCurrency()?->getIsoCode(),
         );
 
         $payment = $this->confirm($payment, $method, $order, (string) $transaction->getReturnUrl(), $token, $this->clients->forAccount($account));
@@ -191,7 +195,7 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             if ($e->paymentIntent !== null) {
                 return $this->synchronizer->record($payment, $e->paymentIntent, $client);
             }
-            if ($e->httpStatus >= 400 && $e->httpStatus < 500) {
+            if (!$e->isOutcomeUnknown) {
                 $this->payments->markFailed($payment, PaymentStatus::Abandoned, $e->reason());
             }
 
@@ -241,6 +245,11 @@ final class StripePaymentHandler extends AbstractPaymentHandler
             'code' => $e->reason(),
             'stripeRequest' => $e->requestRef,
         ];
+    }
+
+    private static function amountDue(OrderTransactionEntity $orderTransaction, OrderEntity $order): int
+    {
+        return MinorUnits::fromAmount($orderTransaction->getAmount()->getTotalPrice(), (string) $order->getCurrency()?->getIsoCode());
     }
 
     private static function confirmationToken(mixed $value): ?string

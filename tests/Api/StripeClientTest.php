@@ -11,6 +11,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class StripeClientTest extends TestCase
@@ -47,6 +48,37 @@ final class StripeClientTest extends TestCase
             self::assertSame([402, 'pi_1'], [$e->httpStatus, $e->paymentIntent['id'] ?? null]);
             self::assertCount(1, $this->history);
         }
+    }
+
+    /**
+     * @param list<Response|ConnectException> $answers
+     */
+    #[DataProvider('failures')]
+    public function testKnowsWhetherTheRequestMayHaveSucceeded(bool $expected, array $answers): void
+    {
+        try {
+            $this->client(...$answers)->post('payment_intents');
+            self::fail('The failure was not reported.');
+        } catch (StripeException $e) {
+            self::assertSame($expected, $e->isOutcomeUnknown);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{bool, list<Response|ConnectException>}>
+     */
+    public static function failures(): iterable
+    {
+        $timeout = new ConnectException('timeout', new Request('POST', 'payment_intents'), null, ['errno' => \CURLE_OPERATION_TIMEDOUT]);
+        $unreachable = new ConnectException('refused', new Request('POST', 'payment_intents'), null, ['errno' => \CURLE_COULDNT_CONNECT]);
+
+        yield 'rejected' => [false, [new Response(400)]];
+        yield 'too many requests' => [false, [new Response(429), new Response(429), new Response(429)]];
+        yield 'never sent' => [false, [$unreachable, $unreachable, $unreachable]];
+        yield 'no answer' => [true, [$timeout, $timeout, $timeout]];
+        yield 'no answer, then still in progress' => [true, [$timeout, new Response(409), new Response(409)]];
+        yield 'no answer, then rejected' => [true, [$timeout, new Response(429), new Response(400)]];
+        yield 'server error' => [true, [new Response(500), new Response(500), new Response(500)]];
     }
 
     private function client(Response|ConnectException ...$answers): StripeClient

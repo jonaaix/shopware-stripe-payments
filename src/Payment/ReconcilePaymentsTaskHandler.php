@@ -38,7 +38,7 @@ final class ReconcilePaymentsTaskHandler extends ScheduledTaskHandler
             try {
                 $this->synchronizer->sync($payment, $context);
             } catch (\Throwable $e) {
-                $this->payments->touch($payment);
+                $this->payments->retryLater($payment);
                 $this->exceptionLogger->error('A Stripe payment could not be reconciled.', [
                     'paymentIntent' => $payment->intentRef,
                     'reason' => $e->getMessage(),

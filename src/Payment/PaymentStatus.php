@@ -31,4 +31,9 @@ enum PaymentStatus: string
     {
         return \in_array($this, [self::Canceled, self::Abandoned], true);
     }
+
+    public function isOpen(): bool
+    {
+        return !$this->isCommitted() && !$this->isClosed();
+    }
 }

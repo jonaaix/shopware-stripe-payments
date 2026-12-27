@@ -12,6 +12,8 @@ final readonly class PaymentSynchronizer
 {
     public const METADATA_KEY = 'aaix_payment_id';
 
+    public const OUTCOME_WINDOW_SECONDS = 300;
+
     private const LOCK_SECONDS = 60;
     private const RECOVERY_WINDOW_SECONDS = 600;
 
@@ -48,9 +50,13 @@ final readonly class PaymentSynchronizer
             ? $this->findLostIntent($payment, $client)
             : $client->get('payment_intents/' . rawurlencode($payment->intentRef), ['expand' => IntentSnapshot::EXPAND]);
 
-        return $intent === null
-            ? $this->payments->markFailed($payment, PaymentStatus::Abandoned, null)
-            : $this->record($payment, $intent, $client);
+        if ($intent !== null) {
+            return $this->record($payment, $intent, $client);
+        }
+        // Stripe may still be working on a request whose answer was lost.
+        $mayStillAppear = $payment->createdAt->getTimestamp() > time() - self::OUTCOME_WINDOW_SECONDS;
+
+        return $mayStillAppear ? $payment : $this->payments->markFailed($payment, PaymentStatus::Abandoned, null);
     }
 
     /**

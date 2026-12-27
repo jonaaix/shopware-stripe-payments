@@ -16,6 +16,8 @@
             }
         },
         "failure": {
+            "payment_needs_review": "There is already a payment for this order that we have to clarify first. Please contact us.",
+            "payment_being_checked": "Your last payment is still being checked. Try again in a few minutes.",
             "insufficient_funds": "Your card does not have sufficient funds. Use another card or payment method.",
             "expired_card": "Your card has expired. Use another card.",
             "incorrect_cvc": "The security code of your card is incorrect. Check it and try again.",

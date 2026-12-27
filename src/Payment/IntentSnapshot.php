@@ -47,7 +47,7 @@ final readonly class IntentSnapshot
         return new self(
             $intent['id'],
             PaymentStatus::from($intent['status']),
-            (int) ($intent['amount_received'] ?? 0),
+            self::amountReceived($intent),
             (int) ($charge['amount_refunded'] ?? 0),
             (bool) ($charge['disputed'] ?? false),
             $balance['fee'] ?? null,
@@ -58,6 +58,17 @@ final readonly class IntentSnapshot
             $error['decline_code'] ?? $error['code'] ?? null,
             NextStep::fromStripe($intent['next_action'] ?? null),
         );
+    }
+
+    /**
+     * @param array<string, mixed> $intent
+     */
+    private static function amountReceived(array $intent): int
+    {
+        // Stripe reports a partly paid bank transfer only through what is still missing.
+        $missing = $intent['next_action']['display_bank_transfer_instructions']['amount_remaining'] ?? null;
+
+        return $missing === null ? (int) ($intent['amount_received'] ?? 0) : (int) $intent['amount'] - (int) $missing;
     }
 
     /**

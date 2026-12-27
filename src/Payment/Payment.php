@@ -33,9 +33,22 @@ final readonly class Payment
         return $this->amountReceived > 0 && $this->amountRefunded >= $this->amountReceived;
     }
 
-    public function coversOrder(): bool
+    public function holdsMoney(): bool
     {
-        return $this->status->isCommitted() && !$this->isFullyRefunded();
+        return $this->status->isCommitted() && !$this->isFullyRefunded() && $this->disputeStatus !== 'lost';
+    }
+
+    public function claimOn(int $amountDue): PaymentClaim
+    {
+        $amount = $this->status === PaymentStatus::Succeeded ? $this->amountReceived : $this->amount;
+
+        return match (true) {
+            $this->status === PaymentStatus::Created => PaymentClaim::BeingChecked,
+            $this->status->isOpen() => $this->amountReceived > 0 ? PaymentClaim::NeedsReview : PaymentClaim::None,
+            !$this->holdsMoney() => PaymentClaim::None,
+            $this->hasOpenDispute(), $amount - $this->amountRefunded < $amountDue => PaymentClaim::NeedsReview,
+            default => PaymentClaim::Covers,
+        };
     }
 
     public function hasOpenDispute(): bool

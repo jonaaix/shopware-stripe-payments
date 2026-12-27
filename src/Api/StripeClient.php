@@ -15,6 +15,7 @@ final readonly class StripeClient
     private const MAX_ATTEMPTS = 3;
     private const CONNECT_TIMEOUT_SECONDS = 5;
     private const TIMEOUT_SECONDS = 40;
+    private const NOT_SENT = [\CURLE_COULDNT_RESOLVE_HOST, \CURLE_COULDNT_CONNECT];
 
     public function __construct(
         private ClientInterface $http,
@@ -77,29 +78,32 @@ final readonly class StripeClient
             'timeout' => self::TIMEOUT_SECONDS,
         ];
 
+        $isOutcomeUnknown = false;
         for ($attempt = 1; ; ++$attempt) {
             $isLastAttempt = $attempt === self::MAX_ATTEMPTS;
 
             try {
                 $response = $this->http->request($method, self::BASE_URL . ltrim($path, '/'), $options);
             } catch (ConnectException $e) {
+                $isOutcomeUnknown = $isOutcomeUnknown || !\in_array($e->getHandlerContext()['errno'] ?? null, self::NOT_SENT, true);
                 if ($isLastAttempt) {
-                    throw new StripeException('Stripe could not be reached.', previous: $e);
+                    throw new StripeException('Stripe could not be reached.', isOutcomeUnknown: $isOutcomeUnknown, previous: $e);
                 }
                 $this->pause($attempt);
 
                 continue;
             } catch (GuzzleException $e) {
-                throw new StripeException('The request to Stripe failed.', previous: $e);
+                throw new StripeException('The request to Stripe failed.', isOutcomeUnknown: true, previous: $e);
             }
 
+            $isOutcomeUnknown = $isOutcomeUnknown || $response->getStatusCode() === 409 || $response->getStatusCode() >= 500;
             if (!$isLastAttempt && $this->shouldRetry($response)) {
                 $this->pause($attempt);
 
                 continue;
             }
 
-            return $this->decode($response);
+            return $this->decode($response, $isOutcomeUnknown);
         }
     }
 
@@ -120,7 +124,7 @@ final readonly class StripeClient
     /**
      * @return array<string, mixed>
      */
-    private function decode(ResponseInterface $response): array
+    private function decode(ResponseInterface $response, bool $isOutcomeUnknown): array
     {
         $status = $response->getStatusCode();
         $data = json_decode((string) $response->getBody(), true);
@@ -138,6 +142,7 @@ final readonly class StripeClient
             $error['decline_code'] ?? null,
             \is_array($error['payment_intent'] ?? null) ? $error['payment_intent'] : null,
             $response->getHeaderLine('Request-Id') ?: null,
+            $isOutcomeUnknown,
         );
     }
 

@@ -83,7 +83,7 @@ final class MissedEventReaderTest extends TestCase
         $states = new TransactionStateUpdater($this->createStub(OrderTransactionStateHandler::class), $connection, new NullLogger());
         $synchronizer = new PaymentSynchronizer($payments, $accounts, $clients, $states, new LockFactory(new InMemoryStore()));
 
-        (new MissedEventReader($accounts, $clients, new EventPaymentResolver($payments), $synchronizer, new NullLogger()))
+        (new MissedEventReader($accounts, $clients, new EventPaymentResolver($payments), $synchronizer, $payments, new NullLogger()))
             ->catchUp(new \DateTimeImmutable('2026-12-27 10:05:00 UTC'), Context::createCLIContext());
     }
 

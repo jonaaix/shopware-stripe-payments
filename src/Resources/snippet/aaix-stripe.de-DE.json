@@ -16,6 +16,8 @@
             }
         },
         "failure": {
+            "payment_needs_review": "Für diese Bestellung liegt bereits eine Zahlung vor, die wir zuerst klären müssen. Wenden Sie sich bitte an uns.",
+            "payment_being_checked": "Ihre letzte Zahlung wird noch geprüft. Versuchen Sie es in einigen Minuten erneut.",
             "insufficient_funds": "Die Karte ist nicht ausreichend gedeckt. Nutzen Sie eine andere Karte oder Zahlungsart.",
             "expired_card": "Die Karte ist abgelaufen. Nutzen Sie eine andere Karte.",
             "incorrect_cvc": "Die Prüfnummer der Karte stimmt nicht. Prüfen Sie sie und versuchen Sie es erneut.",

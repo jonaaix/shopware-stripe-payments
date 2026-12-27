@@ -14,6 +14,7 @@ final class StripeException extends \RuntimeException
         public readonly ?string $declineCode = null,
         public readonly ?array $paymentIntent = null,
         public readonly ?string $requestRef = null,
+        public readonly bool $isOutcomeUnknown = false,
         ?\Throwable $previous = null,
     ) {
         parent::__construct($message, $httpStatus, $previous);

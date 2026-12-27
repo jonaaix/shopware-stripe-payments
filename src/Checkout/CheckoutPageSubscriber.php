@@ -2,7 +2,9 @@
 
 namespace Aaix\StripePayments\Checkout;
 
+use Aaix\StripePayments\Payment\MinorUnits;
 use Aaix\StripePayments\Payment\Payment;
+use Aaix\StripePayments\Payment\PaymentClaim;
 use Aaix\StripePayments\Payment\PaymentRepository;
 use Aaix\StripePayments\Payment\PaymentStatus;
 use Shopware\Core\Framework\Struct\ArrayStruct;
@@ -46,7 +48,11 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
     {
         $page = $event->getPage();
         $this->addConfig($page, $this->config->forOrder($page->getPaymentMethods(), $page->getOrder(), $event->getSalesChannelContext()));
-        $this->addPayment($page, $this->payments->forOrder($page->getOrder()->getId())[0] ?? null);
+        $payments = $this->payments->forOrder($page->getOrder()->getId());
+        $amountDue = MinorUnits::fromAmount($page->getOrder()->getAmountTotal(), $payments[0]->currency ?? '');
+        $claims = array_map(static fn (Payment $payment) => $payment->claimOn($amountDue), $payments);
+        $obstacles = array_values(array_filter($claims, static fn (PaymentClaim $claim) => $claim->blocks()));
+        $this->addPayment($page, $payments[0] ?? null, $obstacles[0] ?? null);
     }
 
     public function onFinish(CheckoutFinishPageLoadedEvent $event): void
@@ -65,14 +71,14 @@ final readonly class CheckoutPageSubscriber implements EventSubscriberInterface
         }
     }
 
-    private function addPayment(Page $page, ?Payment $payment): void
+    private function addPayment(Page $page, ?Payment $payment, ?PaymentClaim $obstacle = null): void
     {
         if ($payment === null) {
             return;
         }
         $page->addExtension(self::PAYMENT_EXTENSION, new ArrayStruct([
             'methodLabel' => $payment->methodLabel,
-            'failureReason' => $payment->failureReason,
+            'failureReason' => $obstacle->value ?? $payment->failureReason,
             'isReceived' => $payment->status->isCommitted(),
             'nextStep' => $payment->status === PaymentStatus::RequiresAction ? $payment->nextStep : null,
         ]));

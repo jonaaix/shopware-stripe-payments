@@ -4,8 +4,11 @@ namespace Aaix\StripePayments\Checkout;
 
 use Aaix\StripePayments\Api\StripeException;
 use Aaix\StripePayments\Payment\Payment;
+use Aaix\StripePayments\Payment\PaymentClaim;
 use Aaix\StripePayments\Payment\PaymentRepository;
 use Aaix\StripePayments\Payment\PaymentSynchronizer;
+use Psr\Log\LoggerInterface;
+use Shopware\Core\Framework\Context;
 
 /**
  * Keeps an order from being charged twice.
@@ -15,25 +18,49 @@ final readonly class EarlierPaymentResolver
     public function __construct(
         private PaymentRepository $payments,
         private PaymentSynchronizer $synchronizer,
+        private LoggerInterface $logger,
     ) {
     }
 
-    public function findCoveringPayment(string $orderId): ?Payment
+    public function findCoveringPayment(string $orderId, int $amountDue): ?Payment
     {
         foreach ($this->payments->forOrder($orderId) as $payment) {
             if ($payment->status->isClosed()) {
                 continue;
             }
             $payment = $this->synchronizer->refresh($payment);
-            if (!$payment->status->isCommitted() && !$payment->status->isClosed()) {
+            if ($payment->status->isOpen() && !$payment->claimOn($amountDue)->blocks()) {
                 $payment = $this->cancel($payment);
             }
-            if ($payment->coversOrder()) {
+            $claim = $payment->claimOn($amountDue);
+            if ($claim === PaymentClaim::Covers) {
                 return $payment;
+            }
+            if ($claim->blocks()) {
+                throw new PaymentBlockedException($payment, $claim);
             }
         }
 
         return null;
+    }
+
+    public function closeOpenPayments(string $orderId, Context $context): void
+    {
+        foreach ($this->payments->forOrder($orderId) as $payment) {
+            if (!$payment->status->isOpen()) {
+                continue;
+            }
+
+            try {
+                $current = $this->synchronizer->refresh($payment);
+                if ($current->status->isOpen() && !$current->claimOn($current->amount)->blocks()) {
+                    $this->cancel($current);
+                }
+                $this->synchronizer->sync($payment, $context);
+            } catch (StripeException $e) {
+                $this->logger->error('An open Stripe payment could not be closed.', ['orderId' => $orderId, 'paymentIntent' => $payment->intentRef, 'reason' => $e->getMessage()]);
+            }
+        }
     }
 
     private function cancel(Payment $payment): Payment
@@ -48,7 +75,7 @@ final readonly class EarlierPaymentResolver
             return $this->synchronizer->record($payment, $intent, $client);
         } catch (StripeException $e) {
             $payment = $this->synchronizer->refresh($payment);
-            if ($payment->status->isCommitted() || $payment->status->isClosed()) {
+            if (!$payment->status->isOpen()) {
                 return $payment;
             }
 

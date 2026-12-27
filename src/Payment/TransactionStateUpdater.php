@@ -24,6 +24,12 @@ final readonly class TransactionStateUpdater
         OrderTransactionStates::STATE_PAID,
     ];
 
+    private const BEHIND_RECEIVED_MONEY = [
+        OrderTransactionStates::STATE_CANCELLED,
+        OrderTransactionStates::STATE_PARTIALLY_PAID,
+        OrderTransactionStates::STATE_CHARGEBACK,
+    ];
+
     private const SETTLED = [
         OrderTransactionStates::STATE_PAID,
         OrderTransactionStates::STATE_PARTIALLY_PAID,
@@ -35,6 +41,9 @@ final readonly class TransactionStateUpdater
      * @var array<string, array<string, list<string>>>
      */
     private const DETOURS = [
+        OrderTransactionStates::STATE_CANCELLED => [
+            OrderTransactionStates::STATE_PARTIALLY_PAID => [OrderTransactionStates::STATE_OPEN],
+        ],
         OrderTransactionStates::STATE_PARTIALLY_REFUNDED => [
             OrderTransactionStates::STATE_PAID => [OrderTransactionStates::STATE_OPEN],
             OrderTransactionStates::STATE_CHARGEBACK => [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_PAID],
@@ -62,20 +71,24 @@ final readonly class TransactionStateUpdater
     public function follow(Payment $before, Payment $after, Context $context): void
     {
         $hasMoved = TransactionStateMapper::targetState($before) !== TransactionStateMapper::targetState($after);
-        if ($hasMoved || $this->isBehindStripe($after->orderTransactionId)) {
+        if ($hasMoved || $this->isBehindStripe($after)) {
             $this->apply($after, $context, $before->nextStep?->kind === NextStep::INSTRUCTIONS);
         }
     }
 
     public function apply(Payment $payment, Context $context, bool $hadInstructions = false): void
     {
-        $target = TransactionStateMapper::targetState($payment);
+        $target = $this->targetState($payment);
         $current = $this->currentState($payment->orderTransactionId);
         if ($target === null || $current === null || $target === $current) {
             return;
         }
         // The order was settled in another way, such as a bank transfer, so an attempt without money has no say.
         if ($payment->status !== PaymentStatus::Succeeded && \in_array($current, self::SETTLED, true)) {
+            return;
+        }
+        // An order that already counts as paid, for example because staff said so, is not taken back.
+        if ($target === OrderTransactionStates::STATE_PARTIALLY_PAID && \in_array($current, self::SETTLED, true)) {
             return;
         }
         // A payment the customer has already left must not reopen a failed or cancelled transaction.
@@ -107,9 +120,50 @@ final readonly class TransactionStateUpdater
         return $state === false ? null : $state;
     }
 
-    private function isBehindStripe(string $orderTransactionId): bool
+    public function isSettled(string $orderTransactionId): bool
     {
-        return \in_array($this->currentState($orderTransactionId), self::BEHIND_STRIPE, true) && !$this->wasSetByHand($orderTransactionId);
+        return \in_array($this->currentState($orderTransactionId), self::SETTLED, true);
+    }
+
+    private function targetState(Payment $payment): ?string
+    {
+        $target = TransactionStateMapper::targetState($payment);
+        if ($target !== OrderTransactionStates::STATE_PAID || $payment->amountReceived >= $this->amountDue($payment)) {
+            return $target;
+        }
+        $this->logger->warning('A Stripe payment is lower than the order.', ['orderId' => $payment->orderId, 'paymentIntent' => $payment->intentRef]);
+
+        return OrderTransactionStates::STATE_PARTIALLY_PAID;
+    }
+
+    private function amountDue(Payment $payment): int
+    {
+        $amount = $this->connection->fetchOne(
+            'SELECT JSON_UNQUOTE(JSON_EXTRACT(amount, \'$.totalPrice\')) FROM order_transaction WHERE id = ? AND version_id = ?',
+            [Uuid::fromHexToBytes($payment->orderTransactionId), Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+        );
+
+        return MinorUnits::fromAmount((float) $amount, $payment->currency);
+    }
+
+    private function isBehindStripe(Payment $payment): bool
+    {
+        $current = $this->currentState($payment->orderTransactionId);
+        $isBehind = \in_array($current, self::BEHIND_STRIPE, true)
+            || ($current === OrderTransactionStates::STATE_PARTIALLY_REFUNDED && $payment->isFullyRefunded())
+            || ($payment->status === PaymentStatus::Succeeded && !$payment->hasOpenDispute() && \in_array($current, self::BEHIND_RECEIVED_MONEY, true));
+
+        return $isBehind && !$this->wasSetByHand($payment->orderTransactionId) && !$this->wasReplaced($payment->orderTransactionId);
+    }
+
+    private function wasReplaced(string $orderTransactionId): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM order_transaction old
+             INNER JOIN order_transaction newer ON newer.order_id = old.order_id AND newer.version_id = old.version_id AND newer.created_at > old.created_at
+             WHERE old.id = ? AND old.version_id = ? LIMIT 1',
+            [Uuid::fromHexToBytes($orderTransactionId), Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+        );
     }
 
     private function wasSetByHand(string $orderTransactionId): bool
@@ -203,6 +257,7 @@ final readonly class TransactionStateUpdater
     {
         match ($target) {
             OrderTransactionStates::STATE_OPEN => $this->stateHandler->reopen($orderTransactionId, $context),
+            OrderTransactionStates::STATE_PARTIALLY_PAID => $this->stateHandler->payPartially($orderTransactionId, $context),
             OrderTransactionStates::STATE_PAID => $this->stateHandler->paid($orderTransactionId, $context),
             OrderTransactionStates::STATE_IN_PROGRESS => $this->stateHandler->process($orderTransactionId, $context),
             OrderTransactionStates::STATE_AUTHORIZED => $this->stateHandler->authorize($orderTransactionId, $context),

@@ -17,7 +17,7 @@ final class TransactionStateMapper
             },
             PaymentStatus::Processing => OrderTransactionStates::STATE_IN_PROGRESS,
             PaymentStatus::RequiresCapture => OrderTransactionStates::STATE_AUTHORIZED,
-            PaymentStatus::RequiresAction => OrderTransactionStates::STATE_UNCONFIRMED,
+            PaymentStatus::RequiresAction => $payment->amountReceived > 0 ? OrderTransactionStates::STATE_PARTIALLY_PAID : OrderTransactionStates::STATE_UNCONFIRMED,
             PaymentStatus::RequiresPaymentMethod => $payment->failureReason === null ? null : OrderTransactionStates::STATE_FAILED,
             PaymentStatus::Canceled => OrderTransactionStates::STATE_CANCELLED,
             PaymentStatus::Created, PaymentStatus::Abandoned, PaymentStatus::RequiresConfirmation => null,

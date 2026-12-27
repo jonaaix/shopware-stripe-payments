@@ -48,6 +48,15 @@ downloads.
 A partial refund sets the order to "refunded (partially)", only a full one to "refunded". The plugin also allows to reopen
 a refunded payment, which Shopware does not.
 
+### When money and order do not match
+
+- An order that costs more than what was paid becomes "paid (partially)". So does a bank transfer of which only a part arrived.
+- When an order already holds a payment that no longer fits, for example after it got more expensive, the customer is not
+  charged again. The shop asks them to get in touch, and the reason is in the log.
+- When an answer from Stripe is lost, the customer can pay again after five minutes, once it is certain that the first
+  attempt did not go through.
+- Open payments are closed when the customer chooses another payment method or the order is cancelled.
+
 ### Restricted keys
 
 A restricted key (`rk_...`) works too. It needs write access to PaymentIntents, Customers, Webhook Endpoints and Payment
