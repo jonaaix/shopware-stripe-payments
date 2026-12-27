@@ -1,6 +1,7 @@
 import './acl';
 import './service/aaix-stripe.api.service';
 import './module/aaix-stripe';
+import './rule';
 import './extension/sw-order-detail';
 import './extension/sw-order-detail-details';
 import './extension/sw-order-details-state-card';

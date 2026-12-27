@@ -10,6 +10,10 @@ class AaixStripeApiService extends ApiService {
         return this.request('get', 'settings');
     }
 
+    accountNames() {
+        return this.request('get', 'account-names');
+    }
+
     connectAccount(account) {
         return this.request('post', 'account', account);
     }

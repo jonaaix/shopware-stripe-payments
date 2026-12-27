@@ -19,6 +19,7 @@ final readonly class IntentSnapshot
         public ?string $methodLabel,
         public ?string $failureReason,
         public ?NextStep $nextStep,
+        public ?PaymentSource $source,
     ) {
     }
 
@@ -44,6 +45,7 @@ final readonly class IntentSnapshot
             MethodLabel::fromDetails($charge['payment_method_details'] ?? []),
             $error['decline_code'] ?? $error['code'] ?? null,
             NextStep::fromStripe($intent['next_action'] ?? null),
+            isset($charge['payment_method_details']) ? PaymentSource::fromDetails($charge['payment_method_details']) : null,
         );
     }
 

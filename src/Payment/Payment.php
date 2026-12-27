@@ -29,6 +29,7 @@ final readonly class Payment
         public ?string $failureReason,
         public ?NextStep $nextStep,
         public \DateTimeImmutable $createdAt,
+        public PaymentSource $source = new PaymentSource(),
     ) {
     }
 

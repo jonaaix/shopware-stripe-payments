@@ -49,14 +49,28 @@ final readonly class PaymentRepository
 
     public function leadingForTransaction(string $orderTransactionId): ?Payment
     {
-        $payments = array_map(self::hydrate(...), $this->connection->fetchAllAssociative(
+        return self::leading(array_map(self::hydrate(...), $this->connection->fetchAllAssociative(
             'SELECT * FROM aaix_stripe_payment WHERE order_transaction_id = ? ORDER BY created_at DESC',
             [Uuid::fromHexToBytes($orderTransactionId)],
-        ));
-        $committed = array_values(array_filter($payments, static fn (Payment $payment) => $payment->status->isCommitted()));
-        $holding = array_values(array_filter($committed, static fn (Payment $payment) => $payment->holdsMoney()));
+        )));
+    }
 
-        return $holding[0] ?? $committed[0] ?? $payments[0] ?? null;
+    public function leadingForOrder(string $orderId): ?Payment
+    {
+        return self::leading($this->forOrder($orderId));
+    }
+
+    /**
+     * @return list<Payment> newest first
+     */
+    public function forCustomer(string $customerId): array
+    {
+        return array_map(self::hydrate(...), $this->connection->fetchAllAssociative(
+            'SELECT payment.* FROM aaix_stripe_payment payment
+             INNER JOIN order_customer customer ON customer.order_id = payment.order_id AND customer.order_version_id = customer.version_id
+             WHERE customer.customer_id = ? AND customer.version_id = ? ORDER BY payment.created_at DESC',
+            [Uuid::fromHexToBytes($customerId), Uuid::fromHexToBytes(Defaults::LIVE_VERSION)],
+        ));
     }
 
     /**
@@ -100,6 +114,8 @@ final readonly class PaymentRepository
 
     public function record(Payment $payment, IntentSnapshot $snapshot, ?string $disputeStatus): Payment
     {
+        $source = $snapshot->source ?? $payment->source;
+
         return $this->update($payment, [
             'payment_intent_ref' => $snapshot->intentRef,
             'status' => $snapshot->status->value,
@@ -113,6 +129,11 @@ final readonly class PaymentRepository
             'dispute_status' => $disputeStatus,
             'failure_reason' => $snapshot->failureReason,
             'next_step' => $snapshot->nextStep === null ? null : json_encode($snapshot->nextStep, \JSON_THROW_ON_ERROR),
+            'card_brand' => $source->brand,
+            'card_funding' => $source->funding,
+            'source_country' => $source->country,
+            'wallet' => $source->wallet,
+            'is_authenticated' => (int) $source->isAuthenticated,
         ]);
     }
 
@@ -143,6 +164,17 @@ final readonly class PaymentRepository
         );
 
         return $this->find($payment->id) ?? $payment;
+    }
+
+    /**
+     * @param list<Payment> $payments newest first
+     */
+    private static function leading(array $payments): ?Payment
+    {
+        $committed = array_values(array_filter($payments, static fn (Payment $payment) => $payment->status->isCommitted()));
+        $holding = array_values(array_filter($committed, static fn (Payment $payment) => $payment->holdsMoney()));
+
+        return $holding[0] ?? $committed[0] ?? $payments[0] ?? null;
     }
 
     private function first(string $condition, string $value): ?Payment
@@ -186,6 +218,7 @@ final readonly class PaymentRepository
             $row['failure_reason'],
             NextStep::fromArray($row['next_step'] === null ? null : json_decode($row['next_step'], true, 512, \JSON_THROW_ON_ERROR)),
             new \DateTimeImmutable($row['created_at'], new \DateTimeZone('UTC')),
+            new PaymentSource($row['card_brand'], $row['card_funding'], $row['source_country'], $row['wallet'], (bool) $row['is_authenticated']),
         );
     }
 }

@@ -61,6 +61,11 @@ final class PaymentRepositoryTest extends TestCase
             'dispute_status' => $status === 'lost' ? 'lost' : null,
             'failure_reason' => null,
             'next_step' => null,
+            'card_brand' => null,
+            'card_funding' => null,
+            'source_country' => null,
+            'wallet' => null,
+            'is_authenticated' => 0,
             'created_at' => '2026-12-27 10:00:00.000',
         ];
     }

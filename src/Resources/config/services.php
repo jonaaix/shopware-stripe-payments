@@ -18,11 +18,12 @@ return static function (ContainerConfigurator $container): void {
             '../../**/*Exception.php',
             '../../Account/{Account,ApiKeyPair}.php',
             '../../Api/StripeClient.php',
-            '../../Payment/{IntentSnapshot,MethodLabel,MinorUnits,NextStep,Payment,PaymentClaim,PaymentStatus,TransactionStateMapper}.php',
+            '../../Payment/{IntentSnapshot,MethodLabel,MinorUnits,NextStep,Payment,PaymentClaim,PaymentSource,PaymentStatus,TransactionStateMapper}.php',
             '../../PaymentMethod/StripeMethod.php',
             '../../Datev/{Booking,BookingBatchFile,CustomerAccountSource,DatevProfile,OpenItemNumber}.php',
             '../../Payout/{BookingMonth,MonthlyPayouts,OrderReference,Payout,PayoutState,PayoutStatement}.php',
             '../../Refund/{Refund,RefundReason,RefundStatus}.php',
+            '../../Rule/{Condition,CustomerHistory.php,DeclineReason.php,DisputeProgress.php,PaymentKind.php,StripeFacts.php}',
             '../../Transaction/{Period,Transaction,TransactionKind,TransactionPage}.php',
         ]);
 
@@ -32,6 +33,10 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Aaix\\StripePayments\\Webhook\\', '../../Webhook/*Controller.php')
         ->tag('controller.service_arguments')
         ->public();
+
+    $services->load('Aaix\\StripePayments\\Rule\\Condition\\', '../../Rule/Condition/*Rule.php')
+        ->autowire(false)
+        ->tag('shopware.rule.definition');
 
     $services->set(StripeClientFactory::class)->arg('$http', inline_service(Client::class));
     $services->set(ReconcilePaymentsTask::class)->tag('shopware.scheduled.task');

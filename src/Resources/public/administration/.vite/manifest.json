@@ -4,7 +4,7 @@
     "src": "_table-BHCeuZv0.css"
   },
   "main.js": {
-    "file": "assets/aaix-stripe-payments-BnzQGKSo.js",
+    "file": "assets/aaix-stripe-payments-BnY7_DQc.js",
     "name": "aaix-stripe-payments",
     "src": "main.js",
     "isEntry": true,
@@ -16,7 +16,8 @@
       "module/aaix-stripe/component/aaix-stripe-account-modal/index.js",
       "module/aaix-stripe/component/aaix-stripe-datev-card/index.js",
       "module/aaix-stripe/component/aaix-stripe-refund-modal/index.js",
-      "module/aaix-stripe/component/aaix-stripe-order-payment/index.js"
+      "module/aaix-stripe/component/aaix-stripe-order-payment/index.js",
+      "rule/sw-condition-aaix-stripe-account/index.js"
     ]
   },
   "module/aaix-stripe/component/aaix-stripe-account-modal/index.js": {
@@ -89,5 +90,11 @@
       "assets/index-Do2i1TmW.css",
       "assets/table-BHCeuZv0.css"
     ]
+  },
+  "rule/sw-condition-aaix-stripe-account/index.js": {
+    "file": "assets/index-CidvS_nb.js",
+    "name": "index",
+    "src": "rule/sw-condition-aaix-stripe-account/index.js",
+    "isDynamicEntry": true
   }
 }

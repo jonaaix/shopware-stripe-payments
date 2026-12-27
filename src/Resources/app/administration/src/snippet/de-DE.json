@@ -233,6 +233,29 @@
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Es wurde nichts erstattet. Stripe meldet: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "Es ist unklar, ob die Erstattung angekommen ist. Versuche es erneut, es wird nicht doppelt erstattet.",
             "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe hat die Erstattungen nicht geliefert: {reason}"
+        },
+        "rule": {
+            "group": "Stripe",
+            "aaixStripeUsed": "Stripe: Für die Zahlung genutzt",
+            "aaixStripeRiskLevel": "Stripe: Betrugsrisiko",
+            "aaixStripeDisputeStatus": "Stripe: Stand der Rückbuchung",
+            "aaixStripeDeclineReason": "Stripe: Grund der Ablehnung",
+            "aaixStripeRefundedAmount": "Stripe: Erstatteter Betrag",
+            "aaixStripeRefundedShare": "Stripe: Erstatteter Anteil in %",
+            "aaixStripeFee": "Stripe: Gebühr",
+            "aaixStripeFeeShare": "Stripe: Gebühr in %",
+            "aaixStripeCardBrand": "Stripe: Kartenmarke",
+            "aaixStripeCardFunding": "Stripe: Kartentyp",
+            "aaixStripeWallet": "Stripe: Wallet",
+            "aaixStripeSourceCountry": "Stripe: Land der Karte oder Bank",
+            "aaixStripeForeignSource": "Stripe: Karte oder Bank aus anderem Land als die Rechnung",
+            "aaixStripeAuthenticated": "Stripe: Mit 3-D Secure bestätigt",
+            "aaixStripeAccount": "Stripe: Konto",
+            "aaixStripeTestMode": "Stripe: Testmodus",
+            "aaixStripePaymentKind": "Stripe: Art der Zahlung",
+            "aaixStripeCustomerDisputes": "Stripe: Frühere Rückbuchungen des Kunden",
+            "aaixStripeCustomerDeclines": "Stripe: Abgelehnte Zahlungen des Kunden",
+            "aaixStripeCustomerPayments": "Stripe: Frühere erfolgreiche Zahlungen des Kunden"
         }
     },
     "sw-privileges": {
@@ -244,6 +267,100 @@
         "additional_permissions": {
             "orders": {
                 "aaix_stripe_refund": "Stripe-Zahlungen erstatten"
+            }
+        }
+    },
+    "global": {
+        "sw-condition-generic": {
+            "aaixStripeRiskLevel": {
+                "values": {
+                    "options": {
+                        "normal": "Normal",
+                        "elevated": "Erhöht",
+                        "highest": "Sehr hoch",
+                        "not_assessed": "Nicht bewertet"
+                    }
+                }
+            },
+            "aaixStripeDisputeStatus": {
+                "values": {
+                    "options": {
+                        "needs_response": "Antwort nötig",
+                        "under_review": "In Prüfung",
+                        "won": "Gewonnen",
+                        "lost": "Verloren"
+                    }
+                }
+            },
+            "aaixStripeDeclineReason": {
+                "values": {
+                    "options": {
+                        "insufficient_funds": "Konto nicht gedeckt",
+                        "expired": "Karte abgelaufen",
+                        "wrong_details": "Falsche Zahlungsdaten",
+                        "not_authenticated": "Nicht bestätigt (3-D Secure)",
+                        "limit_exceeded": "Limit überschritten",
+                        "not_supported": "Karte nicht unterstützt",
+                        "suspicious": "Verdacht auf Missbrauch",
+                        "not_completed": "Vom Kunden nicht abgeschlossen",
+                        "other": "Anderer Grund"
+                    }
+                }
+            },
+            "aaixStripeCardBrand": {
+                "values": {
+                    "options": {
+                        "visa": "Visa",
+                        "mastercard": "Mastercard",
+                        "amex": "American Express",
+                        "cartes_bancaires": "Cartes Bancaires",
+                        "diners": "Diners Club",
+                        "discover": "Discover",
+                        "eftpos_au": "eftpos",
+                        "jcb": "JCB",
+                        "unionpay": "UnionPay"
+                    }
+                }
+            },
+            "aaixStripeCardFunding": {
+                "values": {
+                    "options": {
+                        "credit": "Kreditkarte",
+                        "debit": "Debitkarte",
+                        "prepaid": "Prepaid-Karte"
+                    }
+                }
+            },
+            "aaixStripeWallet": {
+                "values": {
+                    "options": {
+                        "apple_pay": "Apple Pay",
+                        "google_pay": "Google Pay",
+                        "link": "Link",
+                        "samsung_pay": "Samsung Pay"
+                    }
+                }
+            },
+            "aaixStripePaymentKind": {
+                "values": {
+                    "options": {
+                        "instant": "Sofort bestätigt",
+                        "confirmed_later": "Später bestätigt",
+                        "pay_later": "Ratenkauf oder Rechnung",
+                        "wallet": "Wallet"
+                    }
+                }
+            },
+            "aaixStripeCustomerDeclines": {
+                "days": {
+                    "options": {
+                        "1": "In den letzten 24 Stunden",
+                        "7": "In den letzten 7 Tagen",
+                        "30": "In den letzten 30 Tagen",
+                        "90": "In den letzten 90 Tagen",
+                        "365": "In den letzten 365 Tagen"
+                    }
+                }
             }
         }
     }
