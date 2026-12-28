@@ -106,7 +106,7 @@ export default {
             ['¿Cuánto cuesta el plugin?', 'En GitHub es gratis. En la Shopware Store será de pago: con tu compra apoyas el desarrollo. Las funciones son las mismas en ambos casos. Por los pagos solo pagas las comisiones de Stripe.'],
             ['¿Puedo cobrar el importe solo al enviar el pedido?', 'No. El dinero se cobra directamente con el pedido. El plugin no permite reservar primero el importe.'],
             ['¿Es un producto de Stripe o de Shopware?', 'No. Es un proyecto independiente de código abierto. El código es público, así que cualquiera puede comprobar lo que hace. Comunica tus preguntas y errores en GitHub, no al soporte de Stripe o Shopware.'],
-            ['¿En qué idiomas está el plugin?', 'La administración y los textos del plugin están en alemán e inglés.'],
+            ['¿En qué idiomas está el plugin?', 'La administración y los textos del proceso de compra están en español, alemán, inglés, francés, italiano, neerlandés y polaco. Hay más idiomas previstos.'],
             ['¿Qué contiene la exportación DATEV?', 'Un lote de asientos en formato EXTF 700 por mes: pagos, reembolsos, contracargos, comisiones y transferencias, con números de pedido y de factura. Los ingresos y el IVA no están incluidos, salen de tus facturas.'],
             ['¿Se ha probado la exportación DATEV?', 'El archivo se ha comparado campo por campo con el formato que publica DATEV. Todavía no se ha importado en DATEV. Pide a tu asesoría que revise el primer mes.'],
             ['¿Qué versiones de Shopware son compatibles?', 'Shopware 6.7 con PHP 8.2 o posterior. Las versiones anteriores no son compatibles.'],

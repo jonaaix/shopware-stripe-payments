@@ -35,8 +35,9 @@ Once a customer has paid, the work in the shop begins. This is what the plugin t
 | **Payment methods** | One by one in Shopware, each with its own name and rules |
 | **Risk and chargebacks** | 20 conditions in the Rule Builder |
 | **Connection to Stripe** | Directly from your shop, with no service in between |
+| **Languages** | Checkout and administration in German, English, French, Spanish, Italian, Dutch and Polish |
 
-The plugin charges payments right away, not only when you ship.
+The money is collected right with the order. Reserving an amount first and charging it when you ship is not supported.
 
 ## DATEV export: one month of Stripe, one file for your tax advisor
 

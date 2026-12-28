@@ -106,7 +106,7 @@ export default {
             ['Was kostet das Plugin?', 'Auf GitHub ist es kostenlos. Im Shopware Store wird es Geld kosten: Mit dem Kauf unterstützen Sie die Entwicklung. Die Funktionen sind in beiden Fällen dieselben. Für Zahlungen fallen nur die Gebühren von Stripe an.'],
             ['Kann ich den Betrag erst beim Versand abbuchen?', 'Nein. Das Geld wird direkt mit der Bestellung eingezogen. Den Betrag zuerst nur zu reservieren, unterstützt das Plugin nicht.'],
             ['Ist es ein Produkt von Stripe oder Shopware?', 'Nein. Es ist ein unabhängiges Open-Source-Projekt. Der Quelltext ist öffentlich, jeder kann nachprüfen, was das Plugin tut. Fragen und Fehler melden Sie bitte auf GitHub, nicht beim Support von Stripe oder Shopware.'],
-            ['Welche Sprachen spricht das Plugin?', 'Die Administration und die Texte des Plugins gibt es auf Deutsch und Englisch.'],
+            ['Welche Sprachen spricht das Plugin?', 'Die Administration und die Texte an der Kasse gibt es auf Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch und Polnisch. Weitere Sprachen sind geplant.'],
             ['Was enthält der DATEV-Export?', 'Einen Buchungsstapel im EXTF-Format 700 je Monat: Zahlungen, Erstattungen, Rückbuchungen, Gebühren und Auszahlungen, mit Bestell- und Rechnungsnummern. Umsatz und Umsatzsteuer sind nicht enthalten, sie kommen aus Ihren Rechnungen.'],
             ['Ist der DATEV-Export geprüft?', 'Die Datei wurde Feld für Feld mit dem Format verglichen, das DATEV veröffentlicht. In DATEV importiert wurde sie noch nicht. Lassen Sie den ersten Monat bitte von Ihrer Kanzlei prüfen.'],
             ['Welche Shopware-Versionen werden unterstützt?', 'Shopware 6.7 mit PHP ab 8.2. Ältere Versionen werden nicht unterstützt.'],

@@ -106,7 +106,7 @@ export default {
             ['Quanto costa il plugin?', 'Su GitHub è gratuito. Nello Shopware Store sarà a pagamento: con l’acquisto sostieni lo sviluppo. Le funzioni sono le stesse in entrambi i casi. Per i pagamenti paghi solo le commissioni di Stripe.'],
             ['Posso addebitare l’importo solo alla spedizione?', 'No. Il denaro viene incassato direttamente con l’ordine. Il plugin non permette di riservare prima l’importo.'],
             ['È un prodotto di Stripe o di Shopware?', 'No. È un progetto open source indipendente. Il codice sorgente è pubblico e chiunque può verificare cosa fa. Segnala domande ed errori su GitHub, non all’assistenza di Stripe o Shopware.'],
-            ['In quali lingue è disponibile il plugin?', 'L’amministrazione e i testi del plugin sono in tedesco e in inglese.'],
+            ['In quali lingue è disponibile il plugin?', 'L’amministrazione e i testi della cassa sono disponibili in italiano, tedesco, inglese, francese, spagnolo, olandese e polacco. Altre lingue sono previste.'],
             ['Cosa contiene l’esportazione DATEV?', 'Un lotto di registrazioni in formato EXTF 700 per ogni mese: pagamenti, rimborsi, contestazioni, commissioni e accrediti, con numeri d’ordine e di fattura. Ricavi e IVA non sono inclusi, derivano dalle tue fatture.'],
             ['L’esportazione DATEV è stata testata?', 'Il file è stato confrontato campo per campo con il formato pubblicato da DATEV. Non è ancora stato importato in DATEV. Fai controllare il primo mese al tuo commercialista.'],
             ['Quali versioni di Shopware sono supportate?', 'Shopware 6.7 con PHP 8.2 o successivo. Le versioni precedenti non sono supportate.'],

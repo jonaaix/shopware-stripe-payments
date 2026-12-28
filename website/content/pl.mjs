@@ -106,7 +106,7 @@ export default {
             ['Ile kosztuje wtyczka?', 'Na GitHubie jest darmowa. W Shopware Store będzie płatna: kupując ją, wspierasz rozwój. Funkcje są w obu przypadkach takie same. Za płatności płacisz tylko opłaty Stripe.'],
             ['Czy mogę pobrać kwotę dopiero przy wysyłce?', 'Nie. Pieniądze są pobierane od razu przy zamówieniu. Wtyczka nie obsługuje wcześniejszej rezerwacji kwoty.'],
             ['Czy to produkt Stripe lub Shopware?', 'Nie. To niezależny projekt open source. Kod źródłowy jest publiczny, więc każdy może sprawdzić, co robi wtyczka. Pytania i błędy zgłaszaj na GitHubie, a nie do pomocy technicznej Stripe lub Shopware.'],
-            ['W jakich językach jest wtyczka?', 'Panel i teksty wtyczki są po niemiecku i angielsku.'],
+            ['W jakich językach jest wtyczka?', 'Panel i teksty w kasie są dostępne po polsku, niemiecku, angielsku, francusku, hiszpańsku, włosku i niderlandzku. Planowane są kolejne języki.'],
             ['Co zawiera eksport DATEV?', 'Jeden plik księgowań na miesiąc w formacie EXTF 700: płatności, zwroty, obciążenia zwrotne, opłaty i wypłaty, z numerami zamówień i faktur. Przychody i VAT nie są w nim zawarte, pochodzą z Twoich faktur.'],
             ['Czy eksport DATEV został sprawdzony?', 'Plik porównano pole po polu z formatem publikowanym przez DATEV. Nie został jeszcze zaimportowany do DATEV. Poproś biuro rachunkowe o sprawdzenie pierwszego miesiąca.'],
             ['Jakie wersje Shopware są obsługiwane?', 'Shopware 6.7 z PHP 8.2 lub nowszym. Starsze wersje nie są obsługiwane.'],

@@ -106,7 +106,7 @@ export default {
             ['Wat kost de plugin?', 'Op GitHub is de plugin gratis. In de Shopware Store gaat hij geld kosten: met je aankoop steun je de ontwikkeling. De functies zijn in beide gevallen hetzelfde. Voor betalingen betaal je alleen de kosten van Stripe.'],
             ['Kan ik het bedrag pas bij verzending afschrijven?', 'Nee. Het geld wordt direct bij de bestelling geïnd. Het bedrag eerst alleen reserveren ondersteunt de plugin niet.'],
             ['Is het een product van Stripe of Shopware?', 'Nee. Het is een onafhankelijk opensourceproject. De broncode is openbaar, dus iedereen kan nagaan wat de plugin doet. Meld vragen en fouten op GitHub, niet bij de support van Stripe of Shopware.'],
-            ['In welke talen is de plugin beschikbaar?', 'Het beheer en de teksten van de plugin zijn in het Duits en Engels.'],
+            ['In welke talen is de plugin beschikbaar?', 'Het beheer en de teksten in de checkout zijn er in het Nederlands, Duits, Engels, Frans, Spaans, Italiaans en Pools. Meer talen zijn gepland.'],
             ['Wat staat er in de DATEV-export?', 'Eén boekingsbestand per maand in het formaat EXTF 700: betalingen, terugbetalingen, chargebacks, kosten en uitbetalingen, met bestel- en factuurnummers. Omzet en btw zitten er niet in, die komen uit je facturen.'],
             ['Is de DATEV-export getest?', 'Het bestand is veld voor veld vergeleken met het formaat dat DATEV publiceert. Het is nog niet in DATEV geïmporteerd. Laat de eerste maand door je boekhouder controleren.'],
             ['Welke Shopware-versies worden ondersteund?', 'Shopware 6.7 met PHP 8.2 of nieuwer. Oudere versies worden niet ondersteund.'],

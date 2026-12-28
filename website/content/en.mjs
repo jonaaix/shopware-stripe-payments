@@ -106,7 +106,7 @@ export default {
             ['What does the plugin cost?', 'On GitHub it is free. In the Shopware Store it will cost money: your purchase supports the development. The functions are the same either way. For payments you only pay the fees of Stripe.'],
             ['Can I charge the amount only when I ship?', 'No. The money is collected right with the order. Reserving the amount first is not supported.'],
             ['Is it a product of Stripe or Shopware?', 'No. It is an independent open source project. The source is public, so anyone can check what it does. Please report questions and bugs on GitHub, not to the support of Stripe or Shopware.'],
-            ['Which languages does the plugin speak?', 'The administration and the texts of the plugin are in German and English.'],
+            ['Which languages does the plugin speak?', 'The administration and the checkout texts are available in English, German, French, Spanish, Italian, Dutch and Polish. More languages are planned.'],
             ['What does the DATEV export contain?', 'One booking batch in EXTF format 700 for each month: payments, refunds, chargebacks, fees and payouts, with order and invoice numbers. Revenue and VAT are not part of it, they come from your invoices.'],
             ['Has the DATEV export been tested?', 'The file was checked field by field against the format DATEV publishes. It has not been imported into DATEV yet. Please have your tax advisor check the first month.'],
             ['Which Shopware versions are supported?', 'Shopware 6.7 with PHP 8.2 or later. Older versions are not supported.'],

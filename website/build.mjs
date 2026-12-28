@@ -17,7 +17,7 @@ const sizes = {
 
 const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const urlOf = (page) => site + page.path;
-// The plugin itself speaks German and English, so all other pages show its English screens.
+// The screenshots exist in German and English, all other pages show the English ones.
 const screenshotsOf = (page) => page.lang === 'de' ? 'de' : 'en';
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 
