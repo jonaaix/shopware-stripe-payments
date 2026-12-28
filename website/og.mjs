@@ -16,7 +16,7 @@ for (const page of pages) {
         h1 { font-size: 62px; margin-top: 56px; } .lead { margin-top: auto; font-size: 25px; line-height: 1.4; }
         .desktop { position: absolute; left: 650px; top: 72px; width: 960px; box-shadow: 0 24px 60px rgb(15 42 32 / 0.16); }
         </style><main><div class="brand"><img src="logo.svg" width="40" height="40"><span style="font-size:22px">${page.brand}</span></div><h1>${page.h1}</h1><p class="lead">${page.facts}</p></main>
-        <div class="shot desktop"><img src="images/${page.lang}/checkout.webp" width="960"></div>`, { waitUntil: 'load' });
+        <div class="shot desktop"><img src="images/${page.lang === 'de' ? 'de' : 'en'}/checkout.webp" width="960"></div>`, { waitUntil: 'load' });
     await tab.evaluate(() => document.fonts.ready);
     await tab.screenshot({ path: new URL(`images/og-${page.lang}.png`, import.meta.url).pathname });
 }

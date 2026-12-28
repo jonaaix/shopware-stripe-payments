@@ -1,277 +1,222 @@
 [
- {
-  "type": "card",
-  "en": "Credit or debit card",
-  "de": "Kredit- oder Debitkarte"
- },
- {
-  "type": "apple_pay",
-  "en": "Apple Pay",
-  "de": "Apple Pay"
- },
- {
-  "type": "google_pay",
-  "en": "Google Pay",
-  "de": "Google Pay"
- },
- {
-  "type": "link",
-  "en": "Link",
-  "de": "Link"
- },
- {
-  "type": "sepa_debit",
-  "en": "SEPA Direct Debit",
-  "de": "SEPA-Lastschrift"
- },
- {
-  "type": "paypal",
-  "en": "PayPal",
-  "de": "PayPal"
- },
- {
-  "type": "klarna",
-  "en": "Klarna",
-  "de": "Klarna"
- },
- {
-  "type": "billie",
-  "en": "Billie",
-  "de": "Billie"
- },
- {
-  "type": "customer_balance",
-  "en": "Bank transfer",
-  "de": "Banküberweisung"
- },
- {
-  "type": "ideal",
-  "en": "iDEAL | Wero",
-  "de": "iDEAL | Wero"
- },
- {
-  "type": "bancontact",
-  "en": "Bancontact",
-  "de": "Bancontact"
- },
- {
-  "type": "eps",
-  "en": "EPS",
-  "de": "EPS"
- },
- {
-  "type": "p24",
-  "en": "Przelewy24",
-  "de": "Przelewy24"
- },
- {
-  "type": "blik",
-  "en": "BLIK",
-  "de": "BLIK"
- },
- {
-  "type": "twint",
-  "en": "TWINT",
-  "de": "TWINT"
- },
- {
-  "type": "amazon_pay",
-  "en": "Amazon Pay",
-  "de": "Amazon Pay"
- },
- {
-  "type": "revolut_pay",
-  "en": "Revolut Pay",
-  "de": "Revolut Pay"
- },
- {
-  "type": "pay_by_bank",
-  "en": "Pay by Bank",
-  "de": "Bank-Login"
- },
- {
-  "type": "multibanco",
-  "en": "Multibanco",
-  "de": "Multibanco"
- },
- {
-  "type": "mb_way",
-  "en": "MB WAY",
-  "de": "MB WAY"
- },
- {
-  "type": "bizum",
-  "en": "Bizum",
-  "de": "Bizum"
- },
- {
-  "type": "satispay",
-  "en": "Satispay",
-  "de": "Satispay"
- },
- {
-  "type": "scalapay",
-  "en": "Scalapay",
-  "de": "Scalapay"
- },
- {
-  "type": "alma",
-  "en": "Alma",
-  "de": "Alma"
- },
- {
-  "type": "sequra",
-  "en": "SeQura",
-  "de": "SeQura"
- },
- {
-  "type": "mobilepay",
-  "en": "MobilePay",
-  "de": "MobilePay"
- },
- {
-  "type": "swish",
-  "en": "Swish",
-  "de": "Swish"
- },
- {
-  "type": "bacs_debit",
-  "en": "Bacs Direct Debit",
-  "de": "Bacs Direct Debit"
- },
- {
-  "type": "afterpay_clearpay",
-  "en": "Afterpay / Clearpay",
-  "de": "Afterpay / Clearpay"
- },
- {
-  "type": "affirm",
-  "en": "Affirm",
-  "de": "Affirm"
- },
- {
-  "type": "cashapp",
-  "en": "Cash App Pay",
-  "de": "Cash App Pay"
- },
- {
-  "type": "zip",
-  "en": "Zip",
-  "de": "Zip"
- },
- {
-  "type": "sunbit",
-  "en": "Sunbit",
-  "de": "Sunbit"
- },
- {
-  "type": "us_bank_account",
-  "en": "ACH Direct Debit",
-  "de": "ACH Direct Debit"
- },
- {
-  "type": "crypto",
-  "en": "Stablecoins",
-  "de": "Stablecoins"
- },
- {
-  "type": "au_becs_debit",
-  "en": "BECS Direct Debit",
-  "de": "BECS Direct Debit"
- },
- {
-  "type": "payto",
-  "en": "PayTo",
-  "de": "PayTo"
- },
- {
-  "type": "nz_bank_account",
-  "en": "New Zealand BECS Direct Debit",
-  "de": "New Zealand BECS Direct Debit"
- },
- {
-  "type": "alipay",
-  "en": "Alipay",
-  "de": "Alipay"
- },
- {
-  "type": "wechat_pay",
-  "en": "WeChat Pay",
-  "de": "WeChat Pay"
- },
- {
-  "type": "grabpay",
-  "en": "GrabPay",
-  "de": "GrabPay"
- },
- {
-  "type": "fpx",
-  "en": "FPX",
-  "de": "FPX"
- },
- {
-  "type": "paynow",
-  "en": "PayNow",
-  "de": "PayNow"
- },
- {
-  "type": "promptpay",
-  "en": "PromptPay",
-  "de": "PromptPay"
- },
- {
-  "type": "konbini",
-  "en": "Konbini",
-  "de": "Konbini"
- },
- {
-  "type": "paypay",
-  "en": "PayPay",
-  "de": "PayPay"
- },
- {
-  "type": "kr_card",
-  "en": "Korean card",
-  "de": "Koreanische Karte"
- },
- {
-  "type": "kakao_pay",
-  "en": "Kakao Pay",
-  "de": "Kakao Pay"
- },
- {
-  "type": "naver_pay",
-  "en": "Naver Pay",
-  "de": "Naver Pay"
- },
- {
-  "type": "payco",
-  "en": "PAYCO",
-  "de": "PAYCO"
- },
- {
-  "type": "samsung_pay",
-  "en": "Samsung Pay",
-  "de": "Samsung Pay"
- },
- {
-  "type": "upi",
-  "en": "UPI",
-  "de": "UPI"
- },
- {
-  "type": "pix",
-  "en": "Pix",
-  "de": "Pix"
- },
- {
-  "type": "boleto",
-  "en": "Boleto",
-  "de": "Boleto"
- },
- {
-  "type": "oxxo",
-  "en": "OXXO",
-  "de": "OXXO"
- }
+  {
+    "type": "card",
+    "name": "Credit or debit card"
+  },
+  {
+    "type": "apple_pay",
+    "name": "Apple Pay"
+  },
+  {
+    "type": "google_pay",
+    "name": "Google Pay"
+  },
+  {
+    "type": "link",
+    "name": "Link"
+  },
+  {
+    "type": "sepa_debit",
+    "name": "SEPA Direct Debit"
+  },
+  {
+    "type": "paypal",
+    "name": "PayPal"
+  },
+  {
+    "type": "klarna",
+    "name": "Klarna"
+  },
+  {
+    "type": "billie",
+    "name": "Billie"
+  },
+  {
+    "type": "customer_balance",
+    "name": "Bank transfer"
+  },
+  {
+    "type": "ideal",
+    "name": "iDEAL | Wero"
+  },
+  {
+    "type": "bancontact",
+    "name": "Bancontact"
+  },
+  {
+    "type": "eps",
+    "name": "EPS"
+  },
+  {
+    "type": "p24",
+    "name": "Przelewy24"
+  },
+  {
+    "type": "blik",
+    "name": "BLIK"
+  },
+  {
+    "type": "twint",
+    "name": "TWINT"
+  },
+  {
+    "type": "amazon_pay",
+    "name": "Amazon Pay"
+  },
+  {
+    "type": "revolut_pay",
+    "name": "Revolut Pay"
+  },
+  {
+    "type": "pay_by_bank",
+    "name": "Pay by Bank"
+  },
+  {
+    "type": "multibanco",
+    "name": "Multibanco"
+  },
+  {
+    "type": "mb_way",
+    "name": "MB WAY"
+  },
+  {
+    "type": "bizum",
+    "name": "Bizum"
+  },
+  {
+    "type": "satispay",
+    "name": "Satispay"
+  },
+  {
+    "type": "scalapay",
+    "name": "Scalapay"
+  },
+  {
+    "type": "alma",
+    "name": "Alma"
+  },
+  {
+    "type": "sequra",
+    "name": "SeQura"
+  },
+  {
+    "type": "mobilepay",
+    "name": "MobilePay"
+  },
+  {
+    "type": "swish",
+    "name": "Swish"
+  },
+  {
+    "type": "bacs_debit",
+    "name": "Bacs Direct Debit"
+  },
+  {
+    "type": "afterpay_clearpay",
+    "name": "Afterpay / Clearpay"
+  },
+  {
+    "type": "affirm",
+    "name": "Affirm"
+  },
+  {
+    "type": "cashapp",
+    "name": "Cash App Pay"
+  },
+  {
+    "type": "zip",
+    "name": "Zip"
+  },
+  {
+    "type": "sunbit",
+    "name": "Sunbit"
+  },
+  {
+    "type": "us_bank_account",
+    "name": "ACH Direct Debit"
+  },
+  {
+    "type": "crypto",
+    "name": "Stablecoins"
+  },
+  {
+    "type": "au_becs_debit",
+    "name": "BECS Direct Debit"
+  },
+  {
+    "type": "payto",
+    "name": "PayTo"
+  },
+  {
+    "type": "nz_bank_account",
+    "name": "New Zealand BECS Direct Debit"
+  },
+  {
+    "type": "alipay",
+    "name": "Alipay"
+  },
+  {
+    "type": "wechat_pay",
+    "name": "WeChat Pay"
+  },
+  {
+    "type": "grabpay",
+    "name": "GrabPay"
+  },
+  {
+    "type": "fpx",
+    "name": "FPX"
+  },
+  {
+    "type": "paynow",
+    "name": "PayNow"
+  },
+  {
+    "type": "promptpay",
+    "name": "PromptPay"
+  },
+  {
+    "type": "konbini",
+    "name": "Konbini"
+  },
+  {
+    "type": "paypay",
+    "name": "PayPay"
+  },
+  {
+    "type": "kr_card",
+    "name": "Korean card"
+  },
+  {
+    "type": "kakao_pay",
+    "name": "Kakao Pay"
+  },
+  {
+    "type": "naver_pay",
+    "name": "Naver Pay"
+  },
+  {
+    "type": "payco",
+    "name": "PAYCO"
+  },
+  {
+    "type": "samsung_pay",
+    "name": "Samsung Pay"
+  },
+  {
+    "type": "upi",
+    "name": "UPI"
+  },
+  {
+    "type": "pix",
+    "name": "Pix"
+  },
+  {
+    "type": "boleto",
+    "name": "Boleto"
+  },
+  {
+    "type": "oxxo",
+    "name": "OXXO"
+  }
 ]

@@ -17,18 +17,19 @@ const sizes = {
 
 const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const urlOf = (page) => site + page.path;
-const otherOf = (page) => pages.find((candidate) => candidate.lang !== page.lang);
+// The plugin itself speaks German and English, so all other pages show its English screens.
+const screenshotsOf = (page) => page.lang === 'de' ? 'de' : 'en';
 const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
 
 function image(page, name, alt, displaySizes, eager = false) {
     const [width, height] = sizes[name];
-    const file = `${page.up}images/${page.lang}/${name}`;
+    const file = `${page.up}images/${screenshotsOf(page)}/${name}`;
 
     return `<img src="${file}-1x.webp" srcset="${file}-1x.webp ${width / 2}w, ${file}.webp ${width}w" sizes="${displaySizes}" width="${width / 2}" height="${height / 2}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
 }
 
 const figure = (page, name, alt, displaySizes, className = '') =>
-    `<figure class="shot ${className}"><a href="${page.up}images/${page.lang}/${name}.webp">${image(page, name, alt, displaySizes)}</a></figure>`;
+    `<figure class="shot ${className}"><a href="${page.up}images/${screenshotsOf(page)}/${name}.webp">${image(page, name, alt, displaySizes)}</a></figure>`;
 
 function statement({ ledger, locale }) {
     const amount = (value) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(value).replace('-', '−');
@@ -68,7 +69,7 @@ function structuredData(page) {
             '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: page.brand, description: page.description, url: urlOf(page), inLanguage: page.lang,
             applicationCategory: 'BusinessApplication', applicationSubCategory: 'Shopware plugin', operatingSystem: 'Shopware 6.7', softwareRequirements: 'Shopware 6.7, PHP 8.2', softwareVersion: version,
             license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-            image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'datev', 'order'].map((name) => `${site}images/${page.lang}/${name}.webp`), sameAs: repository, author,
+            image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'datev', 'order'].map((name) => `${site}images/${screenshotsOf(page)}/${name}.webp`), sameAs: repository, author,
         },
         {
             '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: page.lang,
@@ -82,9 +83,27 @@ const assets = (page) => `    <link rel="icon" type="image/svg+xml" href="${page
     <link rel="preload" href="${page.up}fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <style>${styles.replaceAll('url("fonts/', `url("${page.up}fonts/`)}</style>`;
 
-function top(page, home = '', otherHref = page.up + otherOf(page).path || './') {
-    const other = otherOf(page);
+function languages(page, addressOf) {
+    const entries = pages.map((entry) => `<li><a href="${addressOf(entry)}" hreflang="${entry.lang}" lang="${entry.lang}"${entry.lang === page.lang ? ' aria-current="page"' : ''}>${entry.language}</a></li>`);
 
+    return `<details class="languages">
+                <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"/></svg><span class="hidden">${escape(page.chooseLanguage)}:</span><span class="name">${page.language}</span><span class="code">${page.lang.toUpperCase()}</span></summary>
+                <ul>${entries.join('')}</ul>
+            </details>`;
+}
+
+const languageScript = `<script>
+        const menu = document.querySelector('.languages');
+        document.addEventListener('click', (event) => menu.contains(event.target) || menu.removeAttribute('open'));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && menu.open) {
+                menu.open = false;
+                menu.firstElementChild.focus();
+            }
+        });
+    </script>`;
+
+function top(page, home = '', addressOf = (entry) => page.up + entry.path || './') {
     return `    <a class="skip" href="#main">${escape(page.skip)}</a>
     <aside class="notice" aria-label="${escape(page.notice.title)}"><p class="wrap"><strong>${escape(page.notice.title)}</strong> <span>${escape(page.notice.text)}</span></p></aside>
     <header class="wrap header">
@@ -95,7 +114,7 @@ function top(page, home = '', otherHref = page.up + otherOf(page).path || './') 
             <a href="${home}#datev">${escape(page.nav.datev)}</a>
             <a href="${home}#installation">${escape(page.nav.install)}</a>
             <a href="${home}#faq">${escape(page.nav.faq)}</a>
-            <a class="language" href="${otherHref}" hreflang="${other.lang}" lang="${other.lang}">${page.otherLanguage}</a>
+            ${languages(page, addressOf)}
             <a class="github" href="${repository}" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 22 12 10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
         </nav>
     </header>`;
@@ -109,7 +128,6 @@ const bottom = (page, home = '') => `    <footer class="footer">
     </footer>`;
 
 function renderLegal(page) {
-    const other = otherOf(page);
     const nested = { ...page, up: `../${page.up}` };
 
     return `<!doctype html>
@@ -122,19 +140,19 @@ function renderLegal(page) {
 ${assets(nested)}
 </head>
 <body>
-${top(nested, '../', `${nested.up}${other.path}${other.legal.slug}/`)}
+${top(nested, '../', (entry) => `${nested.up}${entry.path}${entry.legal.slug}/`)}
     <main class="wrap legal" id="main">
         <h1>${escape(page.legal.title)}</h1>
         <p class="lead">${escape(page.legal.text)}</p>
     </main>
 ${bottom(nested, '../')}
+    ${languageScript}
 </body>
 </html>
 `;
 }
 
 function render(page) {
-    const other = otherOf(page);
     const alternates = pages.map((entry) => `<link rel="alternate" hreflang="${entry.lang}" href="${urlOf(entry)}">`).join('\n    ');
 
     return `<!doctype html>
@@ -154,7 +172,7 @@ function render(page) {
     <meta property="og:description" content="${escape(page.description)}">
     <meta property="og:url" content="${urlOf(page)}">
     <meta property="og:locale" content="${page.ogLocale}">
-    <meta property="og:locale:alternate" content="${other.ogLocale}">
+    ${pages.filter((entry) => entry !== page).map((entry) => `<meta property="og:locale:alternate" content="${entry.ogLocale}">`).join('\n    ')}
     <meta property="og:image" content="${site}images/og-${page.lang}.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -229,7 +247,7 @@ ${top(page)}
             ${figure(page, 'transactions', page.transactions.alt, '(max-width: 1440px) 90vw, 1248px')}
             <div class="methods">
                 <h2>${escape(page.methods.heading)}</h2>
-                <div><p class="soft">${escape(page.methods.text)}</p><details><summary>${escape(page.methods.all)}</summary><ul class="all-methods">${methods.map((method) => `<li>${escape(method[page.lang])}</li>`).join('')}</ul></details></div>
+                <div><p class="soft">${escape(page.methods.text)}</p><details><summary>${escape(page.methods.all)}</summary><ul class="all-methods">${methods.map((method) => `<li>${escape(page.methods.names[method.type] ?? method.name)}</li>`).join('')}</ul></details></div>
             </div>
         </section>
 
@@ -249,6 +267,7 @@ ${top(page)}
         </section>
     </main>
 ${bottom(page)}
+    ${languageScript}
 </body>
 </html>
 `;

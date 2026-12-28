@@ -42,7 +42,7 @@ The plugin charges payments right away, not only when you ship.
 
 Choose the month, export, send it on. Every payment, refund, chargeback, fee and payout is already a finished booking.
 
-| Date | Amount | D/C | Account | Contra account | Belegfeld 1 | Booking text |
+| Date | Amount | S/H | Account | Contra account | Belegfeld 1 | Booking text |
 |---|--:|---|---|---|---|---|
 | 22.12. | 24,90 | H | 1361 | 10000 | RE-2231 | 10231 / RE-2231, Erstattung, Auszahlung 28.12.2026 |
 | 23.12. | 83,90 | S | 1361 | 10000 | RE-2248 | 10248 / RE-2248, Auszahlung 28.12.2026 |
