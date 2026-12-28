@@ -15,6 +15,14 @@
         "shopware/core": "~6.7.0",
         "shopware/storefront": "~6.7.0"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "homepage": "https://github.com/jonaaix/shopware-stripe-payments",
+    "support": {
+        "issues": "https://github.com/jonaaix/shopware-stripe-payments/issues",
+        "source": "https://github.com/jonaaix/shopware-stripe-payments"
+    },
     "extra": {
         "shopware-plugin-class": "Aaix\\StripePayments\\AaixStripePayments",
         "label": {
