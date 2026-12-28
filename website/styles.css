@@ -87,16 +87,10 @@ summary:hover { color: var(--accent); }
 .statement caption strong { float: right; font-size: clamp(1.875rem, 3.9vw, 3.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
 .ledger .shot { border-color: #33604f; margin-top: 56px; }
 
-.comparison { width: 100%; border-collapse: separate; border-spacing: 0; }
-.comparison th, .comparison td { width: 36%; text-align: left; font-weight: 400; padding: 18px 24px; border-top: 1px solid var(--line); color: var(--muted); }
-.comparison th:first-child { width: 28%; padding-left: 0; }
-.comparison tbody th { font-weight: 600; color: var(--ink); }
-.comparison .own { background: var(--tint); color: var(--ink); font-weight: 500; }
-.comparison thead .own, .comparison thead th { border-top: 0; font: 700 1.1875rem/1.3 var(--display); }
-.comparison thead span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.comparison thead .own { color: var(--accent); border-radius: 10px 10px 0 0; }
-.comparison tbody tr:last-child .own { border-radius: 0 0 10px 10px; }
-.comparison-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 590px)); justify-content: space-between; gap: 20px 64px; margin-top: 36px; }
+.benefits > div { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding-block: 18px; border-top: 1px solid var(--line); }
+.benefits > div:last-child { border-bottom: 1px solid var(--line); }
+.benefits dt { font-weight: 700; }
+.benefits dd { color: var(--muted); }
 
 .bookings { background: var(--tint); border-radius: 12px; padding: clamp(20px, 2.4vw, 32px); }
 .bookings table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -137,7 +131,7 @@ pre { margin: 8px 0 0; padding: 20px; background: var(--tint); border-radius: 8p
 
 @media (max-width: 1080px) {
     .nav a:not(.github):not(.language) { display: none; }
-    .hero .wrap, .split, .split.media, .split.media.flip, .section-head, .comparison-notes, .methods { grid-template-columns: minmax(0, 1fr); }
+    .hero .wrap, .split, .split.media, .split.media.flip, .section-head, .methods { grid-template-columns: minmax(0, 1fr); }
     .split.media.flip .shot { order: 2; }
     .hero .wrap { gap: 0; }
     .hero-text { padding-bottom: 40px; }
@@ -152,14 +146,7 @@ pre { margin: 8px 0 0; padding: 20px; background: var(--tint); border-radius: 8p
     .hero-shots .desktop, .hero-shots .desktop img { width: 600px; }
     .statement .optional, .bookings .optional { display: none; }
     .statement th, .statement td { padding-right: 8px; font-size: 0.9375rem; }
-    .comparison, .comparison thead, .comparison tbody { display: block; }
-    .comparison tr { display: grid; grid-template-columns: 1fr 1fr; }
-    .comparison th, .comparison td, .comparison th:first-child { width: auto; padding: 12px 14px; }
-    .comparison thead th:first-child { display: none; }
-    .comparison tbody th:first-child { grid-column: 1 / -1; padding: 16px 0 8px; }
-    .comparison td { border-top: 0; margin-bottom: 14px; }
-    .comparison thead .own, .comparison tbody .own, .comparison tbody tr:last-child .own { border-radius: 8px; }
-    .comparison thead .own, .comparison thead th { font-size: 1.0625rem; }
+    .benefits > div { grid-template-columns: 1fr; gap: 4px; }
     .bookings th, .bookings td { padding-right: 14px; font-size: 0.9375rem; }
     .refund { margin: -28px 0 0 auto; width: 78%; }
     .statement caption strong { float: none; display: block; margin-top: 8px; }

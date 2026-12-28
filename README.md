@@ -23,24 +23,20 @@
   <img src="website/images/en/readme.webp" alt="Shopware checkout on desktop and phone with the card fields of Stripe and further payment methods such as SEPA Direct Debit, PayPal and Klarna" width="860">
 </p>
 
-## What works better than with the official Stripe app
+## Refunds, payouts and bookkeeping, all in Shopware
 
-Both are free and use your Stripe account. You notice the difference in daily work.
+Once a customer has paid, the work in the shop begins. This is what the plugin takes off your hands.
 
-| | This plugin | Official Stripe app |
-|---|---|---|
-| **Partial refunds** | Any amount, right in the order | Always the full amount, [according to its guide](https://docs.stripe.com/use-stripe-apps/shopware6/user-guide) |
-| **Payouts** | Broken down to the single order, with fees | Not mentioned in its guide |
-| **DATEV export** | One finished booking batch per month | Not mentioned in its guide |
-| **Payment methods in Shopware** | One by one, each with its own name and rules | A single one for all: "Pay with Stripe" |
-| **Rules for risk and chargebacks** | 20 conditions in the Rule Builder | Not mentioned in its guide |
-| **Connection to Stripe** | Directly from your shop | Through the server of the app |
+| | |
+|---|---|
+| **Partial refunds** | Any amount, right in the order |
+| **Payouts** | Broken down to the single order, with fees |
+| **DATEV export** | One finished booking batch per month |
+| **Payment methods** | One by one in Shopware, each with its own name and rules |
+| **Risk and chargebacks** | 20 conditions in the Rule Builder |
+| **Connection to Stripe** | Directly from your shop, with no service in between |
 
-The official app is the better choice if your shop runs in the Shopware cloud or on a version before 6.7, if you want to charge
-only when you ship, or if you need support from Stripe.
-
-<sub>As of 28 December 2026, official app 1.5.1. Sources: [Stripe's guide](https://docs.stripe.com/use-stripe-apps/shopware6/user-guide),
-[setup](https://docs.stripe.com/use-stripe-apps/shopware6/configuration), [Shopware Store](https://store.shopware.com/en/strip68410137126f/stripe.html).</sub>
+The plugin charges payments right away, not only when you ship.
 
 ## DATEV export: one month of Stripe, one file for your tax advisor
 

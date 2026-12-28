@@ -15,8 +15,6 @@ const bookingRows = [
     ['2026-12-28', 443.24, 'H', 1361, 1360, '', 'Stripe-Auszahlung 28.12.2026'],
 ];
 
-const comparisonSources = ['https://docs.stripe.com/use-stripe-apps/shopware6/user-guide', 'https://docs.stripe.com/use-stripe-apps/shopware6/configuration', 'https://store.shopware.com/en/strip68410137126f/stripe.html'];
-
 export const pages = [
     {
         lang: 'en',
@@ -24,10 +22,10 @@ export const pages = [
         ogLocale: 'en_GB',
         path: '',
         title: 'Free Stripe Plugin for Shopware 6 with DATEV Export',
-        description: 'Stripe plugin for Shopware 6.7: partial refunds from the order, payouts broken down by order, monthly DATEV export. Compared with the official Stripe app.',
+        description: 'Stripe plugin for Shopware 6.7: partial refunds from the order, payouts broken down by order, monthly DATEV export. Connected directly to Stripe.',
         brand: 'Stripe Payments for Shopware',
         skip: 'Skip to content',
-        nav: { compare: 'Comparison', payouts: 'Payouts', datev: 'DATEV', install: 'Installation', faq: 'Questions' },
+        nav: { benefits: 'Benefits', payouts: 'Payouts', datev: 'DATEV', install: 'Installation', faq: 'Questions' },
         otherLanguage: 'Deutsch',
         h1: 'The open Stripe plugin for Shopware 6',
         lead: 'Every payment method appears under its real name in the Shopware checkout. Every payout can be broken down to the single order. Your shop talks to Stripe directly, with no service in between.',
@@ -36,21 +34,17 @@ export const pages = [
         facts: 'Free under GPL v3. For Shopware 6.7 and PHP 8.2 or later.',
         checkoutAlt: 'Shopware checkout with the card fields of Stripe and further payment methods such as SEPA Direct Debit, PayPal and Klarna',
         phoneAlt: 'The same payment step on a phone',
-        compare: {
-            heading: 'What works better here than with the official Stripe app',
-            text: 'Both are free and use your Stripe account. You notice the difference in daily work: when you refund, when you check the bank statement and when the books are done.',
-            columns: ['Function', 'This plugin', 'Official Stripe app'],
-            rows: [
-                ['Partial refunds', 'Any amount, right in the order', 'Always the full amount, according to its guide'],
-                ['Payouts', 'Broken down to the single order, with fees', 'Not mentioned in its guide'],
-                ['DATEV export', 'One finished booking batch per month', 'Not mentioned in its guide'],
-                ['Payment methods in Shopware', 'One by one, each with its own name and rules', 'A single one for all: “Pay with Stripe”'],
-                ['Rules for risk and chargebacks', '20 conditions in the Rule Builder', 'Not mentioned in its guide'],
-                ['Connection to Stripe', 'Directly from your shop', 'Through the server of the app'],
+        benefits: {
+            heading: 'Refunds, payouts and bookkeeping, all in Shopware',
+            text: 'Once a customer has paid, the work in the shop begins. This is what the plugin takes off your hands.',
+            items: [
+                ['Partial refunds', 'Any amount, right in the order'],
+                ['Payouts', 'Broken down to the single order, with fees'],
+                ['DATEV export', 'One finished booking batch per month'],
+                ['Payment methods', 'One by one in Shopware, each with its own name and rules'],
+                ['Risk and chargebacks', '20 conditions in the Rule Builder'],
+                ['Connection to Stripe', 'Directly from your shop, with no service in between'],
             ],
-            fair: 'The official app is the better choice if your shop runs in the Shopware cloud or on a version before 6.7, if you want to charge only when you ship, or if you need support from Stripe.',
-            source: 'As of 28 December 2026, official app 1.5.1. Sources:',
-            sources: [['Stripe’s guide', comparisonSources[0]], ['setup', comparisonSources[1]], ['Shopware Store', comparisonSources[2]]],
         },
         ledger: {
             heading: 'One amount on the bank statement. Five orders behind it.',
@@ -124,7 +118,7 @@ export const pages = [
             heading: 'Frequently asked questions',
             items: [
                 ['What does the plugin cost?', 'Nothing. It is open source under GPL v3 and adds no fee of its own. You only pay the fees Stripe charges for your payments.'],
-                ['How does it differ from the official Stripe app?', 'You can refund part of an order, see the orders in every payout and hand a DATEV file to your tax advisor. Every payment method is set up separately in Shopware, and your shop talks to Stripe directly. The official app also runs in the Shopware cloud, supports older versions and comes with support from Stripe.'],
+                ['What can the plugin not do?', 'It charges payments right away, not only when you ship. It does not run in the Shopware cloud or on versions before 6.7, and Stripe offers no support for it.'],
                 ['Is it a product of Stripe or Shopware?', 'No. It is an independent open source project. The source is public, so anyone can check what it does.'],
                 ['What does the DATEV export contain?', 'One booking batch in EXTF format 700 for each month: payments, refunds, chargebacks, fees and payouts, with order and invoice numbers. Revenue and VAT are not part of it, they come from your invoices.'],
                 ['Has the DATEV export been tested?', 'The file was checked field by field against the format DATEV publishes. It has not been imported into DATEV yet. Please have your tax advisor check the first month.'],
@@ -143,10 +137,10 @@ export const pages = [
         ogLocale: 'de_DE',
         path: 'de/',
         title: 'Kostenloses Stripe-Plugin für Shopware 6 mit DATEV-Export',
-        description: 'Stripe-Plugin für Shopware 6.7: Teilerstattung in der Bestellung, Auszahlungen je Bestellung, DATEV-Export je Monat. Im Vergleich zur offiziellen App.',
+        description: 'Stripe-Plugin für Shopware 6.7: Teilerstattung in der Bestellung, Auszahlungen je Bestellung, DATEV-Export je Monat. Direkt mit Stripe verbunden.',
         brand: 'Stripe Payments für Shopware',
         skip: 'Zum Inhalt springen',
-        nav: { compare: 'Vergleich', payouts: 'Auszahlungen', datev: 'DATEV', install: 'Installation', faq: 'Fragen' },
+        nav: { benefits: 'Vorteile', payouts: 'Auszahlungen', datev: 'DATEV', install: 'Installation', faq: 'Fragen' },
         otherLanguage: 'English',
         h1: 'Das offene Stripe\u2011Plugin für Shopware 6',
         lead: 'Jede Zahlungsart steht unter ihrem echten Namen in der Shopware-Kasse. Jede Auszahlung lässt sich bis zur einzelnen Bestellung aufschlüsseln. Der Shop spricht direkt mit Stripe, ohne Dienst dazwischen.',
@@ -155,21 +149,17 @@ export const pages = [
         facts: 'Kostenlos unter GPL v3. Für Shopware 6.7 und PHP ab 8.2.',
         checkoutAlt: 'Shopware-Kasse mit den Kartenfeldern von Stripe und weiteren Zahlungsarten wie SEPA-Lastschrift, PayPal und Klarna',
         phoneAlt: 'Derselbe Zahlungsschritt auf dem Handy',
-        compare: {
-            heading: 'Was hier besser geht als mit der offiziellen Stripe-App',
-            text: 'Beide sind kostenlos und nutzen Ihr Stripe-Konto. Den Unterschied merken Sie im Alltag: beim Erstatten, beim Abgleich mit der Bank und in der Buchhaltung.',
-            columns: ['Funktion', 'Dieses Plugin', 'Offizielle Stripe-App'],
-            rows: [
-                ['Teilerstattung', 'Betrag frei wählbar, direkt in der Bestellung', 'Laut Anleitung immer der volle Betrag'],
-                ['Auszahlungen', 'Aufgeschlüsselt bis zur einzelnen Bestellung, mit Gebühren', 'In der Anleitung nicht erwähnt'],
-                ['DATEV-Export', 'Ein fertiger Buchungsstapel je Monat', 'In der Anleitung nicht erwähnt'],
-                ['Zahlungsarten in Shopware', 'Jede einzeln, mit eigenem Namen und eigenen Regeln', 'Eine gemeinsame für alle: „Pay with Stripe“'],
-                ['Regeln zu Risiko und Rückbuchung', '20 Bedingungen im Rule Builder', 'In der Anleitung nicht erwähnt'],
-                ['Verbindung zu Stripe', 'Direkt aus Ihrem Shop', 'Über den Server der App'],
+        benefits: {
+            heading: 'Erstatten, abgleichen, verbuchen: alles in Shopware',
+            text: 'Nach dem Bezahlen fängt die Arbeit im Shop erst an. Das nimmt Ihnen das Plugin dabei ab.',
+            items: [
+                ['Teilerstattung', 'Betrag frei wählbar, direkt in der Bestellung'],
+                ['Auszahlungen', 'Aufgeschlüsselt bis zur einzelnen Bestellung, mit Gebühren'],
+                ['DATEV-Export', 'Ein fertiger Buchungsstapel je Monat'],
+                ['Zahlungsarten', 'Jede einzeln in Shopware, mit eigenem Namen und eigenen Regeln'],
+                ['Risiko und Rückbuchung', '20 Bedingungen im Rule Builder'],
+                ['Verbindung zu Stripe', 'Direkt aus Ihrem Shop, ohne Dienst dazwischen'],
             ],
-            fair: 'Die offizielle App passt besser, wenn Ihr Shop in der Shopware-Cloud oder auf einer Version vor 6.7 läuft, wenn Sie erst beim Versand abbuchen möchten oder Support von Stripe brauchen.',
-            source: 'Stand 28.12.2026, offizielle App 1.5.1. Quellen:',
-            sources: [['Anleitung von Stripe', comparisonSources[0]], ['Einrichtung', comparisonSources[1]], ['Shopware Store', comparisonSources[2]]],
         },
         ledger: {
             heading: 'Ein Betrag auf dem Kontoauszug. Fünf Bestellungen dahinter.',
@@ -243,7 +233,7 @@ export const pages = [
             heading: 'Häufige Fragen',
             items: [
                 ['Was kostet das Plugin?', 'Nichts. Es ist Open Source unter GPL v3 und verlangt keine eigene Gebühr. Sie zahlen nur die Gebühren, die Stripe für Ihre Zahlungen berechnet.'],
-                ['Was unterscheidet es von der offiziellen Stripe-App?', 'Sie können Bestellungen teilweise erstatten, sehen zu jeder Auszahlung die Bestellungen und geben Ihrer Kanzlei eine DATEV-Datei. Jede Zahlungsart ist in Shopware einzeln angelegt, und der Shop spricht direkt mit Stripe. Die offizielle App läuft auch in der Shopware-Cloud und auf älteren Versionen und bietet Support von Stripe.'],
+                ['Was kann das Plugin nicht?', 'Es bucht Zahlungen sofort ab, nicht erst beim Versand. In der Shopware-Cloud und auf Versionen vor 6.7 läuft es nicht, und Stripe leistet dafür keinen Support.'],
                 ['Ist es ein Produkt von Stripe oder Shopware?', 'Nein. Es ist ein unabhängiges Open-Source-Projekt. Der Quelltext ist öffentlich, jeder kann nachprüfen, was das Plugin tut.'],
                 ['Was enthält der DATEV-Export?', 'Einen Buchungsstapel im EXTF-Format 700 je Monat: Zahlungen, Erstattungen, Rückbuchungen, Gebühren und Auszahlungen, mit Bestell- und Rechnungsnummern. Umsatz und Umsatzsteuer sind nicht enthalten, sie kommen aus Ihren Rechnungen.'],
                 ['Ist der DATEV-Export geprüft?', 'Die Datei wurde Feld für Feld mit dem Format verglichen, das DATEV veröffentlicht. In DATEV importiert wurde sie noch nicht. Lassen Sie den ersten Monat bitte von Ihrer Kanzlei prüfen.'],

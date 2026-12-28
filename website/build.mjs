@@ -45,20 +45,6 @@ function statement({ ledger, locale }) {
             </table>`;
 }
 
-function comparison({ compare }) {
-    const [feature, own, other] = compare.columns.map(escape);
-    const rows = compare.rows.map(([name, ours, theirs]) => `
-                    <tr role="row"><th scope="row" role="rowheader">${escape(name)}</th><td class="own" role="cell">${escape(ours)}</td><td role="cell">${escape(theirs)}</td></tr>`);
-    const sources = compare.sources.map(([name, href]) => `<a href="${href}">${escape(name)}</a>`).join(', ');
-
-    return `<table class="comparison" role="table">
-                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span>${feature}</span></th><th scope="col" class="own" role="columnheader">${own}</th><th scope="col" role="columnheader">${other}</th></tr></thead>
-                <tbody role="rowgroup">${rows.join('')}
-                </tbody>
-            </table>
-            <div class="comparison-notes"><p>${escape(compare.fair)}</p><p class="small">${escape(compare.source)} ${sources}.</p></div>`;
-}
-
 function bookings({ datev, locale }) {
     const amount = new Intl.NumberFormat(locale, { minimumFractionDigits: 2 });
     const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
@@ -104,7 +90,7 @@ function top(page, home = '', otherHref = page.up + otherOf(page).path || './') 
     <header class="wrap header">
         <a class="brand" href="${home || './'}"><img src="${page.up}logo.svg" width="32" height="32" alt=""><span>${escape(page.brand)}</span></a>
         <nav class="nav" aria-label="${escape(page.brand)}">
-            <a href="${home}#comparison">${escape(page.nav.compare)}</a>
+            <a href="${home}#benefits">${escape(page.nav.benefits)}</a>
             <a href="${home}#payouts">${escape(page.nav.payouts)}</a>
             <a href="${home}#datev">${escape(page.nav.datev)}</a>
             <a href="${home}#installation">${escape(page.nav.install)}</a>
@@ -197,9 +183,9 @@ ${top(page)}
             </div>
         </section>
 
-        <section class="wrap block" id="comparison">
-            <div class="section-head"><h2>${escape(page.compare.heading)}</h2><p class="soft">${escape(page.compare.text)}</p></div>
-            ${comparison(page)}
+        <section class="wrap split" id="benefits">
+            <div class="copy"><h2>${escape(page.benefits.heading)}</h2><p class="soft">${escape(page.benefits.text)}</p></div>
+            <dl class="benefits">${page.benefits.items.map(([name, text]) => `<div><dt>${escape(name)}</dt><dd>${escape(text)}</dd></div>`).join('')}</dl>
         </section>
 
         <section class="ledger" id="payouts">
