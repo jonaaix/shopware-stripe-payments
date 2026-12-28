@@ -161,6 +161,9 @@
             "riskLevel": "Betrugsrisiko",
             "account": "Stripe-Konto",
             "reference": "Zahlungs-ID",
+            "surplusTitle": "{amount} ohne Zahlung",
+            "surplusText": "Dieses Geld hat der Kunde zusätzlich überwiesen. Es liegt als sein Guthaben bei Stripe, dort kannst du es zurückzahlen.",
+            "openCustomer": "Kunden in Stripe öffnen",
             "risk": {
                 "normal": "Normal",
                 "elevated": "Erhöht",

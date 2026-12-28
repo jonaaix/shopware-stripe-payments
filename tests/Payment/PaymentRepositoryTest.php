@@ -66,6 +66,8 @@ final class PaymentRepositoryTest extends TestCase
             'source_country' => null,
             'wallet' => null,
             'is_authenticated' => 0,
+            'customer_ref' => null,
+            'amount_surplus' => 0,
             'created_at' => '2026-12-27 10:00:00.000',
         ];
     }

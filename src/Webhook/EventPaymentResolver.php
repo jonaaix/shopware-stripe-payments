@@ -21,7 +21,8 @@ final readonly class EventPaymentResolver
         $object = $event['data']['object'] ?? [];
         $intentRef = ($object['object'] ?? null) === 'payment_intent' ? $object['id'] : ($object['payment_intent'] ?? null);
         $payment = (\is_string($intentRef) ? $this->payments->findByIntent($intentRef) : null)
-            ?? $this->payments->find((string) ($object['metadata'][PaymentSynchronizer::METADATA_KEY] ?? ''));
+            ?? $this->payments->find((string) ($object['metadata'][PaymentSynchronizer::METADATA_KEY] ?? ''))
+            ?? (($object['object'] ?? null) === 'customer_cash_balance_transaction' ? $this->payments->findByCustomer($object['customer']) : null);
 
         return $payment?->accountId === $account->id ? $payment : null;
     }

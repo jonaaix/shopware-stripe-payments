@@ -37,7 +37,7 @@ final readonly class PaymentSynchronizer
                 $this->states->follow($payment, $current, $context);
             }
 
-            return $current;
+            return $this->readSurplus($current);
         } finally {
             $lock->release();
         }
@@ -72,6 +72,18 @@ final readonly class PaymentSynchronizer
     public function clientFor(Payment $payment): StripeClient
     {
         return $this->clients->forAccount($this->accounts->get($payment->accountId));
+    }
+
+    private function readSurplus(Payment $payment): Payment
+    {
+        // Money for a payment that is still open belongs to that payment.
+        if (!$payment->staysPayable() || $payment->status->isOpen() || $payment->customerRef === null) {
+            return $payment;
+        }
+        $balance = $this->clientFor($payment)->get('customers/' . rawurlencode($payment->customerRef) . '/cash_balance');
+        $surplus = (int) ($balance['available'][strtolower($payment->currency)] ?? 0);
+
+        return $surplus === $payment->surplus ? $payment : $this->payments->recordSurplus($payment, $surplus);
     }
 
     private function disputeStatus(string $intentRef, StripeClient $client): ?string

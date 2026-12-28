@@ -30,6 +30,8 @@ final readonly class Payment
         public ?NextStep $nextStep,
         public \DateTimeImmutable $createdAt,
         public PaymentSource $source = new PaymentSource(),
+        public ?string $customerRef = null,
+        public int $surplus = 0,
     ) {
     }
 

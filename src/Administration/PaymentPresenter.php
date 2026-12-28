@@ -37,6 +37,7 @@ final readonly class PaymentPresenter
             'amount' => MinorUnits::toAmount($payment->amount, $payment->currency),
             'amountRefunded' => MinorUnits::toAmount($payment->amountRefunded, $payment->currency),
             'refundable' => MinorUnits::toAmount($payment->refundable(), $payment->currency),
+            'surplus' => MinorUnits::toAmount($payment->surplus, $payment->currency),
             'settlementCurrency' => $settlementCurrency,
             'fee' => $payment->fee === null ? null : MinorUnits::toAmount($payment->fee, $settlementCurrency),
             'net' => $payout === null ? null : MinorUnits::toAmount($payout, $settlementCurrency),
@@ -45,6 +46,7 @@ final readonly class PaymentPresenter
             'failureReason' => $payment->failureReason,
             'accountName' => $account->name,
             'dashboardUrl' => $payment->intentRef === null ? null : $account->dashboardUrl('payments/' . $payment->intentRef),
+            'customerUrl' => $payment->customerRef === null ? null : $account->dashboardUrl('customers/' . $payment->customerRef),
             'createdAt' => $payment->createdAt->format(\DATE_ATOM),
         ];
     }

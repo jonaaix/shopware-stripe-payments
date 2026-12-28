@@ -31,3 +31,5 @@ Klarna and some banks first ask before they take money back. Klarna does so for 
 - Open payments are closed when the customer chooses another payment method or the order is cancelled.
 - A bank transfer can still arrive afterwards. The order then shows it as paid without mailing the customer, and you can refund
   it there. The order itself stays cancelled. If only a part arrives, return it in Stripe.
+- When a customer transfers too much or twice, Stripe keeps the rest as a balance of the customer. The order shows the amount
+  until you return it in Stripe.

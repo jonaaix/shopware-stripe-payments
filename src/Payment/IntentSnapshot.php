@@ -20,6 +20,7 @@ final readonly class IntentSnapshot
         public ?string $failureReason,
         public ?NextStep $nextStep,
         public ?PaymentSource $source,
+        public ?string $customerRef,
     ) {
     }
 
@@ -46,6 +47,7 @@ final readonly class IntentSnapshot
             $error['decline_code'] ?? $error['code'] ?? null,
             NextStep::fromStripe($intent['next_action'] ?? null),
             isset($charge['payment_method_details']) ? PaymentSource::fromDetails($charge['payment_method_details']) : null,
+            $intent['customer'] ?? null,
         );
     }
 

@@ -34,6 +34,11 @@
             </mt-button>
         </header>
 
+        <mt-banner v-if="payment.surplus > 0" variant="attention" :title="$t('aaix-stripe.payment.surplusTitle', { amount: money(payment.surplus, payment.currency) })">
+            {{ $t('aaix-stripe.payment.surplusText') }}
+            <mt-link as="a" :to="payment.customerUrl" type="external">{{ $t('aaix-stripe.payment.openCustomer') }}</mt-link>
+        </mt-banner>
+
         <dl v-if="payment.id === latest.id" class="aaix-stripe-order-payment__facts">
             <div v-for="fact in facts(payment)" :key="fact.key">
                 <dt class="aaix-stripe-order-payment__label">{{ $t(`aaix-stripe.payment.${fact.key}`) }}</dt>

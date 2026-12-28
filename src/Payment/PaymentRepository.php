@@ -42,6 +42,11 @@ final readonly class PaymentRepository
         return $this->first('payment_intent_ref = ?', $intentRef);
     }
 
+    public function findByCustomer(string $customerRef): ?Payment
+    {
+        return $this->first('customer_ref = ?', $customerRef);
+    }
+
     public function latestForTransaction(string $orderTransactionId): ?Payment
     {
         return $this->first('order_transaction_id = ?', Uuid::fromHexToBytes($orderTransactionId));
@@ -118,6 +123,7 @@ final readonly class PaymentRepository
 
         return $this->update($payment, [
             'payment_intent_ref' => $snapshot->intentRef,
+            'customer_ref' => $snapshot->customerRef,
             'status' => $snapshot->status->value,
             'method_label' => $snapshot->methodLabel ?? $payment->methodLabel,
             'amount_received' => $snapshot->amountReceived,
@@ -135,6 +141,11 @@ final readonly class PaymentRepository
             'wallet' => $source->wallet,
             'is_authenticated' => (int) $source->isAuthenticated,
         ]);
+    }
+
+    public function recordSurplus(Payment $payment, int $surplus): Payment
+    {
+        return $this->update($payment, ['amount_surplus' => $surplus]);
     }
 
     public function markFailed(Payment $payment, PaymentStatus $status, ?string $reason): Payment
@@ -219,6 +230,8 @@ final readonly class PaymentRepository
             NextStep::fromArray($row['next_step'] === null ? null : json_decode($row['next_step'], true, 512, \JSON_THROW_ON_ERROR)),
             new \DateTimeImmutable($row['created_at'], new \DateTimeZone('UTC')),
             new PaymentSource($row['card_brand'], $row['card_funding'], $row['source_country'], $row['wallet'], (bool) $row['is_authenticated']),
+            $row['customer_ref'],
+            (int) $row['amount_surplus'],
         );
     }
 }

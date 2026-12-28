@@ -40,6 +40,10 @@
         color: var(--color-text-primary-default);
     }
 
+    .mt-banner {
+        margin: 0 24px 16px;
+    }
+
     &__facts {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

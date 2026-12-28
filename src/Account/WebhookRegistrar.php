@@ -24,6 +24,7 @@ final readonly class WebhookRegistrar
         'charge.dispute.created',
         'charge.dispute.updated',
         'charge.dispute.closed',
+        'customer_cash_balance_transaction.created',
     ];
 
     public function __construct(
