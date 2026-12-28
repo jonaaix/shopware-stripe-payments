@@ -32,6 +32,10 @@ code { font: 500 0.9375em/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospac
 .shot { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #ffffff; }
 .shot a { display: block; }
 
+.notice { background: #ffe08a; color: #3b2a00; font-size: 0.9375rem; line-height: 1.45; }
+.notice p { padding-block: 10px; }
+.notice strong { margin-right: 6px; }
+
 .header { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; }
 .brand { display: flex; align-items: center; gap: 12px; font: 700 1.125rem/1.2 var(--display); text-decoration: none; }
 .nav { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 32px); font-size: 1rem; }
@@ -104,10 +108,13 @@ pre { margin: 8px 0 0; padding: 20px; background: var(--tint); border-radius: 8p
 .faq summary { font: 700 1.1875rem/1.4 var(--display); }
 .faq details p { max-width: 70ch; padding-bottom: 24px; color: var(--muted); }
 
+.legal { min-height: 52vh; padding-block: var(--section); }
+.legal .lead { margin-top: 24px; }
+
 .footer { background: var(--tint); padding-block: 48px; font-size: 0.9375rem; line-height: 1.55; }
 .footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px 64px; }
 .footer p { max-width: 720px; color: var(--muted); }
-.footer nav { display: flex; gap: 28px; }
+.footer nav { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 
 @media (max-width: 1080px) {
     .nav a:not(.github):not(.language) { display: none; }

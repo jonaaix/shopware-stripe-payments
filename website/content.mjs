@@ -102,7 +102,9 @@ export const pages = [
                 ['Can I try it without real money?', 'Yes. Connect a Stripe test account and place orders with Stripe’s test cards.'],
             ],
         },
-        footer: { note: 'Independent open source project by Jonas Gnioui. Stripe is a trademark of Stripe, Inc., Shopware is a trademark of shopware AG. There is no business relationship with either of them. All data in the screenshots is made up.', license: 'License', security: 'Security' },
+        notice: { title: 'Work in progress', text: 'The plugin is still being tested. Please do not use it in a live shop yet.' },
+        legal: { slug: 'legal-notice', title: 'Legal notice and privacy', text: 'In preparation.' },
+        footer: { label: 'Further links', note: 'Independent open source project by Jonas Gnioui. Stripe is a trademark of Stripe, Inc., Shopware is a trademark of shopware AG. There is no business relationship with either of them. All data in the screenshots is made up.', license: 'License', security: 'Security' },
     },
     {
         lang: 'de',
@@ -199,6 +201,8 @@ export const pages = [
                 ['Kann ich es ohne echtes Geld ausprobieren?', 'Ja. Verbinden Sie ein Testkonto von Stripe und bestellen Sie mit den Testkarten von Stripe.'],
             ],
         },
-        footer: { note: 'Unabhängiges Open-Source-Projekt von Jonas Gnioui. Stripe ist eine Marke von Stripe, Inc., Shopware eine Marke der shopware AG. Zu beiden besteht keine geschäftliche Verbindung. Alle Daten in den Screenshots sind erfunden.', license: 'Lizenz', security: 'Sicherheit' },
+        notice: { title: 'Work in progress', text: 'Das Plugin wird noch getestet. Bitte noch nicht in einem Live-Shop einsetzen.' },
+        legal: { slug: 'impressum', title: 'Impressum und Datenschutz', text: 'In Bearbeitung.' },
+        footer: { label: 'Weitere Links', note: 'Unabhängiges Open-Source-Projekt von Jonas Gnioui. Stripe ist eine Marke von Stripe, Inc., Shopware eine Marke der shopware AG. Zu beiden besteht keine geschäftliche Verbindung. Alle Daten in den Screenshots sind erfunden.', license: 'Lizenz', security: 'Sicherheit' },
     },
 ];

@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Work in progress.** The plugin is still being tested. Please do not use it in a live shop yet.
+
 <p align="center">
   <img src="website/logo.svg" alt="" width="88">
 </p>
