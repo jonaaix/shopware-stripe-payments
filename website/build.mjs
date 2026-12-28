@@ -1,0 +1,209 @@
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { pages } from './content.mjs';
+
+const root = dirname(fileURLToPath(import.meta.url));
+const out = join(root, 'dist');
+const site = (process.env.SITE_URL ?? 'https://jonaaix.github.io/shopware-stripe-payments').replace(/\/$/, '') + '/';
+const repository = 'https://github.com/jonaaix/shopware-stripe-payments';
+const { version } = JSON.parse(readFileSync(join(root, '../composer.json'), 'utf8'));
+const methods = JSON.parse(readFileSync(join(root, 'payment-methods.json'), 'utf8'));
+const styles = readFileSync(join(root, 'styles.css'), 'utf8');
+const sizes = {
+    checkout: [1960, 1190], 'checkout-phone': [804, 1560], payouts: [2880, 1730], order: [1920, 774],
+    refund: [1000, 880], rule: [2192, 1020], transactions: [3120, 2000], settings: [1984, 1480],
+};
+
+const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const urlOf = (page) => site + page.path;
+const json = (data) => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
+
+function image(page, name, alt, displaySizes, eager = false) {
+    const [width, height] = sizes[name];
+    const file = `${page.up}images/${page.lang}/${name}`;
+
+    return `<img src="${file}-1x.webp" srcset="${file}-1x.webp ${width / 2}w, ${file}.webp ${width}w" sizes="${displaySizes}" width="${width / 2}" height="${height / 2}" alt="${escape(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+}
+
+const figure = (page, name, alt, displaySizes, className = '') =>
+    `<figure class="shot ${className}"><a href="${page.up}images/${page.lang}/${name}.webp">${image(page, name, alt, displaySizes)}</a></figure>`;
+
+function statement({ ledger, locale }) {
+    const amount = (value) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(value).replace('-', '−');
+    const euros = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(ledger.net);
+    const [order, invoice, method, gross, fee, net] = ledger.columns.map(escape);
+    const rows = ledger.rows.map(([number, invoiceNumber, kind, ...figures]) => `
+                    <tr><td>${number}</td><td class="optional">${invoiceNumber}</td><td>${escape(ledger.names[kind])}</td><td class="figure optional">${amount(figures[0])}</td><td class="figure optional">${amount(figures[1])}</td><td class="figure total">${amount(figures[2])}</td></tr>`);
+
+    return `<table class="statement">
+                <caption><span>${escape(ledger.bankLine)}</span> <strong>${euros}</strong></caption>
+                <thead><tr><th scope="col">${order}</th><th scope="col" class="optional">${invoice}</th><th scope="col">${method}</th><th scope="col" class="figure optional">${gross}</th><th scope="col" class="figure optional">${fee}</th><th scope="col" class="figure">${net}</th></tr></thead>
+                <tbody>${rows.join('')}
+                </tbody>
+            </table>`;
+}
+
+function structuredData(page) {
+    const author = { '@type': 'Person', name: 'Jonas Gnioui', url: 'https://github.com/jonaaix' };
+
+    return [
+        {
+            '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: page.brand, description: page.description, url: urlOf(page), inLanguage: page.lang,
+            applicationCategory: 'BusinessApplication', applicationSubCategory: 'Shopware plugin', operatingSystem: 'Shopware 6.7', softwareRequirements: 'Shopware 6.7, PHP 8.2', softwareVersion: version,
+            license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+            image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'order'].map((name) => `${site}images/${page.lang}/${name}.webp`), sameAs: repository, author,
+        },
+        {
+            '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: page.lang,
+            mainEntity: page.faq.items.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+        },
+    ].map(json).join('\n    ');
+}
+
+function render(page) {
+    const other = pages.find((candidate) => candidate !== page);
+    const otherHref = page.up + other.path || './';
+    const alternates = pages.map((entry) => `<link rel="alternate" hreflang="${entry.lang}" href="${urlOf(entry)}">`).join('\n    ');
+
+    return `<!doctype html>
+<html lang="${page.lang}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escape(page.title)}</title>
+    <meta name="description" content="${escape(page.description)}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="${urlOf(page)}">
+    ${alternates}
+    <link rel="alternate" hreflang="x-default" href="${site}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${escape(page.brand)}">
+    <meta property="og:title" content="${escape(page.title)}">
+    <meta property="og:description" content="${escape(page.description)}">
+    <meta property="og:url" content="${urlOf(page)}">
+    <meta property="og:locale" content="${page.ogLocale}">
+    <meta property="og:locale:alternate" content="${other.ogLocale}">
+    <meta property="og:image" content="${site}images/og-${page.lang}.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${escape(page.checkoutAlt)}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c1814" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/svg+xml" href="${page.up}logo.svg">
+    <link rel="preload" href="${page.up}fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="${page.up}fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <style>${styles.replaceAll('url("fonts/', `url("${page.up}fonts/`)}</style>
+    ${structuredData(page)}
+</head>
+<body>
+    <a class="skip" href="#main">${escape(page.skip)}</a>
+    <header class="wrap header">
+        <a class="brand" href="./"><img src="${page.up}logo.svg" width="32" height="32" alt=""><span>${escape(page.brand)}</span></a>
+        <nav class="nav" aria-label="${escape(page.brand)}">
+            <a href="#methods">${escape(page.nav.methods)}</a>
+            <a href="#payouts">${escape(page.nav.payouts)}</a>
+            <a href="#installation">${escape(page.nav.install)}</a>
+            <a href="#faq">${escape(page.nav.faq)}</a>
+            <a class="language" href="${otherHref}" hreflang="${other.lang}" lang="${other.lang}">${page.otherLanguage}</a>
+            <a class="github" href="${repository}" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 22 12 10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
+        </nav>
+    </header>
+    <main id="main">
+        <section class="hero">
+            <div class="wrap">
+                <div class="hero-text">
+                    <h1>${escape(page.h1)}</h1>
+                    <p class="lead">${escape(page.lead)}</p>
+                    <div class="actions"><a class="button primary" href="#installation">${escape(page.install)}</a><a class="button" href="${repository}">${escape(page.source)}</a></div>
+                    <p class="small">${escape(page.facts)}</p>
+                </div>
+                <div class="hero-shots">
+                    <div class="shot desktop">${image(page, 'checkout', page.checkoutAlt, '(max-width: 640px) 600px, 960px', true)}</div>
+                    <div class="shot phone">${image(page, 'checkout-phone', page.phoneAlt, '236px', true)}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="wrap split" id="methods">
+            <div class="copy"><h2>${escape(page.methods.heading)}</h2><p class="soft">${escape(page.methods.text)}</p></div>
+            <div>
+                <dl class="regions">${page.methods.regions.map(([region, names]) => `<div><dt>${escape(region)}</dt><dd>${escape(names)}</dd></div>`).join('')}</dl>
+                <details><summary>${escape(page.methods.all)}</summary><ul class="all-methods">${methods.map((method) => `<li>${escape(method[page.lang])}</li>`).join('')}</ul></details>
+            </div>
+        </section>
+
+        <section class="ledger" id="payouts">
+            <div class="wrap">
+                <div class="ledger-head"><h2>${escape(page.ledger.heading)}</h2><p class="soft">${escape(page.ledger.text)}</p></div>
+                ${statement(page)}
+                <div class="ledger-notes"><p>${escape(page.ledger.notes[0])}</p><p class="soft">${escape(page.ledger.notes[1])}</p></div>
+                ${figure(page, 'payouts', page.ledger.alt, '(max-width: 1440px) 90vw, 1248px')}
+            </div>
+        </section>
+
+        <section class="wrap split media">
+            <div>${figure(page, 'order', page.order.alt, '(max-width: 1080px) 90vw, 700px')}${figure(page, 'refund', page.order.refundAlt, '330px', 'refund')}</div>
+            <div class="copy"><h2>${escape(page.order.heading)}</h2><p class="soft">${escape(page.order.text)}</p></div>
+        </section>
+
+        <section class="tinted">
+            <div class="wrap split media flip">
+                <div class="copy"><h2>${escape(page.rules.heading)}</h2><p class="soft">${escape(page.rules.text)}</p><ul class="rules">${page.rules.list.map((rule) => `<li>${escape(rule)}</li>`).join('')}</ul></div>
+                ${figure(page, 'rule', page.rules.alt, '(max-width: 1080px) 90vw, 700px')}
+            </div>
+        </section>
+
+        <section class="wrap block">
+            <h2>${escape(page.more.heading)}</h2>
+            <div class="more">${page.more.items.map(([name, text]) => `<div><h3>${escape(name)}</h3><p>${escape(text)}</p></div>`).join('')}</div>
+        </section>
+
+        <section class="wrap full">
+            <div class="copy"><h2>${escape(page.transactions.heading)}</h2><p class="soft">${escape(page.transactions.text)}</p></div>
+            ${figure(page, 'transactions', page.transactions.alt, '(max-width: 1440px) 90vw, 1248px')}
+        </section>
+
+        <section class="tinted" id="installation">
+            <div class="wrap split media">
+                ${figure(page, 'settings', page.installation.alt, '(max-width: 1080px) 90vw, 700px')}
+                <div class="copy">
+                    <h2>${escape(page.installation.heading)}</h2><p class="soft">${escape(page.installation.text)}</p>
+                    <ol class="steps">${page.installation.steps.map(([step, hint]) => `<li><div>${escape(step)}<span>${escape(hint)}</span></div></li>`).join('')}</ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="wrap split faq" id="faq">
+            <h2>${escape(page.faq.heading)}</h2>
+            <div>${page.faq.items.map(([question, answer]) => `<details><summary>${escape(question)}</summary><p>${escape(answer)}</p></details>`).join('')}</div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="wrap">
+            <p>${escape(page.footer.note)}</p>
+            <nav aria-label="GitHub"><a href="${repository}">GitHub</a><a href="${repository}/blob/main/LICENSE">${escape(page.footer.license)}</a><a href="${repository}/blob/main/SECURITY.md">${escape(page.footer.security)}</a></nav>
+        </div>
+    </footer>
+</body>
+</html>
+`;
+}
+
+rmSync(out, { recursive: true, force: true });
+for (const page of pages) {
+    page.up = page.path ? '../' : '';
+    mkdirSync(join(out, page.path), { recursive: true });
+    writeFileSync(join(out, page.path, 'index.html'), render(page));
+}
+for (const asset of ['images', 'fonts', 'logo.svg']) cpSync(join(root, asset), join(out, asset), { recursive: true });
+
+const links = pages.map((page) => `<xhtml:link rel="alternate" hreflang="${page.lang}" href="${urlOf(page)}"/>`).join('');
+writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages.map((page) => `<url><loc>${urlOf(page)}</loc>${links}</url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
+console.log(`Built ${pages.length} pages for ${site}`);
