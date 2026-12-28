@@ -16,7 +16,7 @@ export default {
     lead: 'Every payment method appears under its real name in the Shopware checkout. Every payout can be broken down to the single order. Your shop talks to Stripe directly, with no service in between.',
     install: 'Install the plugin',
     source: 'View the source',
-    facts: 'Free under GPL v3. For Shopware 6.7 and PHP 8.2 or later.',
+    facts: 'Free on GitHub, open source under GPL v3. For Shopware 6.7 and PHP 8.2 or later.',
     checkoutAlt: 'Shopware checkout with the card fields of Stripe and further payment methods such as SEPA Direct Debit, PayPal and Klarna',
     phoneAlt: 'The same payment step on a phone',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Frequently asked questions',
         items: [
-            ['What does the plugin cost?', 'Nothing. It is open source under GPL v3 and adds no fee of its own. You only pay the fees Stripe charges for your payments.'],
+            ['What does the plugin cost?', 'On GitHub it is free, with all functions and open source under GPL v3. A paid listing in the Shopware Store is planned as well. Either way there is no extra fee per payment, you only pay the fees of Stripe.'],
+            ['Why will it cost money in the Shopware Store?', 'It is the same plugin. In the store you pay for convenience: installation and updates run directly in your Shopware administration. From GitHub you download and install every new version yourself. Your purchase also funds further development.'],
             ['What can the plugin not do?', 'It charges payments right away, not only when you ship. It does not run in the Shopware cloud or on versions before 6.7, and Stripe offers no support for it.'],
             ['Is it a product of Stripe or Shopware?', 'No. It is an independent open source project. The source is public, so anyone can check what it does.'],
             ['Which languages does the plugin speak?', 'The administration and the texts of the plugin are in German and English.'],

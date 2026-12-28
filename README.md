@@ -9,7 +9,7 @@
 
 <p align="center">
   Refund part of an order, see the orders in every payout, hand your tax advisor a DATEV file.<br>
-  Free, open source and directly connected to Stripe.
+  Free on GitHub, open source and directly connected to Stripe.
 </p>
 
 <p align="center">
@@ -156,6 +156,12 @@ git archive --format=zip --prefix=AaixStripePayments/ -o AaixStripePayments.zip 
 ```
 
 The website lives in [`website`](website) and is built with `node website/build.mjs`.
+
+## Price
+
+The plugin is free here on GitHub, with all functions. A paid listing in the Shopware Store is planned as well. It is the same
+plugin: in the store you pay for installation and updates right in the administration, and your purchase funds further
+development. There is no extra fee per payment, you only pay the fees of Stripe.
 
 ## License
 

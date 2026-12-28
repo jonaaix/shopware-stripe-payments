@@ -68,7 +68,7 @@ function structuredData(page) {
         {
             '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: page.brand, description: page.description, url: urlOf(page), inLanguage: page.lang,
             applicationCategory: 'BusinessApplication', applicationSubCategory: 'Shopware plugin', operatingSystem: 'Shopware 6.7', softwareRequirements: 'Shopware 6.7, PHP 8.2', softwareVersion: version,
-            license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+            license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: repository },
             image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'datev', 'order'].map((name) => `${site}images/${screenshotsOf(page)}/${name}.webp`), sameAs: repository, author,
         },
         {

@@ -16,7 +16,7 @@ export default {
     lead: 'Chaque moyen de paiement apparaît sous son vrai nom dans le checkout Shopware. Chaque versement se détaille jusqu’à la commande. Votre boutique communique directement avec Stripe, sans service intermédiaire.',
     install: 'Installer le plugin',
     source: 'Voir le code source',
-    facts: 'Gratuit sous licence GPL v3. Pour Shopware 6.7 et PHP 8.2 ou plus récent.',
+    facts: 'Gratuit sur GitHub, open source sous licence GPL v3. Pour Shopware 6.7 et PHP 8.2 ou plus récent.',
     checkoutAlt: 'Checkout Shopware avec les champs de carte de Stripe et d’autres moyens de paiement comme le prélèvement SEPA, PayPal et Klarna',
     phoneAlt: 'La même étape de paiement sur un téléphone',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Questions fréquentes',
         items: [
-            ['Combien coûte le plugin ?', 'Rien. Il est open source sous licence GPL v3 et n’ajoute aucun frais. Vous payez uniquement les frais que Stripe facture pour vos paiements.'],
+            ['Combien coûte le plugin ?', 'Sur GitHub, il est gratuit, avec toutes les fonctions et en open source sous licence GPL v3. Une offre payante dans le Shopware Store est également prévue. Dans les deux cas, aucun frais supplémentaire par paiement : vous payez uniquement les frais de Stripe.'],
+            ['Pourquoi sera-t-il payant dans le Shopware Store ?', 'Le plugin est le même. Dans le Store, vous payez la simplicité : l’installation et les mises à jour se font directement dans l’administration Shopware. Depuis GitHub, vous téléchargez et installez vous-même chaque nouvelle version. Votre achat finance aussi le développement.'],
             ['Que ne fait pas le plugin ?', 'Il débite les paiements immédiatement, et non à l’expédition. Il ne fonctionne ni dans le cloud Shopware ni avec les versions antérieures à 6.7, et Stripe n’assure pas son support.'],
             ['Est-ce un produit de Stripe ou de Shopware ?', 'Non. C’est un projet open source indépendant. Le code source est public, chacun peut vérifier ce que fait le plugin.'],
             ['Dans quelles langues le plugin est-il disponible ?', 'L’administration et les textes du plugin sont en allemand et en anglais.'],

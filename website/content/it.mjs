@@ -16,7 +16,7 @@ export default {
     lead: 'Ogni metodo di pagamento appare con il suo vero nome nel checkout di Shopware. Ogni accredito si può scomporre fino al singolo ordine. Il tuo shop comunica direttamente con Stripe, senza servizi intermedi.',
     install: 'Installa il plugin',
     source: 'Vedi il codice sorgente',
-    facts: 'Gratuito con licenza GPL v3. Per Shopware 6.7 e PHP 8.2 o successivo.',
+    facts: 'Gratuito su GitHub, open source con licenza GPL v3. Per Shopware 6.7 e PHP 8.2 o successivo.',
     checkoutAlt: 'Checkout di Shopware con i campi carta di Stripe e altri metodi di pagamento come addebito SEPA, PayPal e Klarna',
     phoneAlt: 'Lo stesso passaggio di pagamento su uno smartphone',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Domande frequenti',
         items: [
-            ['Quanto costa il plugin?', 'Niente. È open source con licenza GPL v3 e non aggiunge commissioni proprie. Paghi solo le commissioni che Stripe applica ai tuoi pagamenti.'],
+            ['Quanto costa il plugin?', 'Su GitHub è gratuito, con tutte le funzioni e open source con licenza GPL v3. È prevista anche un’offerta a pagamento nello Shopware Store. In nessun caso c’è una commissione aggiuntiva per pagamento: paghi solo le commissioni di Stripe.'],
+            ['Perché nello Shopware Store sarà a pagamento?', 'Il plugin è lo stesso. Nello Store paghi la comodità: installazione e aggiornamenti avvengono direttamente nell’amministrazione di Shopware. Da GitHub scarichi e installi da solo ogni nuova versione. Il tuo acquisto finanzia inoltre lo sviluppo.'],
             ['Cosa non può fare il plugin?', 'Addebita i pagamenti subito, non al momento della spedizione. Non funziona nel cloud di Shopware né con versioni precedenti alla 6.7, e Stripe non offre assistenza per il plugin.'],
             ['È un prodotto di Stripe o di Shopware?', 'No. È un progetto open source indipendente. Il codice sorgente è pubblico e chiunque può verificare cosa fa.'],
             ['In quali lingue è disponibile il plugin?', 'L’amministrazione e i testi del plugin sono in tedesco e in inglese.'],

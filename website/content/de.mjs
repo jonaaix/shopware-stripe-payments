@@ -16,7 +16,7 @@ export default {
     lead: 'Jede Zahlungsart steht unter ihrem echten Namen in der Shopware-Kasse. Jede Auszahlung lässt sich bis zur einzelnen Bestellung aufschlüsseln. Der Shop spricht direkt mit Stripe, ohne Dienst dazwischen.',
     install: 'Plugin installieren',
     source: 'Quelltext ansehen',
-    facts: 'Kostenlos unter GPL v3. Für Shopware 6.7 und PHP ab 8.2.',
+    facts: 'Kostenlos auf GitHub, Open Source unter GPL v3. Für Shopware 6.7 und PHP ab 8.2.',
     checkoutAlt: 'Shopware-Kasse mit den Kartenfeldern von Stripe und weiteren Zahlungsarten wie SEPA-Lastschrift, PayPal und Klarna',
     phoneAlt: 'Derselbe Zahlungsschritt auf dem Handy',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Häufige Fragen',
         items: [
-            ['Was kostet das Plugin?', 'Nichts. Es ist Open Source unter GPL v3 und verlangt keine eigene Gebühr. Sie zahlen nur die Gebühren, die Stripe für Ihre Zahlungen berechnet.'],
+            ['Was kostet das Plugin?', 'Auf GitHub ist es kostenlos, mit allen Funktionen und als Open Source unter GPL v3. Zusätzlich ist ein kostenpflichtiges Angebot im Shopware Store geplant. Eine eigene Gebühr pro Zahlung gibt es in keinem Fall, Sie zahlen nur die Gebühren von Stripe.'],
+            ['Warum soll es im Shopware Store Geld kosten?', 'Das Plugin ist dasselbe. Im Store zahlen Sie für den bequemen Weg: Installation und Updates laufen direkt über Ihre Shopware-Administration. Von GitHub laden Sie jede neue Version selbst herunter und spielen sie ein. Außerdem finanziert der Kauf die Weiterentwicklung.'],
             ['Was kann das Plugin nicht?', 'Es bucht Zahlungen sofort ab, nicht erst beim Versand. In der Shopware-Cloud und auf Versionen vor 6.7 läuft es nicht, und Stripe leistet dafür keinen Support.'],
             ['Ist es ein Produkt von Stripe oder Shopware?', 'Nein. Es ist ein unabhängiges Open-Source-Projekt. Der Quelltext ist öffentlich, jeder kann nachprüfen, was das Plugin tut.'],
             ['Welche Sprachen spricht das Plugin?', 'Die Administration und die Texte des Plugins gibt es auf Deutsch und Englisch.'],

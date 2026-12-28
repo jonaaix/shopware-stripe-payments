@@ -16,7 +16,7 @@ export default {
     lead: 'Cada método de pago aparece con su nombre real en el checkout de Shopware. Cada transferencia se desglosa hasta el pedido. Tu tienda habla directamente con Stripe, sin servicios intermedios.',
     install: 'Instalar el plugin',
     source: 'Ver el código fuente',
-    facts: 'Gratis con licencia GPL v3. Para Shopware 6.7 y PHP 8.2 o posterior.',
+    facts: 'Gratis en GitHub, código abierto con licencia GPL v3. Para Shopware 6.7 y PHP 8.2 o posterior.',
     checkoutAlt: 'Checkout de Shopware con los campos de tarjeta de Stripe y otros métodos de pago como adeudo SEPA, PayPal y Klarna',
     phoneAlt: 'El mismo paso de pago en un móvil',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Preguntas frecuentes',
         items: [
-            ['¿Cuánto cuesta el plugin?', 'Nada. Es de código abierto con licencia GPL v3 y no añade ninguna comisión propia. Solo pagas las comisiones que Stripe cobra por tus pagos.'],
+            ['¿Cuánto cuesta el plugin?', 'En GitHub es gratis, con todas las funciones y de código abierto con licencia GPL v3. También está prevista una versión de pago en la Shopware Store. En ningún caso hay una comisión propia por pago: solo pagas las comisiones de Stripe.'],
+            ['¿Por qué costará dinero en la Shopware Store?', 'El plugin es el mismo. En la Store pagas por la comodidad: la instalación y las actualizaciones se hacen directamente en la administración de Shopware. Desde GitHub descargas e instalas tú cada nueva versión. Además, tu compra financia el desarrollo.'],
             ['¿Qué no puede hacer el plugin?', 'Cobra los pagos al momento, no al enviar el pedido. No funciona en la nube de Shopware ni en versiones anteriores a la 6.7, y Stripe no ofrece soporte para él.'],
             ['¿Es un producto de Stripe o de Shopware?', 'No. Es un proyecto independiente de código abierto. El código es público, así que cualquiera puede comprobar lo que hace.'],
             ['¿En qué idiomas está el plugin?', 'La administración y los textos del plugin están en alemán e inglés.'],

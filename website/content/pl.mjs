@@ -16,7 +16,7 @@ export default {
     lead: 'Każda metoda płatności ma w kasie Shopware swoją prawdziwą nazwę. Każdą wypłatę można rozbić na pojedyncze zamówienia. Twój sklep łączy się bezpośrednio ze Stripe, bez usług pośrednich.',
     install: 'Zainstaluj wtyczkę',
     source: 'Zobacz kod źródłowy',
-    facts: 'Za darmo na licencji GPL v3. Dla Shopware 6.7 i PHP 8.2 lub nowszego.',
+    facts: 'Za darmo na GitHubie, open source na licencji GPL v3. Dla Shopware 6.7 i PHP 8.2 lub nowszego.',
     checkoutAlt: 'Kasa Shopware z polami karty Stripe i innymi metodami płatności, takimi jak polecenie zapłaty SEPA, PayPal i Klarna',
     phoneAlt: 'Ten sam krok płatności na telefonie',
     benefits: {
@@ -103,7 +103,8 @@ export default {
     faq: {
         heading: 'Najczęstsze pytania',
         items: [
-            ['Ile kosztuje wtyczka?', 'Nic. Jest open source na licencji GPL v3 i nie dolicza własnych opłat. Płacisz tylko opłaty, które Stripe pobiera za Twoje płatności.'],
+            ['Ile kosztuje wtyczka?', 'Na GitHubie jest darmowa, ze wszystkimi funkcjami i jako open source na licencji GPL v3. Planowana jest też płatna oferta w Shopware Store. W żadnym przypadku nie ma dodatkowej opłaty od płatności, płacisz tylko opłaty Stripe.'],
+            ['Dlaczego w Shopware Store będzie płatna?', 'To ta sama wtyczka. W Store płacisz za wygodę: instalacja i aktualizacje odbywają się bezpośrednio w panelu Shopware. Z GitHuba każdą nową wersję pobierasz i instalujesz samodzielnie. Zakup wspiera też dalszy rozwój.'],
             ['Czego wtyczka nie potrafi?', 'Pobiera płatności od razu, a nie dopiero przy wysyłce. Nie działa w chmurze Shopware ani w wersjach starszych niż 6.7, a Stripe nie zapewnia dla niej wsparcia.'],
             ['Czy to produkt Stripe lub Shopware?', 'Nie. To niezależny projekt open source. Kod źródłowy jest publiczny, więc każdy może sprawdzić, co robi wtyczka.'],
             ['W jakich językach jest wtyczka?', 'Panel i teksty wtyczki są po niemiecku i angielsku.'],
