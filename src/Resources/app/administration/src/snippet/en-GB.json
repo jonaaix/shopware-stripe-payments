@@ -175,6 +175,7 @@
                 "refunded": "Refunded",
                 "canceled": "Cancelled",
                 "failed": "Failed",
+                "inquiry": "Inquiry",
                 "disputed": "Disputed"
             }
         },

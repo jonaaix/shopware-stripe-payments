@@ -1,7 +1,7 @@
 import template from './aaix-stripe-order-payment.html.twig';
 import './aaix-stripe-order-payment.scss';
 
-const HAS_BEEN_PAID = ['paid', 'partiallyRefunded', 'refunded', 'disputed'];
+const HAS_BEEN_PAID = ['paid', 'partiallyRefunded', 'refunded', 'inquiry', 'disputed'];
 
 const REFUND_BADGE_VARIANTS = {
     succeeded: 'positive',
@@ -20,6 +20,7 @@ const BADGE_VARIANTS = {
     refunded: 'neutral',
     canceled: 'neutral',
     failed: 'critical',
+    inquiry: 'attention',
     disputed: 'critical',
 };
 

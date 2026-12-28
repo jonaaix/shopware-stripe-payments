@@ -4,7 +4,7 @@
     "src": "_table-BHCeuZv0.css"
   },
   "main.js": {
-    "file": "assets/aaix-stripe-payments-BnY7_DQc.js",
+    "file": "assets/aaix-stripe-payments-DeJ3hsTA.js",
     "name": "aaix-stripe-payments",
     "src": "main.js",
     "isEntry": true,
@@ -36,7 +36,7 @@
     ]
   },
   "module/aaix-stripe/component/aaix-stripe-order-payment/index.js": {
-    "file": "assets/index-RuBOGqyi.js",
+    "file": "assets/index-BgU7JHWB.js",
     "name": "index",
     "src": "module/aaix-stripe/component/aaix-stripe-order-payment/index.js",
     "isDynamicEntry": true,

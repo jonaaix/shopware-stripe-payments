@@ -64,6 +64,7 @@ final readonly class PaymentPresenter
         return match (true) {
             $payment->hasOpenDispute() => 'disputed',
             $payment->isFullyRefunded() => 'refunded',
+            $payment->hasInquiry() => 'inquiry',
             $payment->amountRefunded > 0 => 'partiallyRefunded',
             $payment->status === PaymentStatus::Succeeded => 'paid',
             $payment->status === PaymentStatus::Processing => 'processing',

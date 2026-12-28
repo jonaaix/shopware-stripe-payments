@@ -12,9 +12,9 @@ enum DisputeProgress: string
     public static function of(?string $disputeStatus): ?self
     {
         return match ($disputeStatus) {
-            'needs_response', 'warning_needs_response' => self::NeedsResponse,
-            'under_review', 'warning_under_review' => self::UnderReview,
-            'won', 'warning_closed', 'prevented' => self::Won,
+            'needs_response' => self::NeedsResponse,
+            'under_review' => self::UnderReview,
+            'won', 'prevented' => self::Won,
             'lost' => self::Lost,
             default => null,
         };

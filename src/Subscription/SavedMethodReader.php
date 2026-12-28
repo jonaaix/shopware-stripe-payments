@@ -44,8 +44,8 @@ final readonly class SavedMethodReader
     private function savedBy(Payment $payment): SavedMethod
     {
         $payment = $this->synchronizer->refresh($payment);
-        if ($payment->hasOpenDispute() || $payment->disputeStatus === 'lost') {
-            throw new SavedMethodException('The last payment of the subscription was charged back.');
+        if ($payment->hasOpenDispute() || $payment->hasInquiry()) {
+            throw new SavedMethodException('The last payment of the subscription is disputed.');
         }
 
         $intent = $this->synchronizer->clientFor($payment)->get(

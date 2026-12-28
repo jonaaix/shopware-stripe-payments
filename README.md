@@ -86,6 +86,14 @@ a full one to "refunded". The plugin also allows to reopen a refunded payment, w
 - For bank transfers, Konbini and PromptPay, Stripe asks the customer for missing bank details by mail.
 - Boleto and OXXO payments cannot be refunded, neither can payments with an open or lost dispute.
 
+### Inquiries and chargebacks
+
+Klarna and some banks first ask before they take money back. Klarna does so for almost every case, even for an announced return.
+
+- During an inquiry the order stays "paid" and the customer gets no mail. The payment in the order shows **Inquiry**, and a
+  refund settles it. Stripe notifies you about new inquiries.
+- When the inquiry becomes a chargeback, the order changes to "chargeback" and can no longer be refunded.
+
 ### Rules
 
 The Rule Builder has a group **Stripe**. These conditions work in the checkout, for example to hide a payment method, and in flows:
@@ -104,6 +112,7 @@ earlier chargeback** and **Regular customer**. Uninstalling the plugin with its 
 
 - When an order is placed, nothing is paid yet. Use conditions about the payment in flows that start with "paid" or later.
 - The history of a customer needs an account. Guests have none.
+- An inquiry is not a chargeback yet and does not trigger flows, see above.
 - A chargeback triggers flows when it starts and when the money comes back, not when the bank merely starts its review.
 
 ### Subscriptions
@@ -116,7 +125,7 @@ recurring payments, which the Subscriptions of Shopware's commercial plans use.
   the customer can pay it in their account. Renewals then use the new payment method.
 - A subscription checkout only offers Stripe methods that can be charged again: card, Apple Pay, Google Pay, Link, SEPA
   Direct Debit, PayPal, iDEAL, Amazon Pay, Revolut Pay, Cash App Pay, and direct debits in the UK, US, Australia and New Zealand.
-- After a chargeback nothing is charged on its own any more, until the customer has paid an order of the subscription again.
+- After a chargeback or during an inquiry nothing is charged on its own any more, until the customer has paid an order of the subscription again.
 - PayPal has to allow recurring payments for your Stripe account, see the PayPal settings in Stripe.
 
 ### When money and order do not match

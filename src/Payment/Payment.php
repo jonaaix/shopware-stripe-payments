@@ -45,8 +45,7 @@ final readonly class Payment
 
     public function refundable(): int
     {
-        $isBlocked = $this->hasOpenDispute() && !\in_array($this->disputeStatus, self::INQUIRIES, true);
-        if ($this->status !== PaymentStatus::Succeeded || $isBlocked || \in_array($this->methodType, self::METHODS_WITHOUT_REFUNDS, true)) {
+        if ($this->status !== PaymentStatus::Succeeded || $this->hasOpenDispute() || \in_array($this->methodType, self::METHODS_WITHOUT_REFUNDS, true)) {
             return 0;
         }
 
@@ -68,6 +67,11 @@ final readonly class Payment
 
     public function hasOpenDispute(): bool
     {
-        return $this->disputeStatus !== null && !\in_array($this->disputeStatus, self::CLOSED_DISPUTES, true);
+        return $this->disputeStatus !== null && !$this->hasInquiry() && !\in_array($this->disputeStatus, self::CLOSED_DISPUTES, true);
+    }
+
+    public function hasInquiry(): bool
+    {
+        return \in_array($this->disputeStatus, self::INQUIRIES, true);
     }
 }

@@ -66,7 +66,8 @@ final class ConditionTest extends TestCase
         yield 'risk without payment' => [false, new RiskLevelRule('=', ['normal']), $none];
         yield 'risk excluded without payment' => [true, new RiskLevelRule('!=', ['highest']), $none];
 
-        yield 'dispute inquiry needs a response' => [true, new DisputeStatusRule('=', ['needs_response']), new StripeFacts(payment: self::payment(['disputeStatus' => 'warning_needs_response']))];
+        yield 'dispute needs a response' => [true, new DisputeStatusRule('=', ['needs_response']), new StripeFacts(payment: self::payment(['disputeStatus' => 'needs_response']))];
+        yield 'inquiry is no dispute yet' => [false, new DisputeStatusRule('=', ['needs_response']), new StripeFacts(payment: self::payment(['disputeStatus' => 'warning_needs_response']))];
         yield 'dispute lost' => [false, new DisputeStatusRule('=', ['needs_response']), new StripeFacts(payment: self::payment(['disputeStatus' => 'lost']))];
         yield 'decline reason' => [true, new DeclineReasonRule('=', ['insufficient_funds']), new StripeFacts(payment: self::payment(['failureReason' => 'insufficient_funds']))];
         yield 'unknown decline reason' => [true, new DeclineReasonRule('=', ['other']), new StripeFacts(payment: self::payment(['failureReason' => 'do_not_honor']))];
@@ -111,6 +112,9 @@ final class ConditionTest extends TestCase
         yield 'success counts' => [true, new CustomerPaymentsRule('=', 1), new StripeFacts(earlierHistory: $history)];
         yield 'declines in a week' => [true, new CustomerDeclinesRule('=', 1, '7'), $customer];
         yield 'declines in a month' => [true, new CustomerDeclinesRule('=', 2, '30'), $customer];
+        $inquiry = new StripeFacts(earlierHistory: new CustomerHistory([self::payment(['disputeStatus' => 'warning_needs_response'])]));
+        yield 'inquiry is no earlier dispute' => [true, new CustomerDisputesRule('=', 0), $inquiry];
+        yield 'payment with an inquiry counts as successful' => [true, new CustomerPaymentsRule('=', 1), $inquiry];
         yield 'no history' => [false, new CustomerDisputesRule('>=', 1), $none];
     }
 

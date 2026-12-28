@@ -48,6 +48,16 @@ final class TransactionStateUpdaterTest extends TestCase
         yield 'rest returned' => ['refunded_partially', self::payment(700), self::payment(1000), ['refund']];
         yield 'everything returned at once' => ['paid', self::payment(0), self::payment(1000), ['refund']];
         yield 'partial refund failed' => ['refunded_partially', self::payment(400), self::payment(0), ['reopen (quiet)', 'paid (quiet)']];
+        yield 'inquiry opened' => ['paid', self::payment(0), self::payment(0, 'warning_needs_response'), []];
+        yield 'inquiry became a dispute' => ['paid', self::payment(0, 'warning_needs_response'), self::payment(0, 'needs_response'), ['chargeback']];
+        yield 'part refunded during an inquiry' => [
+            'paid', self::payment(0, 'warning_needs_response'), self::payment(400, 'warning_needs_response'), ['refundPartially'],
+        ];
+        yield 'inquiry settled by a refund' => ['paid', self::payment(0, 'warning_needs_response'), self::payment(1000, 'warning_closed'), ['refund']];
+        yield 'inquiry closed without a refund' => ['paid', self::payment(0, 'warning_under_review'), self::payment(0, 'warning_closed'), []];
+        yield 'inquiry an earlier version took for a dispute' => [
+            'chargeback', self::payment(0, 'warning_needs_response'), self::payment(0, 'warning_needs_response'), ['paid (quiet)'],
+        ];
         yield 'dispute after a partial refund' => [
             'refunded_partially', self::payment(400), self::payment(400, 'needs_response'), ['reopen (quiet)', 'paid (quiet)', 'chargeback'],
         ];

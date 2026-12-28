@@ -35,6 +35,7 @@ final class PaymentTest extends TestCase
         yield 'partly refunded' => [PaymentClaim::NeedsReview, PaymentStatus::Succeeded, 1000, 400];
         yield 'fully refunded' => [PaymentClaim::None, PaymentStatus::Succeeded, 1000, 1000];
         yield 'dispute open' => [PaymentClaim::NeedsReview, PaymentStatus::Succeeded, 1000, 0, 'needs_response'];
+        yield 'inquiry before a dispute' => [PaymentClaim::Covers, PaymentStatus::Succeeded, 1000, 0, 'warning_needs_response'];
         yield 'dispute lost' => [PaymentClaim::None, PaymentStatus::Succeeded, 1000, 0, 'lost'];
         yield 'dispute won' => [PaymentClaim::Covers, PaymentStatus::Succeeded, 1000, 0, 'won'];
         yield 'part of a bank transfer' => [PaymentClaim::NeedsReview, PaymentStatus::RequiresAction, 400];
