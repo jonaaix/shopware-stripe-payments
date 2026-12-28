@@ -27,11 +27,21 @@
         "shopware-plugin-class": "Aaix\\StripePayments\\AaixStripePayments",
         "label": {
             "de-DE": "Stripe-Zahlungen (Open Source)",
-            "en-GB": "Stripe Payments (Open Source)"
+            "en-GB": "Stripe Payments (Open Source)",
+            "es-ES": "Pagos con Stripe (código abierto)",
+            "fr-FR": "Paiements Stripe (open source)",
+            "it-IT": "Pagamenti Stripe (open source)",
+            "nl-NL": "Stripe-betalingen (open source)",
+            "pl-PL": "Płatności Stripe (open source)"
         },
         "description": {
             "de-DE": "Alle Stripe-Zahlungsarten unter ihrem echten Namen, direkt in der Shopware-Kasse.",
-            "en-GB": "Every Stripe payment method under its real name, right inside the Shopware checkout."
+            "en-GB": "Every Stripe payment method under its real name, right inside the Shopware checkout.",
+            "es-ES": "Todos los métodos de pago de Stripe con su nombre real, directamente en el proceso de compra de Shopware.",
+            "fr-FR": "Tous les modes de paiement Stripe sous leur vrai nom, directement dans la commande Shopware.",
+            "it-IT": "Tutti i metodi di pagamento Stripe con il loro vero nome, direttamente nella cassa di Shopware.",
+            "nl-NL": "Alle betaalmethoden van Stripe onder hun echte naam, direct in de checkout van Shopware.",
+            "pl-PL": "Wszystkie metody płatności Stripe pod ich prawdziwą nazwą, bezpośrednio w kasie Shopware."
         }
     },
     "autoload": {

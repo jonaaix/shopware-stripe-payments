@@ -1,0 +1,39 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "No se han podido cargar los campos de pago. Vuelva a cargar la página o elija otro método de pago.",
+            "walletUnavailable": "Este método de pago no está disponible en este dispositivo. Elija otro método de pago."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Complete su pago",
+                "text": "Hemos recibido su pedido. En los detalles del pago se indica cómo pagar.",
+                "button": "Abrir los detalles del pago"
+            },
+            "approve": {
+                "title": "Confirme su pago",
+                "text": "Hemos recibido su pedido. Confirme el pago en la aplicación de su proveedor de pagos."
+            }
+        },
+        "failure": {
+            "payment_needs_review": "Ya existe un pago para este pedido que primero debemos aclarar. Póngase en contacto con nosotros.",
+            "payment_being_checked": "Su último pago todavía se está comprobando. Inténtelo de nuevo en unos minutos.",
+            "insufficient_funds": "Su tarjeta no tiene fondos suficientes. Utilice otra tarjeta u otro método de pago.",
+            "expired_card": "Su tarjeta ha caducado. Utilice otra tarjeta.",
+            "incorrect_cvc": "El código de seguridad de su tarjeta no es correcto. Compruébelo e inténtelo de nuevo.",
+            "invalid_cvc": "El código de seguridad de su tarjeta no es correcto. Compruébelo e inténtelo de nuevo.",
+            "incorrect_number": "El número de su tarjeta no es correcto. Compruébelo e inténtelo de nuevo.",
+            "card_not_supported": "Su tarjeta no admite esta compra. Utilice otra tarjeta u otro método de pago.",
+            "card_velocity_exceeded": "Se ha alcanzado el límite de su tarjeta. Utilice otra tarjeta u otro método de pago.",
+            "withdrawal_count_limit_exceeded": "Se ha alcanzado el límite de su tarjeta. Utilice otra tarjeta u otro método de pago.",
+            "payment_intent_authentication_failure": "El pago no se ha confirmado con su banco. Inténtelo de nuevo o elija otro método de pago.",
+            "authentication_required": "Su banco exige una confirmación para este pago. Inténtelo de nuevo.",
+            "processing_error": "No se ha podido procesar el pago. Inténtelo de nuevo en unos instantes.",
+            "generic_decline": "Su banco ha rechazado el pago. Póngase en contacto con su banco o elija otro método de pago.",
+            "do_not_honor": "Su banco ha rechazado el pago. Póngase en contacto con su banco o elija otro método de pago.",
+            "card_declined": "Su banco ha rechazado el pago. Póngase en contacto con su banco o elija otro método de pago.",
+            "payment_method_provider_decline": "El proveedor de pagos ha rechazado el pago. Elija otro método de pago.",
+            "payment_method_customer_decline": "El pago se ha cancelado. Inténtelo de nuevo o elija otro método de pago."
+        }
+    }
+}

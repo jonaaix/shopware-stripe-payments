@@ -1,0 +1,39 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "De betaalvelden konden niet worden geladen. Laad de pagina opnieuw of kies een andere betaalmethode.",
+            "walletUnavailable": "Deze betaalmethode is niet beschikbaar op dit apparaat. Kies een andere betaalmethode."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Rond je betaling af",
+                "text": "We hebben je bestelling ontvangen. In de betaalgegevens staat hoe je betaalt.",
+                "button": "Betaalgegevens openen"
+            },
+            "approve": {
+                "title": "Bevestig je betaling",
+                "text": "We hebben je bestelling ontvangen. Bevestig de betaling in de app van je betaalprovider."
+            }
+        },
+        "failure": {
+            "payment_needs_review": "Er is al een betaling voor deze bestelling die we eerst moeten uitzoeken. Neem contact met ons op.",
+            "payment_being_checked": "Je laatste betaling wordt nog gecontroleerd. Probeer het over een paar minuten opnieuw.",
+            "insufficient_funds": "Je kaart heeft onvoldoende saldo. Gebruik een andere kaart of betaalmethode.",
+            "expired_card": "Je kaart is verlopen. Gebruik een andere kaart.",
+            "incorrect_cvc": "De beveiligingscode van je kaart klopt niet. Controleer de code en probeer het opnieuw.",
+            "invalid_cvc": "De beveiligingscode van je kaart klopt niet. Controleer de code en probeer het opnieuw.",
+            "incorrect_number": "Je kaartnummer klopt niet. Controleer het nummer en probeer het opnieuw.",
+            "card_not_supported": "Je kaart ondersteunt deze aankoop niet. Gebruik een andere kaart of betaalmethode.",
+            "card_velocity_exceeded": "De limiet van je kaart is bereikt. Gebruik een andere kaart of betaalmethode.",
+            "withdrawal_count_limit_exceeded": "De limiet van je kaart is bereikt. Gebruik een andere kaart of betaalmethode.",
+            "payment_intent_authentication_failure": "De betaling is niet bij je bank bevestigd. Probeer het opnieuw of kies een andere betaalmethode.",
+            "authentication_required": "Je bank vraagt om een bevestiging voor deze betaling. Probeer het opnieuw.",
+            "processing_error": "De betaling kon niet worden verwerkt. Probeer het zo meteen opnieuw.",
+            "generic_decline": "Je bank heeft de betaling geweigerd. Neem contact op met je bank of kies een andere betaalmethode.",
+            "do_not_honor": "Je bank heeft de betaling geweigerd. Neem contact op met je bank of kies een andere betaalmethode.",
+            "card_declined": "Je bank heeft de betaling geweigerd. Neem contact op met je bank of kies een andere betaalmethode.",
+            "payment_method_provider_decline": "De betaalprovider heeft de betaling geweigerd. Kies een andere betaalmethode.",
+            "payment_method_customer_decline": "De betaling is geannuleerd. Probeer het opnieuw of kies een andere betaalmethode."
+        }
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "Les champs de paiement n’ont pas pu être chargés. Actualisez la page ou choisissez un autre mode de paiement.",
+            "walletUnavailable": "Ce mode de paiement n’est pas disponible sur cet appareil. Choisissez un autre mode de paiement."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Finalisez votre paiement",
+                "text": "Votre commande est enregistrée. Les détails du paiement vous indiquent comment payer.",
+                "button": "Ouvrir les détails du paiement"
+            },
+            "approve": {
+                "title": "Confirmez votre paiement",
+                "text": "Votre commande est enregistrée. Confirmez le paiement dans l’application de votre prestataire de paiement."
+            }
+        },
+        "failure": {
+            "payment_needs_review": "Il existe déjà un paiement pour cette commande que nous devons d’abord vérifier. Veuillez nous contacter.",
+            "payment_being_checked": "Votre dernier paiement est encore en cours de vérification. Réessayez dans quelques minutes.",
+            "insufficient_funds": "Votre carte n’est pas suffisamment approvisionnée. Utilisez une autre carte ou un autre mode de paiement.",
+            "expired_card": "Votre carte a expiré. Utilisez une autre carte.",
+            "incorrect_cvc": "Le code de sécurité de votre carte est incorrect. Vérifiez-le et réessayez.",
+            "invalid_cvc": "Le code de sécurité de votre carte est incorrect. Vérifiez-le et réessayez.",
+            "incorrect_number": "Le numéro de votre carte est incorrect. Vérifiez-le et réessayez.",
+            "card_not_supported": "Votre carte ne permet pas cet achat. Utilisez une autre carte ou un autre mode de paiement.",
+            "card_velocity_exceeded": "Le plafond de votre carte est atteint. Utilisez une autre carte ou un autre mode de paiement.",
+            "withdrawal_count_limit_exceeded": "Le plafond de votre carte est atteint. Utilisez une autre carte ou un autre mode de paiement.",
+            "payment_intent_authentication_failure": "Le paiement n’a pas été confirmé auprès de votre banque. Réessayez ou choisissez un autre mode de paiement.",
+            "authentication_required": "Votre banque demande une confirmation pour ce paiement. Réessayez.",
+            "processing_error": "Le paiement n’a pas pu être traité. Réessayez dans un instant.",
+            "generic_decline": "Votre banque a refusé le paiement. Contactez votre banque ou choisissez un autre mode de paiement.",
+            "do_not_honor": "Votre banque a refusé le paiement. Contactez votre banque ou choisissez un autre mode de paiement.",
+            "card_declined": "Votre banque a refusé le paiement. Contactez votre banque ou choisissez un autre mode de paiement.",
+            "payment_method_provider_decline": "Le prestataire de paiement a refusé le paiement. Choisissez un autre mode de paiement.",
+            "payment_method_customer_decline": "Le paiement a été annulé. Réessayez ou choisissez un autre mode de paiement."
+        }
+    }
+}

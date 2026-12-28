@@ -68,6 +68,33 @@ final readonly class PaymentMethodInstaller
         }
     }
 
+    public function addMissingNames(Context $context): void
+    {
+        $named = [];
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT payment_method.technical_name AS technicalName, LOWER(HEX(translation.language_id)) AS languageId
+             FROM payment_method
+             INNER JOIN payment_method_translation translation ON translation.payment_method_id = payment_method.id AND translation.name IS NOT NULL
+             WHERE payment_method.handler_identifier = ?',
+            [StripePaymentHandler::class],
+        );
+        foreach ($rows as $row) {
+            $named[$row['technicalName']][$row['languageId']] = true;
+        }
+
+        $payload = [];
+        foreach ($named as $technicalName => $languages) {
+            $method = $this->catalog->findByTechnicalName($technicalName);
+            $missing = $method === null ? [] : array_diff_key($this->translations($method), $languages);
+            if ($method !== null && $missing !== []) {
+                $payload[] = ['id' => $method->paymentMethodId(), 'translations' => $missing];
+            }
+        }
+        if ($payload !== []) {
+            $this->paymentMethodRepository->update($payload, $context);
+        }
+    }
+
     private function active(Context $context): PaymentMethodCollection
     {
         $criteria = (new Criteria())

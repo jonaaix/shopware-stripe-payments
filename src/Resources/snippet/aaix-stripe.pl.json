@@ -1,0 +1,39 @@
+{
+    "aaixStripe": {
+        "checkout": {
+            "unavailable": "Nie udało się wczytać pól płatności. Odśwież stronę lub wybierz inną metodę płatności.",
+            "walletUnavailable": "Ta metoda płatności nie jest dostępna na tym urządzeniu. Wybierz inną metodę płatności."
+        },
+        "nextStep": {
+            "instructions": {
+                "title": "Dokończ płatność",
+                "text": "Otrzymaliśmy Twoje zamówienie. W szczegółach płatności znajdziesz informację, jak zapłacić.",
+                "button": "Otwórz szczegóły płatności"
+            },
+            "approve": {
+                "title": "Potwierdź płatność",
+                "text": "Otrzymaliśmy Twoje zamówienie. Potwierdź płatność w aplikacji swojego dostawcy płatności."
+            }
+        },
+        "failure": {
+            "payment_needs_review": "Dla tego zamówienia istnieje już płatność, którą musimy najpierw wyjaśnić. Skontaktuj się z nami.",
+            "payment_being_checked": "Twoja ostatnia płatność jest jeszcze sprawdzana. Spróbuj ponownie za kilka minut.",
+            "insufficient_funds": "Na karcie brakuje środków. Użyj innej karty lub metody płatności.",
+            "expired_card": "Twoja karta wygasła. Użyj innej karty.",
+            "incorrect_cvc": "Kod zabezpieczający karty jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+            "invalid_cvc": "Kod zabezpieczający karty jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+            "incorrect_number": "Numer karty jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+            "card_not_supported": "Twoja karta nie obsługuje tego zakupu. Użyj innej karty lub metody płatności.",
+            "card_velocity_exceeded": "Limit karty został osiągnięty. Użyj innej karty lub metody płatności.",
+            "withdrawal_count_limit_exceeded": "Limit karty został osiągnięty. Użyj innej karty lub metody płatności.",
+            "payment_intent_authentication_failure": "Płatność nie została potwierdzona w banku. Spróbuj ponownie lub wybierz inną metodę płatności.",
+            "authentication_required": "Twój bank wymaga potwierdzenia tej płatności. Spróbuj ponownie.",
+            "processing_error": "Nie udało się przetworzyć płatności. Spróbuj ponownie za chwilę.",
+            "generic_decline": "Twój bank odrzucił płatność. Skontaktuj się z bankiem lub wybierz inną metodę płatności.",
+            "do_not_honor": "Twój bank odrzucił płatność. Skontaktuj się z bankiem lub wybierz inną metodę płatności.",
+            "card_declined": "Twój bank odrzucił płatność. Skontaktuj się z bankiem lub wybierz inną metodę płatności.",
+            "payment_method_provider_decline": "Dostawca płatności odrzucił płatność. Wybierz inną metodę płatności.",
+            "payment_method_customer_decline": "Płatność została anulowana. Spróbuj ponownie lub wybierz inną metodę płatności."
+        }
+    }
+}

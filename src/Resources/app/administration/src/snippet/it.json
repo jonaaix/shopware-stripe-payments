@@ -1,0 +1,371 @@
+{
+    "aaix-stripe": {
+        "title": "Stripe",
+        "description": "Pagamenti Stripe",
+        "loadError": "Impostazioni non caricate",
+        "loadErrorHint": "La connessione al negozio non è riuscita.",
+        "retry": "Riprova",
+        "tab": {
+            "transactions": "Transazioni",
+            "payouts": "Accrediti",
+            "settings": "Impostazioni"
+        },
+        "account": {
+            "title": "Account Stripe",
+            "empty": "Nessun account Stripe collegato",
+            "emptyHint": "Collega un account per accettare pagamenti con Stripe.",
+            "connect": "Collega account",
+            "edit": "Modifica",
+            "editTitle": "Modifica account",
+            "refresh": "Sincronizza",
+            "name": "Nome",
+            "publishableKey": "Chiave pubblicabile",
+            "secretKey": "Chiave segreta",
+            "findKeys": "Chiavi API in Stripe",
+            "live": "Reale",
+            "test": "Test",
+            "liveUpdates": "Aggiornamenti immediati",
+            "liveUpdatesHint": "Stripe comunica subito ogni modifica al negozio.",
+            "scheduledUpdates": "Aggiornamenti ogni 5 minuti",
+            "scheduledUpdatesHint": "Stripe non può raggiungere il negozio, che quindi richiede da solo le modifiche.",
+            "deleteTitle": "Elimina account",
+            "deleteText": "Eliminare l’account «{name}»? I suoi canali di vendita non accetteranno più pagamenti con Stripe."
+        },
+        "salesChannel": {
+            "title": "Canali di vendita",
+            "none": "Nessun account Stripe"
+        },
+        "method": {
+            "title": "Metodi di pagamento",
+            "allCurrencies": "Tutte le valute",
+            "more": "{names} e altri {count}",
+            "unavailable": "Non attivo in Stripe"
+        },
+        "transaction": {
+            "account": "Account Stripe",
+            "from": "Dal",
+            "to": "Al",
+            "date": "Data",
+            "kindLabel": "Tipo",
+            "allKinds": "Tutti i tipi",
+            "order": "Ordine",
+            "method": "Metodo di pagamento",
+            "amount": "Importo",
+            "net": "Netto",
+            "loadMore": "Carica altro",
+            "loadError": "Transazioni non caricate",
+            "empty": "Nessuna transazione",
+            "emptyHint": "Nessun risultato nel periodo selezionato.",
+            "resetFilters": "Ripristina filtri",
+            "kind": {
+                "payment": "Pagamento",
+                "refund": "Rimborso",
+                "reversal": "Contestazione",
+                "payout": "Accredito",
+                "fee": "Commissione",
+                "other": "Altro"
+            }
+        },
+        "payout": {
+            "payout": "Accredito",
+            "open": "Aperto",
+            "arrivesOn": "Accreditato il",
+            "reference": "Numero di accredito",
+            "transactions": "Transazioni",
+            "assignment": "Assegnazione",
+            "orderNumber": "Numero d’ordine",
+            "invoiceNumber": "Numero di fattura",
+            "gross": "Lordo",
+            "fee": "Commissione",
+            "net": "Accredito in banca",
+            "currency": "Valuta",
+            "sum": "Totale",
+            "month": "Mese",
+            "previousMonth": "Mese precedente",
+            "nextMonth": "Mese successivo",
+            "overview": "Panoramica",
+            "withoutOrder": "Senza ordine",
+            "otherMonth": "Registrato a {month}",
+            "total": {
+                "gross": "Pagamenti lordi",
+                "fee": "Commissioni Stripe",
+                "paidOut": "Accreditato",
+                "withoutPayout": "Non ancora accreditato"
+            },
+            "state": {
+                "complete": "Tutto assegnato",
+                "missingOrder": "{count} transazione senza ordine | {count} transazioni senza ordine",
+                "manual": "Accreditato manualmente",
+                "reconciling": "Assegnazione in corso su Stripe",
+                "withoutPayout": "Non ancora accreditato",
+                "failed": "Non riuscito",
+                "unbalanced": "Il totale non corrisponde"
+            },
+            "incompleteTitle": "Mese ancora incompleto: {month}",
+            "incompleteText": "Una transazione non ha ancora un accredito. Stripe la accredita non prima del {day}. | {count} transazioni non hanno ancora un accredito. Stripe le avrà accreditate tutte non prima del {day}.",
+            "unbalancedTitle": "L’accredito non quadra",
+            "unbalancedText": "La somma delle transazioni non corrisponde all’importo accreditato: {days}. Controlla questi accrediti in Stripe prima di esportare.",
+            "loadError": "Accrediti non caricati",
+            "empty": "Nessun accredito",
+            "emptyHint": "Nessuna transazione a {month}."
+        },
+        "datev": {
+            "title": "DATEV",
+            "export": "Esportazione DATEV",
+            "setUpFirst": "Configura prima DATEV per questo account Stripe.",
+            "saved": "Impostazioni DATEV salvate.",
+            "invalid": "Questo valore non è valido.",
+            "noChart": "Non specificato",
+            "currencyTitle": "Solo euro nell’esportazione DATEV",
+            "currencyText": "Le transazioni in {currencies} non sono incluse.",
+            "section": {
+                "advisor": "Commercialista",
+                "openItems": "Partite aperte",
+                "accounts": "Conti"
+            },
+            "field": {
+                "consultantNumber": "Numero consulente",
+                "clientNumber": "Numero mandante",
+                "fiscalYearStartMonth": "Inizio dell’esercizio",
+                "accountNumberLength": "Lunghezza dei conti contabili",
+                "chartOfAccounts": "Piano dei conti",
+                "openItemNumber": "Campo documento 1",
+                "customerAccountSource": "Conto cliente",
+                "customerAccount": "Pagamenti dei clienti (conto collettivo)",
+                "balanceAccount": "Saldo Stripe",
+                "feeAccount": "Commissioni Stripe",
+                "payoutAccount": "Accrediti (denaro in transito)",
+                "otherAccount": "Transazioni non assegnate"
+            },
+            "openItemNumber": {
+                "invoice": "Numero di fattura",
+                "order": "Numero d’ordine"
+            },
+            "customerAccountSource": {
+                "collective": "Conto collettivo",
+                "customerNumber": "Numero cliente"
+            },
+            "hint": {
+                "invoice": "Senza fattura, il campo documento 1 contiene il numero d’ordine. Entrambi i numeri sono sempre inclusi in aggiunta.",
+                "order": "Il numero di fattura è sempre incluso in aggiunta.",
+                "customerNumber": "Se un numero cliente non corrisponde alla lunghezza dei conti, vale il conto collettivo."
+            }
+        },
+        "payment": {
+            "title": "Pagamento Stripe",
+            "sync": "Aggiorna",
+            "openInStripe": "Apri in Stripe",
+            "fee": "Commissione Stripe",
+            "net": "Importo netto",
+            "refunded": "Rimborsato",
+            "riskLevel": "Rischio di frode",
+            "account": "Account Stripe",
+            "reference": "Numero di pagamento",
+            "surplusTitle": "{amount} senza pagamento",
+            "surplusText": "Il cliente ha versato questo importo in più. Resta come suo saldo su Stripe, dove puoi restituirlo.",
+            "openCustomer": "Apri cliente in Stripe",
+            "risk": {
+                "normal": "Normale",
+                "elevated": "Elevato",
+                "highest": "Alto"
+            },
+            "state": {
+                "paid": "Pagato",
+                "authorized": "Autorizzato",
+                "processing": "In elaborazione",
+                "pending": "In attesa",
+                "partiallyRefunded": "Rimborsato parzialmente",
+                "refunded": "Rimborsato",
+                "canceled": "Annullato",
+                "failed": "Non riuscito",
+                "inquiry": "Richiesta di informazioni",
+                "disputed": "Contestato"
+            }
+        },
+        "refund": {
+            "open": "Rimborsa",
+            "title": "Rimborsa pagamento",
+            "list": "Rimborsi",
+            "refundable": "Rimborsabile",
+            "amount": "Importo",
+            "reasonLabel": "Motivo",
+            "confirm": "Rimborsa {amount}",
+            "done": "{amount} rimborsati.",
+            "tooMuch": "L’importo supera quello rimborsabile.",
+            "reason": {
+                "requested_by_customer": "Richiesto dal cliente",
+                "duplicate": "Pagamento doppio",
+                "fraudulent": "Sospetta frode",
+                "expired_uncaptured_charge": "Autorizzazione scaduta"
+            },
+            "hint": {
+                "fraudulent": "Stripe blocca la carta e l’indirizzo e-mail per i prossimi pagamenti.",
+                "bankAccount": "Se mancano le coordinate bancarie, Stripe le chiede al cliente via e-mail."
+            },
+            "status": {
+                "succeeded": "Rimborsato",
+                "pending": "In corso",
+                "requires_action": "In attesa delle coordinate bancarie",
+                "failed": "Non riuscito",
+                "canceled": "Annullato"
+            },
+            "failure": {
+                "lost_or_stolen_card": "Carta smarrita o rubata",
+                "expired_or_canceled_card": "Carta scaduta o annullata",
+                "charge_for_pending_refund_disputed": "Il pagamento è stato contestato",
+                "insufficient_funds": "Saldo Stripe insufficiente",
+                "declined": "Rifiutato dalla banca",
+                "merchant_request": "Annullato dal commerciante"
+            }
+        },
+        "error": {
+            "unknown": "L’operazione non è riuscita. Riprova.",
+            "AAIX_STRIPE__UNREADABLE_SECRET": "La chiave salvata non è leggibile. Inserisci di nuovo le chiavi.",
+            "AAIX_STRIPE__INVALID_KEYS": "Queste chiavi API di Stripe non sono valide.",
+            "AAIX_STRIPE__MIXED_MODES": "Una chiave è di test, l’altra è reale.",
+            "AAIX_STRIPE__MIXED_ACCOUNTS": "Le chiavi appartengono ad account Stripe diversi.",
+            "AAIX_STRIPE__DIFFERENT_ACCOUNT": "Le chiavi appartengono a un altro account o a un’altra modalità di Stripe. Collegale come nuovo account.",
+            "AAIX_STRIPE__REJECTED": "Stripe ha rifiutato la chiave: {reason}",
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "L’account ha dei pagamenti e non può essere eliminato. Rimuovilo invece dai canali di vendita.",
+            "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe non ha restituito le transazioni: {reason}",
+            "AAIX_STRIPE__INVALID_PERIOD": "Il periodo non è valido.",
+            "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV non è configurato per questo account Stripe.",
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "In questo mese non ci sono transazioni in euro.",
+            "AAIX_STRIPE__NOT_REFUNDABLE": "Questo pagamento non può più essere rimborsato.",
+            "AAIX_STRIPE__INVALID_REFUND_AMOUNT": "L’importo deve essere maggiore di zero e non superare quello rimborsabile.",
+            "AAIX_STRIPE__REFUNDED_MEANWHILE": "Nel frattempo è stato effettuato un rimborso altrove. L’importo rimborsabile è aggiornato.",
+            "AAIX_STRIPE__REFUND_NOT_CREATED": "Non è stato rimborsato nulla. Risposta di Stripe: {reason}",
+            "AAIX_STRIPE__REFUND_UNKNOWN": "Non è chiaro se il rimborso sia andato a buon fine. Riprova, non verrà rimborsato due volte.",
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe non ha restituito i rimborsi: {reason}"
+        },
+        "rule": {
+            "group": "Stripe",
+            "aaixStripeUsed": "Stripe: Usato per il pagamento",
+            "aaixStripeRiskLevel": "Stripe: Rischio di frode",
+            "aaixStripeDisputeStatus": "Stripe: Stato della contestazione",
+            "aaixStripeDeclineReason": "Stripe: Motivo del rifiuto",
+            "aaixStripeRefundedAmount": "Stripe: Importo rimborsato",
+            "aaixStripeRefundedShare": "Stripe: Quota rimborsata in %",
+            "aaixStripeFee": "Stripe: Commissione",
+            "aaixStripeFeeShare": "Stripe: Commissione in %",
+            "aaixStripeCardBrand": "Stripe: Marchio della carta",
+            "aaixStripeCardFunding": "Stripe: Tipo di carta",
+            "aaixStripeWallet": "Stripe: Wallet",
+            "aaixStripeSourceCountry": "Stripe: Paese della carta o della banca",
+            "aaixStripeForeignSource": "Stripe: Carta o banca di un paese diverso dall’indirizzo di fatturazione",
+            "aaixStripeAuthenticated": "Stripe: Confermato con 3-D Secure",
+            "aaixStripeAccount": "Stripe: Account",
+            "aaixStripeTestMode": "Stripe: Modalità di test",
+            "aaixStripePaymentKind": "Stripe: Genere di pagamento",
+            "aaixStripeCustomerDisputes": "Stripe: Contestazioni precedenti del cliente",
+            "aaixStripeCustomerDeclines": "Stripe: Pagamenti rifiutati del cliente",
+            "aaixStripeCustomerPayments": "Stripe: Pagamenti precedenti riusciti del cliente"
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "aaix_stripe": {
+                "label": "Stripe"
+            }
+        },
+        "additional_permissions": {
+            "orders": {
+                "aaix_stripe_refund": "Rimborsare pagamenti Stripe"
+            }
+        }
+    },
+    "global": {
+        "sw-condition-generic": {
+            "aaixStripeRiskLevel": {
+                "values": {
+                    "options": {
+                        "normal": "Normale",
+                        "elevated": "Elevato",
+                        "highest": "Massimo",
+                        "not_assessed": "Non valutato"
+                    }
+                }
+            },
+            "aaixStripeDisputeStatus": {
+                "values": {
+                    "options": {
+                        "needs_response": "Risposta necessaria",
+                        "under_review": "In esame",
+                        "won": "Vinta",
+                        "lost": "Persa"
+                    }
+                }
+            },
+            "aaixStripeDeclineReason": {
+                "values": {
+                    "options": {
+                        "insufficient_funds": "Fondi insufficienti",
+                        "expired": "Carta scaduta",
+                        "wrong_details": "Dati di pagamento errati",
+                        "not_authenticated": "Non confermato (3-D Secure)",
+                        "limit_exceeded": "Limite superato",
+                        "not_supported": "Carta non supportata",
+                        "suspicious": "Sospetto abuso",
+                        "not_completed": "Non completato dal cliente",
+                        "other": "Altro motivo"
+                    }
+                }
+            },
+            "aaixStripeCardBrand": {
+                "values": {
+                    "options": {
+                        "visa": "Visa",
+                        "mastercard": "Mastercard",
+                        "amex": "American Express",
+                        "cartes_bancaires": "Cartes Bancaires",
+                        "diners": "Diners Club",
+                        "discover": "Discover",
+                        "eftpos_au": "eftpos",
+                        "jcb": "JCB",
+                        "unionpay": "UnionPay"
+                    }
+                }
+            },
+            "aaixStripeCardFunding": {
+                "values": {
+                    "options": {
+                        "credit": "Carta di credito",
+                        "debit": "Carta di debito",
+                        "prepaid": "Carta prepagata"
+                    }
+                }
+            },
+            "aaixStripeWallet": {
+                "values": {
+                    "options": {
+                        "apple_pay": "Apple Pay",
+                        "google_pay": "Google Pay",
+                        "link": "Link",
+                        "samsung_pay": "Samsung Pay"
+                    }
+                }
+            },
+            "aaixStripePaymentKind": {
+                "values": {
+                    "options": {
+                        "instant": "Confermato subito",
+                        "confirmed_later": "Confermato in seguito",
+                        "pay_later": "Pagamento posticipato",
+                        "wallet": "Wallet"
+                    }
+                }
+            },
+            "aaixStripeCustomerDeclines": {
+                "days": {
+                    "options": {
+                        "1": "Nelle ultime 24 ore",
+                        "7": "Negli ultimi 7 giorni",
+                        "30": "Negli ultimi 30 giorni",
+                        "90": "Negli ultimi 90 giorni",
+                        "365": "Negli ultimi 365 giorni"
+                    }
+                }
+            }
+        }
+    }
+}

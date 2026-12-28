@@ -1,0 +1,371 @@
+{
+    "aaix-stripe": {
+        "title": "Stripe",
+        "description": "Stripe-betalingen",
+        "loadError": "Instellingen niet geladen",
+        "loadErrorHint": "De verbinding met de shop is mislukt.",
+        "retry": "Opnieuw proberen",
+        "tab": {
+            "transactions": "Transacties",
+            "payouts": "Uitbetalingen",
+            "settings": "Instellingen"
+        },
+        "account": {
+            "title": "Stripe-accounts",
+            "empty": "Geen Stripe-account verbonden",
+            "emptyHint": "Verbind een account om betalingen met Stripe te accepteren.",
+            "connect": "Account verbinden",
+            "edit": "Bewerken",
+            "editTitle": "Account bewerken",
+            "refresh": "Synchroniseren",
+            "name": "Naam",
+            "publishableKey": "Publiceerbare sleutel",
+            "secretKey": "Geheime sleutel",
+            "findKeys": "API-sleutels in Stripe",
+            "live": "Live",
+            "test": "Test",
+            "liveUpdates": "Directe updates",
+            "liveUpdatesHint": "Stripe meldt elke wijziging meteen aan de shop.",
+            "scheduledUpdates": "Updates elke 5 minuten",
+            "scheduledUpdatesHint": "Stripe kan de shop niet bereiken, daarom vraagt de shop zelf de wijzigingen op.",
+            "deleteTitle": "Account verwijderen",
+            "deleteText": "Account \"{name}\" verwijderen? De verkoopkanalen ervan accepteren dan geen betalingen met Stripe meer."
+        },
+        "salesChannel": {
+            "title": "Verkoopkanalen",
+            "none": "Geen Stripe-account"
+        },
+        "method": {
+            "title": "Betaalmethoden",
+            "allCurrencies": "Alle valuta’s",
+            "more": "{names} en nog {count}",
+            "unavailable": "Niet actief in Stripe"
+        },
+        "transaction": {
+            "account": "Stripe-account",
+            "from": "Van",
+            "to": "Tot",
+            "date": "Datum",
+            "kindLabel": "Type",
+            "allKinds": "Alle types",
+            "order": "Bestelling",
+            "method": "Betaalmethode",
+            "amount": "Bedrag",
+            "net": "Netto",
+            "loadMore": "Meer laden",
+            "loadError": "Transacties niet geladen",
+            "empty": "Geen transacties",
+            "emptyHint": "Geen resultaten in de gekozen periode.",
+            "resetFilters": "Filters resetten",
+            "kind": {
+                "payment": "Betaling",
+                "refund": "Terugbetaling",
+                "reversal": "Chargeback",
+                "payout": "Uitbetaling",
+                "fee": "Kosten",
+                "other": "Overig"
+            }
+        },
+        "payout": {
+            "payout": "Uitbetaling",
+            "open": "Open",
+            "arrivesOn": "Uitbetaald op",
+            "reference": "Uitbetalingsnummer",
+            "transactions": "Transacties",
+            "assignment": "Toewijzing",
+            "orderNumber": "Bestelnummer",
+            "invoiceNumber": "Factuurnummer",
+            "gross": "Bruto",
+            "fee": "Kosten",
+            "net": "Bijschrijving",
+            "currency": "Valuta",
+            "sum": "Totaal",
+            "month": "Maand",
+            "previousMonth": "Vorige maand",
+            "nextMonth": "Volgende maand",
+            "overview": "Overzicht",
+            "withoutOrder": "Zonder bestelling",
+            "otherMonth": "Geboekt in {month}",
+            "total": {
+                "gross": "Betalingen bruto",
+                "fee": "Stripe-kosten",
+                "paidOut": "Uitbetaald",
+                "withoutPayout": "Nog niet uitbetaald"
+            },
+            "state": {
+                "complete": "Volledig toegewezen",
+                "missingOrder": "{count} transactie zonder bestelling | {count} transacties zonder bestelling",
+                "manual": "Handmatig uitbetaald",
+                "reconciling": "Stripe is nog aan het toewijzen",
+                "withoutPayout": "Nog niet uitbetaald",
+                "failed": "Mislukt",
+                "unbalanced": "Totaal wijkt af"
+            },
+            "incompleteTitle": "Maand nog niet volledig: {month}",
+            "incompleteText": "Eén transactie heeft nog geen uitbetaling. Stripe betaalt die op zijn vroegst op {day} uit. | {count} transacties hebben nog geen uitbetaling. Stripe heeft ze op zijn vroegst op {day} allemaal uitbetaald.",
+            "unbalancedTitle": "Uitbetaling klopt niet",
+            "unbalancedText": "De transacties komen samen niet uit op het uitbetaalde bedrag: {days}. Controleer deze uitbetalingen in Stripe voordat je exporteert.",
+            "loadError": "Uitbetalingen niet geladen",
+            "empty": "Geen uitbetalingen",
+            "emptyHint": "Er zijn geen transacties in {month}."
+        },
+        "datev": {
+            "title": "DATEV",
+            "export": "DATEV-export",
+            "setUpFirst": "Stel eerst DATEV in voor dit Stripe-account.",
+            "saved": "DATEV-instellingen opgeslagen.",
+            "invalid": "Deze waarde is ongeldig.",
+            "noChart": "Niet opgegeven",
+            "currencyTitle": "Alleen euro’s in de DATEV-export",
+            "currencyText": "Transacties in {currencies} zijn niet inbegrepen.",
+            "section": {
+                "advisor": "Belastingadviseur",
+                "openItems": "Openstaande posten",
+                "accounts": "Rekeningen"
+            },
+            "field": {
+                "consultantNumber": "Adviseursnummer",
+                "clientNumber": "Cliëntnummer",
+                "fiscalYearStartMonth": "Begin van het boekjaar",
+                "accountNumberLength": "Lengte van de grootboekrekeningen",
+                "chartOfAccounts": "Rekeningschema",
+                "openItemNumber": "Documentveld 1",
+                "customerAccountSource": "Klantrekening",
+                "customerAccount": "Klantbetalingen (verzamelrekening)",
+                "balanceAccount": "Stripe-saldo",
+                "feeAccount": "Stripe-kosten",
+                "payoutAccount": "Uitbetalingen (geld onderweg)",
+                "otherAccount": "Niet-toegewezen transacties"
+            },
+            "openItemNumber": {
+                "invoice": "Factuurnummer",
+                "order": "Bestelnummer"
+            },
+            "customerAccountSource": {
+                "collective": "Verzamelrekening",
+                "customerNumber": "Klantnummer"
+            },
+            "hint": {
+                "invoice": "Zonder factuur staat het bestelnummer in documentveld 1. Beide nummers zijn altijd ook apart opgenomen.",
+                "order": "Het factuurnummer is altijd ook apart opgenomen.",
+                "customerNumber": "Past een klantnummer niet bij de rekeninglengte, dan geldt de verzamelrekening."
+            }
+        },
+        "payment": {
+            "title": "Stripe-betaling",
+            "sync": "Vernieuwen",
+            "openInStripe": "Openen in Stripe",
+            "fee": "Stripe-kosten",
+            "net": "Nettobedrag",
+            "refunded": "Terugbetaald",
+            "riskLevel": "Frauderisico",
+            "account": "Stripe-account",
+            "reference": "Betalingsnummer",
+            "surplusTitle": "{amount} zonder betaling",
+            "surplusText": "De klant heeft dit geld extra overgemaakt. Het staat als tegoed van de klant bij Stripe, waar je het kunt terugbetalen.",
+            "openCustomer": "Klant openen in Stripe",
+            "risk": {
+                "normal": "Normaal",
+                "elevated": "Verhoogd",
+                "highest": "Hoog"
+            },
+            "state": {
+                "paid": "Betaald",
+                "authorized": "Geautoriseerd",
+                "processing": "In verwerking",
+                "pending": "In afwachting",
+                "partiallyRefunded": "Gedeeltelijk terugbetaald",
+                "refunded": "Terugbetaald",
+                "canceled": "Geannuleerd",
+                "failed": "Mislukt",
+                "inquiry": "Informatieverzoek",
+                "disputed": "Betwist"
+            }
+        },
+        "refund": {
+            "open": "Terugbetalen",
+            "title": "Betaling terugbetalen",
+            "list": "Terugbetalingen",
+            "refundable": "Terug te betalen",
+            "amount": "Bedrag",
+            "reasonLabel": "Reden",
+            "confirm": "{amount} terugbetalen",
+            "done": "{amount} terugbetaald.",
+            "tooMuch": "Het bedrag is hoger dan wat je kunt terugbetalen.",
+            "reason": {
+                "requested_by_customer": "Op verzoek van de klant",
+                "duplicate": "Dubbele betaling",
+                "fraudulent": "Vermoeden van fraude",
+                "expired_uncaptured_charge": "Autorisatie verlopen"
+            },
+            "hint": {
+                "fraudulent": "Stripe blokkeert de kaart en het e-mailadres voor verdere betalingen.",
+                "bankAccount": "Als de bankgegevens ontbreken, vraagt Stripe de klant er per e-mail om."
+            },
+            "status": {
+                "succeeded": "Terugbetaald",
+                "pending": "Onderweg",
+                "requires_action": "Wacht op bankgegevens",
+                "failed": "Mislukt",
+                "canceled": "Geannuleerd"
+            },
+            "failure": {
+                "lost_or_stolen_card": "Kaart verloren of gestolen",
+                "expired_or_canceled_card": "Kaart verlopen of opgezegd",
+                "charge_for_pending_refund_disputed": "Betaling is betwist",
+                "insufficient_funds": "Stripe-saldo te laag",
+                "declined": "Geweigerd door de bank",
+                "merchant_request": "Geannuleerd door de verkoper"
+            }
+        },
+        "error": {
+            "unknown": "De actie is mislukt. Probeer het opnieuw.",
+            "AAIX_STRIPE__UNREADABLE_SECRET": "De opgeslagen sleutel is onleesbaar. Voer de sleutels opnieuw in.",
+            "AAIX_STRIPE__INVALID_KEYS": "Dit zijn geen geldige API-sleutels van Stripe.",
+            "AAIX_STRIPE__MIXED_MODES": "De ene sleutel is een testsleutel, de andere een livesleutel.",
+            "AAIX_STRIPE__MIXED_ACCOUNTS": "De sleutels horen bij verschillende Stripe-accounts.",
+            "AAIX_STRIPE__DIFFERENT_ACCOUNT": "De sleutels horen bij een ander Stripe-account of een andere modus. Verbind ze als nieuw account.",
+            "AAIX_STRIPE__REJECTED": "Stripe heeft de sleutel geweigerd: {reason}",
+            "AAIX_STRIPE__ACCOUNT_IN_USE": "Het account bevat betalingen en kan niet worden verwijderd. Haal het in plaats daarvan uit de verkoopkanalen.",
+            "AAIX_STRIPE__TRANSACTIONS_UNREADABLE": "Stripe heeft de transacties niet geleverd: {reason}",
+            "AAIX_STRIPE__INVALID_PERIOD": "De periode is ongeldig.",
+            "AAIX_STRIPE__MISSING_DATEV_PROFILE": "DATEV is niet ingesteld voor dit Stripe-account.",
+            "AAIX_STRIPE__NOTHING_TO_EXPORT": "Er zijn in deze maand geen transacties in euro’s.",
+            "AAIX_STRIPE__NOT_REFUNDABLE": "Deze betaling kan niet meer worden terugbetaald.",
+            "AAIX_STRIPE__INVALID_REFUND_AMOUNT": "Het bedrag moet hoger zijn dan nul en mag niet hoger zijn dan wat je kunt terugbetalen.",
+            "AAIX_STRIPE__REFUNDED_MEANWHILE": "Er is intussen elders een terugbetaling gedaan. Het beschikbare bedrag is bijgewerkt.",
+            "AAIX_STRIPE__REFUND_NOT_CREATED": "Er is niets terugbetaald. Stripe meldt: {reason}",
+            "AAIX_STRIPE__REFUND_UNKNOWN": "Het is onduidelijk of de terugbetaling is gelukt. Probeer het opnieuw, er wordt niet dubbel terugbetaald.",
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe heeft de terugbetalingen niet geleverd: {reason}"
+        },
+        "rule": {
+            "group": "Stripe",
+            "aaixStripeUsed": "Stripe: Gebruikt voor de betaling",
+            "aaixStripeRiskLevel": "Stripe: Frauderisico",
+            "aaixStripeDisputeStatus": "Stripe: Status van de chargeback",
+            "aaixStripeDeclineReason": "Stripe: Reden van weigering",
+            "aaixStripeRefundedAmount": "Stripe: Terugbetaald bedrag",
+            "aaixStripeRefundedShare": "Stripe: Terugbetaald deel in %",
+            "aaixStripeFee": "Stripe: Kosten",
+            "aaixStripeFeeShare": "Stripe: Kosten in %",
+            "aaixStripeCardBrand": "Stripe: Kaartmerk",
+            "aaixStripeCardFunding": "Stripe: Kaarttype",
+            "aaixStripeWallet": "Stripe: Wallet",
+            "aaixStripeSourceCountry": "Stripe: Land van de kaart of bank",
+            "aaixStripeForeignSource": "Stripe: Kaart of bank uit een ander land dan het factuuradres",
+            "aaixStripeAuthenticated": "Stripe: Bevestigd met 3-D Secure",
+            "aaixStripeAccount": "Stripe: Account",
+            "aaixStripeTestMode": "Stripe: Testmodus",
+            "aaixStripePaymentKind": "Stripe: Soort betaling",
+            "aaixStripeCustomerDisputes": "Stripe: Eerdere chargebacks van de klant",
+            "aaixStripeCustomerDeclines": "Stripe: Geweigerde betalingen van de klant",
+            "aaixStripeCustomerPayments": "Stripe: Eerdere geslaagde betalingen van de klant"
+        }
+    },
+    "sw-privileges": {
+        "permissions": {
+            "aaix_stripe": {
+                "label": "Stripe"
+            }
+        },
+        "additional_permissions": {
+            "orders": {
+                "aaix_stripe_refund": "Stripe-betalingen terugbetalen"
+            }
+        }
+    },
+    "global": {
+        "sw-condition-generic": {
+            "aaixStripeRiskLevel": {
+                "values": {
+                    "options": {
+                        "normal": "Normaal",
+                        "elevated": "Verhoogd",
+                        "highest": "Hoogste",
+                        "not_assessed": "Niet beoordeeld"
+                    }
+                }
+            },
+            "aaixStripeDisputeStatus": {
+                "values": {
+                    "options": {
+                        "needs_response": "Reactie nodig",
+                        "under_review": "In behandeling",
+                        "won": "Gewonnen",
+                        "lost": "Verloren"
+                    }
+                }
+            },
+            "aaixStripeDeclineReason": {
+                "values": {
+                    "options": {
+                        "insufficient_funds": "Onvoldoende saldo",
+                        "expired": "Verlopen kaart",
+                        "wrong_details": "Onjuiste betaalgegevens",
+                        "not_authenticated": "Niet bevestigd (3-D Secure)",
+                        "limit_exceeded": "Limiet overschreden",
+                        "not_supported": "Kaart niet ondersteund",
+                        "suspicious": "Vermoeden van misbruik",
+                        "not_completed": "Niet afgerond door de klant",
+                        "other": "Andere reden"
+                    }
+                }
+            },
+            "aaixStripeCardBrand": {
+                "values": {
+                    "options": {
+                        "visa": "Visa",
+                        "mastercard": "Mastercard",
+                        "amex": "American Express",
+                        "cartes_bancaires": "Cartes Bancaires",
+                        "diners": "Diners Club",
+                        "discover": "Discover",
+                        "eftpos_au": "eftpos",
+                        "jcb": "JCB",
+                        "unionpay": "UnionPay"
+                    }
+                }
+            },
+            "aaixStripeCardFunding": {
+                "values": {
+                    "options": {
+                        "credit": "Creditcard",
+                        "debit": "Debitcard",
+                        "prepaid": "Prepaidkaart"
+                    }
+                }
+            },
+            "aaixStripeWallet": {
+                "values": {
+                    "options": {
+                        "apple_pay": "Apple Pay",
+                        "google_pay": "Google Pay",
+                        "link": "Link",
+                        "samsung_pay": "Samsung Pay"
+                    }
+                }
+            },
+            "aaixStripePaymentKind": {
+                "values": {
+                    "options": {
+                        "instant": "Direct bevestigd",
+                        "confirmed_later": "Later bevestigd",
+                        "pay_later": "Achteraf betalen",
+                        "wallet": "Wallet"
+                    }
+                }
+            },
+            "aaixStripeCustomerDeclines": {
+                "days": {
+                    "options": {
+                        "1": "In de afgelopen 24 uur",
+                        "7": "In de afgelopen 7 dagen",
+                        "30": "In de afgelopen 30 dagen",
+                        "90": "In de afgelopen 90 dagen",
+                        "365": "In de afgelopen 365 dagen"
+                    }
+                }
+            }
+        }
+    }
+}

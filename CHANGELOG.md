@@ -9,3 +9,4 @@ First version.
 - List of all transactions, payouts broken down into orders, DATEV export
 - 20 conditions and five rules for the Rule Builder
 - Saved payment methods for subscriptions
+- Administration and checkout in German, English, French, Spanish, Italian, Dutch and Polish
