@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="website/images/en/checkout.webp" alt="Shopware checkout with the card fields of Stripe and further payment methods such as SEPA Direct Debit, PayPal and Klarna" width="860">
+  <img src="website/images/en/readme.webp" alt="Shopware checkout on desktop and phone with the card fields of Stripe and further payment methods such as SEPA Direct Debit, PayPal and Klarna" width="860">
 </p>
 
 The plugin runs entirely in your shop and talks to Stripe directly. There is no service in between, no additional fee and no
@@ -25,7 +25,7 @@ redirect to Stripe Checkout.
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **55 payment methods** | Each one is a payment method of its own in Shopware: "SEPA Direct Debit", "Klarna", "iDEAL \| Wero". Customers only see what fits their currency and country. |
 | **Apple Pay, Google Pay and Link** | In the same checkout, shown only on devices that support them. |
