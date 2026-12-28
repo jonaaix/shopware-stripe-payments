@@ -103,8 +103,7 @@ export default {
     faq: {
         heading: 'Frequently asked questions',
         items: [
-            ['What does the plugin cost?', 'On GitHub it is free, with all functions and open source under GPL v3. A paid listing in the Shopware Store is planned as well. Either way there is no extra fee per payment, you only pay the fees of Stripe.'],
-            ['Why will it cost money in the Shopware Store?', 'It is the same plugin. In the store you pay for convenience: installation and updates run directly in your Shopware administration. From GitHub you download and install every new version yourself. Your purchase also funds further development.'],
+            ['What does the plugin cost?', 'On GitHub it is free. In the Shopware Store it will cost money: your purchase supports the development. The functions are the same either way. For payments you only pay the fees of Stripe.'],
             ['What can the plugin not do?', 'It charges payments right away, not only when you ship. It does not run in the Shopware cloud or on versions before 6.7, and Stripe offers no support for it.'],
             ['Is it a product of Stripe or Shopware?', 'No. It is an independent open source project. The source is public, so anyone can check what it does.'],
             ['Which languages does the plugin speak?', 'The administration and the texts of the plugin are in German and English.'],

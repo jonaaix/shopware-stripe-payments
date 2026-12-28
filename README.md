@@ -159,9 +159,8 @@ The website lives in [`website`](website) and is built with `node website/build.
 
 ## Price
 
-The plugin is free here on GitHub, with all functions. A paid listing in the Shopware Store is planned as well. It is the same
-plugin: in the store you pay for installation and updates right in the administration, and your purchase funds further
-development. There is no extra fee per payment, you only pay the fees of Stripe.
+The plugin is free here on GitHub. In the Shopware Store it will cost money: your purchase supports the development. The
+functions are the same either way. For payments you only pay the fees of Stripe.
 
 ## License
 
