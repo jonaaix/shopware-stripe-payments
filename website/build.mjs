@@ -12,7 +12,7 @@ const methods = JSON.parse(readFileSync(join(root, 'payment-methods.json'), 'utf
 const styles = readFileSync(join(root, 'styles.css'), 'utf8');
 const sizes = {
     checkout: [1960, 1190], 'checkout-phone': [804, 1560], payouts: [2880, 1730], order: [1920, 774],
-    refund: [1000, 880], rule: [2192, 1020], transactions: [3120, 2000], settings: [1984, 1480],
+    refund: [1000, 880], rule: [2192, 1020], transactions: [3120, 2000], settings: [1984, 1480], datev: [1920, 1656],
 };
 
 const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -45,6 +45,35 @@ function statement({ ledger, locale }) {
             </table>`;
 }
 
+function comparison({ compare }) {
+    const [feature, own, other] = compare.columns.map(escape);
+    const rows = compare.rows.map(([name, ours, theirs]) => `
+                    <tr role="row"><th scope="row" role="rowheader">${escape(name)}</th><td class="own" role="cell">${escape(ours)}</td><td role="cell">${escape(theirs)}</td></tr>`);
+    const sources = compare.sources.map(([name, href]) => `<a href="${href}">${escape(name)}</a>`).join(', ');
+
+    return `<table class="comparison" role="table">
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader"><span>${feature}</span></th><th scope="col" class="own" role="columnheader">${own}</th><th scope="col" role="columnheader">${other}</th></tr></thead>
+                <tbody role="rowgroup">${rows.join('')}
+                </tbody>
+            </table>
+            <div class="comparison-notes"><p>${escape(compare.fair)}</p><p class="small">${escape(compare.source)} ${sources}.</p></div>`;
+}
+
+function bookings({ datev, locale }) {
+    const amount = new Intl.NumberFormat(locale, { minimumFractionDigits: 2 });
+    const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+    const classes = ['', 'figure', 'optional', 'optional', 'optional', 'optional', ''];
+    const cells = (tag, values) => values.map((value, column) => `<${tag}${tag === 'th' ? ' scope="col"' : ''}${classes[column] && ` class="${classes[column]}"`}>${escape(value)}</${tag}>`).join('');
+
+    return `<div class="bookings"><table>
+                <caption>${escape(datev.caption)}</caption>
+                <thead><tr>${cells('th', datev.columns)}</tr></thead>
+                <tbody>${datev.rows.map(([date, value, ...rest]) => `
+                    <tr>${cells('td', [day.format(new Date(date)), amount.format(value), ...rest])}</tr>`).join('')}
+                </tbody>
+            </table></div>`;
+}
+
 function structuredData(page) {
     const author = { '@type': 'Person', name: 'Jonas Gnioui', url: 'https://github.com/jonaaix' };
 
@@ -53,7 +82,7 @@ function structuredData(page) {
             '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: page.brand, description: page.description, url: urlOf(page), inLanguage: page.lang,
             applicationCategory: 'BusinessApplication', applicationSubCategory: 'Shopware plugin', operatingSystem: 'Shopware 6.7', softwareRequirements: 'Shopware 6.7, PHP 8.2', softwareVersion: version,
             license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-            image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'order'].map((name) => `${site}images/${page.lang}/${name}.webp`), sameAs: repository, author,
+            image: `${site}images/og-${page.lang}.png`, screenshot: ['checkout', 'payouts', 'datev', 'order'].map((name) => `${site}images/${page.lang}/${name}.webp`), sameAs: repository, author,
         },
         {
             '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: page.lang,
@@ -75,8 +104,9 @@ function top(page, home = '', otherHref = page.up + otherOf(page).path || './') 
     <header class="wrap header">
         <a class="brand" href="${home || './'}"><img src="${page.up}logo.svg" width="32" height="32" alt=""><span>${escape(page.brand)}</span></a>
         <nav class="nav" aria-label="${escape(page.brand)}">
-            <a href="${home}#methods">${escape(page.nav.methods)}</a>
+            <a href="${home}#comparison">${escape(page.nav.compare)}</a>
             <a href="${home}#payouts">${escape(page.nav.payouts)}</a>
+            <a href="${home}#datev">${escape(page.nav.datev)}</a>
             <a href="${home}#installation">${escape(page.nav.install)}</a>
             <a href="${home}#faq">${escape(page.nav.faq)}</a>
             <a class="language" href="${otherHref}" hreflang="${other.lang}" lang="${other.lang}">${page.otherLanguage}</a>
@@ -167,43 +197,54 @@ ${top(page)}
             </div>
         </section>
 
-        <section class="wrap split" id="methods">
-            <div class="copy"><h2>${escape(page.methods.heading)}</h2><p class="soft">${escape(page.methods.text)}</p></div>
-            <div>
-                <dl class="regions">${page.methods.regions.map(([region, names]) => `<div><dt>${escape(region)}</dt><dd>${escape(names)}</dd></div>`).join('')}</dl>
-                <details><summary>${escape(page.methods.all)}</summary><ul class="all-methods">${methods.map((method) => `<li>${escape(method[page.lang])}</li>`).join('')}</ul></details>
-            </div>
+        <section class="wrap block" id="comparison">
+            <div class="section-head"><h2>${escape(page.compare.heading)}</h2><p class="soft">${escape(page.compare.text)}</p></div>
+            ${comparison(page)}
         </section>
 
         <section class="ledger" id="payouts">
             <div class="wrap">
-                <div class="ledger-head"><h2>${escape(page.ledger.heading)}</h2><p class="soft">${escape(page.ledger.text)}</p></div>
+                <div class="section-head"><h2>${escape(page.ledger.heading)}</h2><p class="soft">${escape(page.ledger.text)}</p></div>
                 ${statement(page)}
-                <div class="ledger-notes"><p>${escape(page.ledger.notes[0])}</p><p class="soft">${escape(page.ledger.notes[1])}</p></div>
                 ${figure(page, 'payouts', page.ledger.alt, '(max-width: 1440px) 90vw, 1248px')}
             </div>
         </section>
 
-        <section class="wrap split media">
-            <div>${figure(page, 'order', page.order.alt, '(max-width: 1080px) 90vw, 700px')}${figure(page, 'refund', page.order.refundAlt, '330px', 'refund')}</div>
-            <div class="copy"><h2>${escape(page.order.heading)}</h2><p class="soft">${escape(page.order.text)}</p></div>
+        <section class="wrap block" id="datev">
+            <div class="section-head"><h2>${escape(page.datev.heading)}</h2><p class="soft">${escape(page.datev.text)}</p></div>
+            ${bookings(page)}
+            <div class="split media flip">
+                <div class="points">${page.datev.points.map(([name, text]) => `<div><h3>${escape(name)}</h3><p>${escape(text)}</p></div>`).join('')}<p class="small">${escape(page.datev.note)}</p></div>
+                ${figure(page, 'datev', page.datev.alt, '(max-width: 1080px) 90vw, 700px')}
+            </div>
         </section>
 
         <section class="tinted">
-            <div class="wrap split media flip">
-                <div class="copy"><h2>${escape(page.rules.heading)}</h2><p class="soft">${escape(page.rules.text)}</p><ul class="rules">${page.rules.list.map((rule) => `<li>${escape(rule)}</li>`).join('')}</ul></div>
-                ${figure(page, 'rule', page.rules.alt, '(max-width: 1080px) 90vw, 700px')}
+            <div class="wrap split media">
+                <div>${figure(page, 'order', page.order.alt, '(max-width: 1080px) 90vw, 700px')}${figure(page, 'refund', page.order.refundAlt, '330px', 'refund')}</div>
+                <div class="copy"><h2>${escape(page.order.heading)}</h2><p class="soft">${escape(page.order.text)}</p></div>
+            </div>
+        </section>
+
+        <section class="wrap split media flip">
+            <div class="copy"><h2>${escape(page.rules.heading)}</h2><p class="soft">${escape(page.rules.text)}</p><ul class="rules">${page.rules.list.map((rule) => `<li>${escape(rule)}</li>`).join('')}</ul></div>
+            ${figure(page, 'rule', page.rules.alt, '(max-width: 1080px) 90vw, 700px')}
+        </section>
+
+        <section class="tinted">
+            <div class="wrap block">
+                <h2>${escape(page.more.heading)}</h2>
+                <div class="more">${page.more.items.map(([name, text]) => `<div><h3>${escape(name)}</h3><p>${escape(text)}</p></div>`).join('')}</div>
             </div>
         </section>
 
         <section class="wrap block">
-            <h2>${escape(page.more.heading)}</h2>
-            <div class="more">${page.more.items.map(([name, text]) => `<div><h3>${escape(name)}</h3><p>${escape(text)}</p></div>`).join('')}</div>
-        </section>
-
-        <section class="wrap full">
-            <div class="copy"><h2>${escape(page.transactions.heading)}</h2><p class="soft">${escape(page.transactions.text)}</p></div>
+            <div class="section-head"><h2>${escape(page.transactions.heading)}</h2><p class="soft">${escape(page.transactions.text)}</p></div>
             ${figure(page, 'transactions', page.transactions.alt, '(max-width: 1440px) 90vw, 1248px')}
+            <div class="methods">
+                <h2>${escape(page.methods.heading)}</h2>
+                <div><p class="soft">${escape(page.methods.text)}</p><details><summary>${escape(page.methods.all)}</summary><ul class="all-methods">${methods.map((method) => `<li>${escape(method[page.lang])}</li>`).join('')}</ul></details></div>
+            </div>
         </section>
 
         <section class="tinted" id="installation">
