@@ -33,6 +33,12 @@ final readonly class Payment
     ) {
     }
 
+    public function staysPayable(): bool
+    {
+        // The bank details stay valid, and Stripe sets money for a cancelled payment aside without telling the shop.
+        return $this->methodType === 'customer_balance';
+    }
+
     public function isFullyRefunded(): bool
     {
         return $this->amountReceived > 0 && $this->amountRefunded >= $this->amountReceived;

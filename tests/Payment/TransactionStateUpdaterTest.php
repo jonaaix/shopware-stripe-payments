@@ -28,10 +28,10 @@ final class TransactionStateUpdaterTest extends TestCase
      * @param list<string> $expected
      */
     #[DataProvider('changes')]
-    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false, string $amountDue = '10.00', bool $wasReplaced = false): void
+    public function testFollowsStripe(string $current, Payment $before, Payment $after, array $expected, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false, string $amountDue = '10.00', bool $wasReplaced = false, bool $isNoLongerExpected = false): void
     {
         $context = Context::createCLIContext();
-        $this->updater($current, $wasSetByHand, $hasDownloads, $hasUnsuccessfulAttempt, $amountDue, $wasReplaced)->follow($before, $after, $context);
+        $this->updater($current, $wasSetByHand, $hasDownloads, $hasUnsuccessfulAttempt, $amountDue, $wasReplaced, $isNoLongerExpected)->follow($before, $after, $context);
 
         self::assertSame($expected, $this->steps);
         self::assertFalse($context->hasState(Context::SKIP_TRIGGER_FLOW));
@@ -39,7 +39,7 @@ final class TransactionStateUpdaterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool, 6?: bool, 7?: string, 8?: bool}>
+     * @return iterable<string, array{0: string, 1: Payment, 2: Payment, 3: list<string>, 4?: bool, 5?: bool, 6?: bool, 7?: string, 8?: bool, 9?: bool}>
      */
     public static function changes(): iterable
     {
@@ -115,16 +115,51 @@ final class TransactionStateUpdaterTest extends TestCase
             self::payment(0, null, PaymentStatus::RequiresAction, null, 400),
             ['payPartially'],
         ];
+        yield 'bank transfer arrived after the order was cancelled' => [
+            'cancelled', self::payment(0, null, PaymentStatus::RequiresAction, new NextStep(NextStep::INSTRUCTIONS, 'https://x')), self::payment(0),
+            ['paid (no mail)'], false, false, true, '10.00', false, true,
+        ];
+        yield 'part of a bank transfer arrived after the order was cancelled' => [
+            'cancelled',
+            self::payment(0, null, PaymentStatus::RequiresAction, null, 0),
+            self::payment(0, null, PaymentStatus::RequiresAction, null, 400),
+            ['reopen (quiet)', 'payPartially (no mail)'], false, false, true, '10.00', false, true,
+        ];
+        yield 'order cancelled, still no money' => [
+            'cancelled', self::payment(0, null, PaymentStatus::RequiresAction), self::payment(0, null, PaymentStatus::RequiresAction), [], false, false, true, '10.00', false, true,
+        ];
         yield 'refund reopened by hand' => ['open', self::payment(1000), self::payment(1000), [], true];
     }
 
-    private function updater(string $current, bool $wasSetByHand, bool $hasDownloads, bool $hasUnsuccessfulAttempt, string $amountDue, bool $wasReplaced): TransactionStateUpdater
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('statesWhenLeaving')]
+    public function testClosesAnUnpaidTransaction(string $current, array $expected): void
+    {
+        $this->updater($current)->leave(self::TRANSACTION, Context::createCLIContext());
+
+        self::assertSame($expected, $this->steps);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: list<string>}>
+     */
+    public static function statesWhenLeaving(): iterable
+    {
+        yield 'waiting for money' => ['unconfirmed', ['cancel']];
+        yield 'already closed' => ['cancelled', []];
+        yield 'money arrived meanwhile' => ['paid', []];
+    }
+
+    private function updater(string $current, bool $wasSetByHand = false, bool $hasDownloads = false, bool $hasUnsuccessfulAttempt = false, string $amountDue = '10.00', bool $wasReplaced = false, bool $isNoLongerExpected = false): TransactionStateUpdater
     {
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturnCallback(static fn (string $sql) => match (true) {
             str_contains($sql, 'history.to_state_id') => $hasUnsuccessfulAttempt,
             str_contains($sql, 'state_machine_history') => $wasSetByHand,
             str_contains($sql, 'order_line_item_download') => $hasDownloads,
+            str_contains($sql, 'order_transaction other') => $isNoLongerExpected,
             str_contains($sql, 'order_transaction newer') => $wasReplaced,
             str_contains($sql, 'totalPrice') => $amountDue,
             default => $current,

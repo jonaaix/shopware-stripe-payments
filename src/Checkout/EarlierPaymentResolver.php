@@ -7,6 +7,7 @@ use Aaix\StripePayments\Payment\Payment;
 use Aaix\StripePayments\Payment\PaymentClaim;
 use Aaix\StripePayments\Payment\PaymentRepository;
 use Aaix\StripePayments\Payment\PaymentSynchronizer;
+use Aaix\StripePayments\Payment\TransactionStateUpdater;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Context;
 
@@ -18,6 +19,7 @@ final readonly class EarlierPaymentResolver
     public function __construct(
         private PaymentRepository $payments,
         private PaymentSynchronizer $synchronizer,
+        private TransactionStateUpdater $states,
         private LoggerInterface $logger,
     ) {
     }
@@ -29,7 +31,7 @@ final readonly class EarlierPaymentResolver
                 continue;
             }
             $payment = $this->synchronizer->refresh($payment);
-            if ($payment->status->isOpen() && !$payment->claimOn($amountDue)->blocks()) {
+            if ($payment->status->isOpen() && !$payment->staysPayable() && !$payment->claimOn($amountDue)->blocks()) {
                 $payment = $this->cancel($payment);
             }
             $claim = $payment->claimOn($amountDue);
@@ -53,10 +55,14 @@ final readonly class EarlierPaymentResolver
 
             try {
                 $current = $this->synchronizer->refresh($payment);
-                if ($current->status->isOpen() && !$current->claimOn($current->amount)->blocks()) {
+                $isLeft = $current->status->isOpen() && !$current->claimOn($current->amount)->blocks();
+                if ($isLeft && !$current->staysPayable()) {
                     $this->cancel($current);
                 }
                 $this->synchronizer->sync($payment, $context);
+                if ($isLeft && $current->staysPayable()) {
+                    $this->states->leave($payment->orderTransactionId, $context);
+                }
             } catch (StripeException $e) {
                 $this->logger->error('An open Stripe payment could not be closed.', ['orderId' => $orderId, 'paymentIntent' => $payment->intentRef, 'reason' => $e->getMessage()]);
             }

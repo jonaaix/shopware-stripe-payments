@@ -2,12 +2,14 @@
 
 namespace Aaix\StripePayments\Payment;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Content\Flow\Dispatching\Action\SendMailAction;
 use Shopware\Core\Content\MailTemplate\Subscriber\MailSendSubscriberConfig;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
+use Shopware\Core\Checkout\Order\OrderStates;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Uuid\Uuid;
@@ -108,6 +110,13 @@ final readonly class TransactionStateUpdater
         }
     }
 
+    public function leave(string $orderTransactionId, Context $context): void
+    {
+        if (\in_array($this->currentState($orderTransactionId), [OrderTransactionStates::STATE_OPEN, OrderTransactionStates::STATE_UNCONFIRMED], true)) {
+            $this->transition($orderTransactionId, OrderTransactionStates::STATE_CANCELLED, $context);
+        }
+    }
+
     public function currentState(string $orderTransactionId): ?string
     {
         $state = $this->connection->fetchOne(
@@ -191,13 +200,34 @@ final readonly class TransactionStateUpdater
 
         $isNews = match ($target) {
             OrderTransactionStates::STATE_UNCONFIRMED => false,
-            OrderTransactionStates::STATE_PAID => $hadInstructions
+            OrderTransactionStates::STATE_PARTIALLY_PAID => !$this->isNoLongerExpected($payment),
+            OrderTransactionStates::STATE_PAID => !$this->isNoLongerExpected($payment) && ($hadInstructions
                 || $current === OrderTransactionStates::STATE_IN_PROGRESS
                 || $this->hasUnsuccessfulAttempt($payment->orderId)
-                || $this->hasDownloads($payment->orderId),
+                || $this->hasDownloads($payment->orderId)),
             default => true,
         };
         $this->transition($payment->orderTransactionId, $target, $isNews ? $context : self::withoutMails($context));
+    }
+
+    private function isNoLongerExpected(Payment $payment): bool
+    {
+        return (bool) $this->connection->fetchOne(
+            'SELECT 1 FROM `order` INNER JOIN state_machine_state state ON state.id = `order`.state_id
+             WHERE `order`.id = :order AND `order`.version_id = :version AND state.technical_name = :cancelled
+             UNION
+             SELECT 1 FROM order_transaction other INNER JOIN state_machine_state state ON state.id = other.state_id
+             WHERE other.order_id = :order AND other.version_id = :version AND other.id <> :transaction AND state.technical_name IN (:settled)
+             LIMIT 1',
+            [
+                'order' => Uuid::fromHexToBytes($payment->orderId),
+                'version' => Uuid::fromHexToBytes(Defaults::LIVE_VERSION),
+                'transaction' => Uuid::fromHexToBytes($payment->orderTransactionId),
+                'cancelled' => OrderStates::STATE_CANCELLED,
+                'settled' => self::SETTLED,
+            ],
+            ['settled' => ArrayParameterType::STRING],
+        );
     }
 
     private function hasUnsuccessfulAttempt(string $orderId): bool
