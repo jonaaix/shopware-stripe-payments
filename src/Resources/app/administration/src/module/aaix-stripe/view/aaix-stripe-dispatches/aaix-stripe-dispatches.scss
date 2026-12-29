@@ -1,0 +1,43 @@
+.aaix-stripe-dispatches {
+    display: grid;
+    gap: 16px;
+
+    & > .mt-banner {
+        margin: 0;
+    }
+
+    &__next {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-left: auto;
+        color: var(--color-text-secondary-default);
+    }
+
+    &__failure {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+    }
+
+    &__table td {
+        height: 64px;
+    }
+
+    &__detail {
+        font-size: 12px;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    &__more {
+        justify-self: center;
+    }
+}

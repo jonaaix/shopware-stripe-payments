@@ -1,0 +1,9 @@
+<sw-modal variant="small" :title="$t('aaix-stripe.dispatch.resendTitle', { period })" :is-loading="isSending" @modal-close="$emit('close')">
+    <mt-banner v-if="dispatch.status === 'sent'" variant="attention">{{ $t('aaix-stripe.dispatch.resendHint') }}</mt-banner>
+    <aaix-stripe-recipient-field v-model:value="recipients" :error="recipientError" :disabled="isSending" />
+
+    <template #modal-footer>
+        <mt-button variant="secondary" size="small" @click="$emit('close')">{{ $t('global.default.cancel') }}</mt-button>
+        <mt-button variant="primary" size="small" :disabled="!recipients.length || isSending" @click="send">{{ $t('aaix-stripe.dispatch.resend') }}</mt-button>
+    </template>
+</sw-modal>

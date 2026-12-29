@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transacties",
             "payouts": "Uitbetalingen",
+            "dispatches": "DATEV-verzending",
             "settings": "Instellingen"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "Past een klantnummer niet bij de rekeninglengte, dan geldt de verzamelrekening."
             }
         },
+        "dispatch": {
+            "title": "DATEV-verzending",
+            "automatic": "Automatisch per e-mail verzenden",
+            "off": "Automatisch verzenden is uitgeschakeld.",
+            "offHint": "Laat de shop het DATEV-bestand naar je boekhouder sturen.",
+            "recipients": "Ontvangers",
+            "addRecipient": "E-mailadres toevoegen",
+            "invalidRecipient": "Controleer de e-mailadressen. Er zijn er maximaal tien mogelijk.",
+            "intervalLabel": "Interval",
+            "interval": {
+                "daily": "Dagelijks",
+                "weekly": "Wekelijks",
+                "monthly": "Maandelijks",
+                "quarterly": "Per kwartaal"
+            },
+            "delayDays": "Dagen na de periode",
+            "sendTime": "Tijd (Duitse tijd)",
+            "firstPeriod": "Eerste periode",
+            "nextPeriod": "Volgende periode",
+            "nextTitle": "Volgende verzending op {day} om {time}",
+            "nextText": "Bevat alle boekingen van {period}.",
+            "dueTitle": "Eén periode is al aan de beurt | {count} perioden zijn al aan de beurt",
+            "dueText": "Na het opslaan verzendt de shop de boekingen van {period} binnen enkele minuten. | Na het opslaan verzendt de shop binnen enkele minuten één e-mail per periode, in totaal {period}.",
+            "saved": "DATEV-verzending opgeslagen.",
+            "switchedOff": "Automatische DATEV-verzending uitgeschakeld.",
+            "test": "Testmail verzenden",
+            "testSent": "Testmail verzonden naar {recipient}.",
+            "editTemplate": "E-mailsjabloon bewerken",
+            "setUp": "Verzending instellen",
+            "startedAt": "Verzending",
+            "period": "Periode",
+            "bookings": "Boekingen",
+            "statusLabel": "Status",
+            "sentAutomatically": "Automatisch",
+            "sentBy": "Door {name}",
+            "noMail": "Geen e-mail",
+            "download": "DATEV-bestand downloaden",
+            "resend": "Opnieuw verzenden",
+            "resendTitle": "Opnieuw verzenden: {period}",
+            "resendHint": "Dit bestand is al eens verzonden. Als het een tweede keer wordt geïmporteerd, zijn de boekingen dubbel.",
+            "resent": "Verzonden: {period}.",
+            "nothingSent": "Er zijn geen boekingen in {period}, daarom is er geen e-mail verzonden.",
+            "failedTitle": "Niet verzonden: {period}",
+            "overdueTitle": "De verzending is te laat",
+            "overdueText": "De geplande taken van de shop worden niet uitgevoerd. De verzending volgt zodra ze weer draaien.",
+            "empty": "Nog geen verzendingen",
+            "emptyHint": "Hier staat elk verzonden DATEV-bestand.",
+            "loadError": "Verzendlogboek niet geladen",
+            "status": {
+                "waiting": "Gepland",
+                "retry": "Nieuwe poging om {time}",
+                "sending": "Wordt verzonden",
+                "sent": "Verzonden",
+                "resent": "Opnieuw verzonden",
+                "empty": "Geen boekingen",
+                "failed": "Mislukt"
+            }
+        },
         "payment": {
             "title": "Stripe-betaling",
             "sync": "Vernieuwen",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "Er is intussen elders een terugbetaling gedaan. Het beschikbare bedrag is bijgewerkt.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Er is niets terugbetaald. Stripe meldt: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "Het is onduidelijk of de terugbetaling is gelukt. Probeer het opnieuw, er wordt niet dubbel terugbetaald.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe heeft de terugbetalingen niet geleverd: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe heeft de terugbetalingen niet geleverd: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "Een instelling van de DATEV-verzending is ongeldig.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "Deze verzending bestaat niet meer.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "Er zijn geen boekingen in deze periode.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "Deze periode wordt op dit moment verzonden.",
+            "AAIX_STRIPE__MAIL_DISABLED": "Het verzenden van e-mails is in deze shop uitgeschakeld.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "Het e-mailsjabloon voor de DATEV-verzending is verwijderd.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "De e-mail is niet verzonden: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "De verzending is onderbroken. Vraag de ontvangers of de e-mail is aangekomen voordat je hem opnieuw verzendt."
         },
         "rule": {
             "group": "Stripe",

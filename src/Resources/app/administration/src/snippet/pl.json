@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transakcje",
             "payouts": "Wypłaty",
+            "dispatches": "Wysyłka DATEV",
             "settings": "Ustawienia"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "Jeśli numer klienta nie pasuje do długości kont, używane jest konto zbiorcze."
             }
         },
+        "dispatch": {
+            "title": "Wysyłka DATEV",
+            "automatic": "Wysyłaj automatycznie e-mailem",
+            "off": "Automatyczna wysyłka jest wyłączona.",
+            "offHint": "Pozwól sklepowi wysyłać plik DATEV do biura rachunkowego.",
+            "recipients": "Odbiorcy",
+            "addRecipient": "Dodaj adres e-mail",
+            "invalidRecipient": "Sprawdź adresy e-mail. Możesz podać maksymalnie dziesięć.",
+            "intervalLabel": "Częstotliwość",
+            "interval": {
+                "daily": "Codziennie",
+                "weekly": "Co tydzień",
+                "monthly": "Co miesiąc",
+                "quarterly": "Co kwartał"
+            },
+            "delayDays": "Dni po końcu okresu",
+            "sendTime": "Godzina (czas niemiecki)",
+            "firstPeriod": "Pierwszy okres",
+            "nextPeriod": "Następny okres",
+            "nextTitle": "Następna wysyłka {day} o {time}",
+            "nextText": "Zawiera wszystkie zapisy za okres {period}.",
+            "dueTitle": "Jeden okres już czeka na wysyłkę | Okresy czekające już na wysyłkę: {count}",
+            "dueText": "Po zapisaniu sklep w ciągu kilku minut wyśle zapisy za okres {period}. | Po zapisaniu sklep w ciągu kilku minut wyśle osobny e-mail za każdy okres, łącznie {period}.",
+            "saved": "Zapisano ustawienia wysyłki DATEV.",
+            "switchedOff": "Wyłączono automatyczną wysyłkę DATEV.",
+            "test": "Wyślij e-mail testowy",
+            "testSent": "Wysłano e-mail testowy na adres {recipient}.",
+            "editTemplate": "Edytuj szablon e-maila",
+            "setUp": "Ustaw wysyłkę",
+            "startedAt": "Wysyłka",
+            "period": "Okres",
+            "bookings": "Zapisy",
+            "statusLabel": "Status",
+            "sentAutomatically": "Automatycznie",
+            "sentBy": "Przez: {name}",
+            "noMail": "Brak e-maila",
+            "download": "Pobierz plik DATEV",
+            "resend": "Wyślij ponownie",
+            "resendTitle": "Wyślij ponownie: {period}",
+            "resendHint": "Ten plik został już wysłany. Jeśli zostanie zaimportowany drugi raz, zapisy będą podwójne.",
+            "resent": "Wysłano: {period}.",
+            "nothingSent": "W okresie {period} nie ma zapisów, dlatego nie wysłano e-maila.",
+            "failedTitle": "Nie wysłano: {period}",
+            "overdueTitle": "Wysyłka jest opóźniona",
+            "overdueText": "Zaplanowane zadania sklepu nie są wykonywane. Wysyłka nastąpi, gdy tylko znów zaczną działać.",
+            "empty": "Brak wysyłek",
+            "emptyHint": "Tutaj pojawi się każdy wysłany plik DATEV.",
+            "loadError": "Nie wczytano dziennika wysyłek",
+            "status": {
+                "waiting": "Zaplanowano",
+                "retry": "Kolejna próba o {time}",
+                "sending": "Wysyłanie",
+                "sent": "Wysłano",
+                "resent": "Wysłano ponownie",
+                "empty": "Brak zapisów",
+                "failed": "Niepowodzenie"
+            }
+        },
         "payment": {
             "title": "Płatność Stripe",
             "sync": "Odśwież",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "W międzyczasie dokonano zwrotu w innym miejscu. Kwota możliwa do zwrotu została zaktualizowana.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Niczego nie zwrócono. Komunikat Stripe: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "Nie wiadomo, czy zwrot się powiódł. Spróbuj ponownie, zwrot nie zostanie wykonany dwa razy.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe nie przekazał zwrotów: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe nie przekazał zwrotów: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "Jedno z ustawień wysyłki DATEV jest nieprawidłowe.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "Ta wysyłka już nie istnieje.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "W tym okresie nie ma zapisów.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "Ten okres jest właśnie wysyłany.",
+            "AAIX_STRIPE__MAIL_DISABLED": "Wysyłanie e-maili jest w tym sklepie wyłączone.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "Szablon e-maila wysyłki DATEV został usunięty.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "E-mail nie został wysłany: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "Wysyłka została przerwana. Zanim wyślesz e-mail ponownie, zapytaj odbiorców, czy dotarł."
         },
         "rule": {
             "group": "Stripe",

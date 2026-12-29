@@ -5,7 +5,7 @@ namespace Aaix\StripePayments\Payout;
 use Aaix\StripePayments\Transaction\Transaction;
 use Aaix\StripePayments\Transaction\TransactionKind;
 
-final readonly class MonthlyPayouts
+final readonly class PeriodPayouts
 {
     /**
      * @var array<string, Payout> by the reference of the payout
@@ -18,10 +18,10 @@ final readonly class MonthlyPayouts
     private array $payoutByTransaction;
 
     /**
-     * @param list<PayoutStatement> $statements   payouts of the month and later ones that pay out its transactions, newest first
-     * @param list<Transaction>     $transactions booked in the month, newest first
+     * @param list<PayoutStatement> $statements   payouts of the period and later ones that pay out its transactions, newest first
+     * @param list<Transaction>     $transactions booked in the period, newest first
      */
-    public function __construct(public BookingMonth $month, public array $statements, public array $transactions)
+    public function __construct(public BookingPeriod $period, public array $statements, public array $transactions)
     {
         $payouts = $payoutByTransaction = [];
         foreach ($statements as $statement) {

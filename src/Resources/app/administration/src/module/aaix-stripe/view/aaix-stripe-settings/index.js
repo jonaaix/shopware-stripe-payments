@@ -24,6 +24,7 @@ export default {
             isAccountModalOpen: false,
             accountToDelete: null,
             busyKey: null,
+            datevVersion: 0,
         };
     },
 

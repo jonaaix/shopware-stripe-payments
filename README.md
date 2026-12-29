@@ -31,7 +31,7 @@ Once a customer has paid, the work in the shop begins. This is what the plugin t
 |---|---|
 | **Partial refunds** | Any amount, right in the order |
 | **Payouts** | Broken down to the single order, with fees |
-| **DATEV export** | One finished booking batch per month |
+| **DATEV export** | Finished booking batches, sent automatically by e-mail if you like |
 | **Payment methods** | One by one in Shopware, each with its own name and rules |
 | **Risk and chargebacks** | 20 conditions in the Rule Builder |
 | **Connection to Stripe** | Directly from your shop, with no service in between |
@@ -53,6 +53,7 @@ Choose the month, export, send it on. Every payment, refund, chargeback, fee and
 - **Every payment finds its invoice.** The invoice number is in Belegfeld 1, so your tax advisor can match open items without asking you.
 - **Fees stand on their own.** Every Stripe fee is a booking of its own instead of vanishing in a lump sum.
 - **Accounts as your tax advisor wants them.** SKR 03, SKR 04 or your own numbers, entered once.
+- **Sent on its own if you like.** Daily, weekly, monthly or quarterly by e-mail, with a log of every dispatch.
 
 The file is an EXTF booking batch, format 700, for transactions in euros. Revenue and VAT still come from your invoices. It was
 checked field by field against the format DATEV publishes, but not imported into DATEV yet.

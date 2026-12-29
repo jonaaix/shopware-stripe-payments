@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transactions",
             "payouts": "Payouts",
+            "dispatches": "DATEV dispatch",
             "settings": "Settings"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "If a customer number does not fit the account length, the collective account applies."
             }
         },
+        "dispatch": {
+            "title": "DATEV dispatch",
+            "automatic": "Send automatically by e-mail",
+            "off": "Automatic dispatch is switched off.",
+            "offHint": "Let the shop send the DATEV file to your tax advisor.",
+            "recipients": "Recipients",
+            "addRecipient": "Add e-mail address",
+            "invalidRecipient": "Check the e-mail addresses. Up to ten are possible.",
+            "intervalLabel": "Interval",
+            "interval": {
+                "daily": "Daily",
+                "weekly": "Weekly",
+                "monthly": "Monthly",
+                "quarterly": "Quarterly"
+            },
+            "delayDays": "Days after period end",
+            "sendTime": "Time (German time)",
+            "firstPeriod": "First period",
+            "nextPeriod": "Next period",
+            "nextTitle": "Next dispatch on {day} at {time}",
+            "nextText": "Contains all bookings of {period}.",
+            "dueTitle": "One period is already due | {count} periods are already due",
+            "dueText": "After saving, the shop sends the bookings of {period} within a few minutes. | After saving, the shop sends one e-mail for each period within a few minutes, {period} in total.",
+            "saved": "DATEV dispatch saved.",
+            "switchedOff": "Automatic DATEV dispatch switched off.",
+            "test": "Send test e-mail",
+            "testSent": "Test e-mail sent to {recipient}.",
+            "editTemplate": "Edit e-mail template",
+            "setUp": "Set up dispatch",
+            "startedAt": "Dispatch",
+            "period": "Period",
+            "bookings": "Bookings",
+            "statusLabel": "Status",
+            "sentAutomatically": "Automatic",
+            "sentBy": "By {name}",
+            "noMail": "No e-mail",
+            "download": "Download DATEV file",
+            "resend": "Send again",
+            "resendTitle": "Send {period} again",
+            "resendHint": "This file has been sent before. If it is imported a second time, the bookings are duplicated.",
+            "resent": "{period} sent.",
+            "nothingSent": "There are no bookings in {period}, so no e-mail was sent.",
+            "failedTitle": "{period} was not sent",
+            "overdueTitle": "The dispatch is overdue",
+            "overdueText": "The scheduled tasks of the shop are not running. The dispatch follows as soon as they run again.",
+            "empty": "No dispatches yet",
+            "emptyHint": "Every DATEV file that was sent appears here.",
+            "loadError": "Dispatch log not loaded",
+            "status": {
+                "waiting": "Scheduled",
+                "retry": "Next attempt at {time}",
+                "sending": "Sending",
+                "sent": "Sent",
+                "resent": "Sent again",
+                "empty": "No bookings",
+                "failed": "Failed"
+            }
+        },
         "payment": {
             "title": "Stripe payment",
             "sync": "Refresh",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "A refund was made elsewhere in the meantime. The refundable amount is updated.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Nothing was refunded. Stripe says: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "It is unclear whether the refund went through. Try again, it will not refund twice.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe did not return the refunds: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe did not return the refunds: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "A setting of the DATEV dispatch is not valid.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "This dispatch does not exist any more.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "There are no bookings in this period.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "This period is being sent right now.",
+            "AAIX_STRIPE__MAIL_DISABLED": "Sending e-mails is switched off in this shop.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "The e-mail template of the DATEV dispatch was deleted.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "The e-mail was not sent: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "The dispatch was interrupted. Ask the recipients whether the e-mail arrived before you send it again."
         },
         "rule": {
             "group": "Stripe",

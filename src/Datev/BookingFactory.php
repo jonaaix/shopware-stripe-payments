@@ -2,8 +2,8 @@
 
 namespace Aaix\StripePayments\Datev;
 
-use Aaix\StripePayments\Payout\BookingMonth;
-use Aaix\StripePayments\Payout\MonthlyPayouts;
+use Aaix\StripePayments\Payout\BookingPeriod;
+use Aaix\StripePayments\Payout\PeriodPayouts;
 use Aaix\StripePayments\Payout\OrderReference;
 use Aaix\StripePayments\Payout\OrderReferenceReader;
 use Aaix\StripePayments\Transaction\Transaction;
@@ -30,7 +30,7 @@ final readonly class BookingFactory
     /**
      * @return list<Booking> oldest first
      */
-    public function create(MonthlyPayouts $payouts, DatevProfile $profile): array
+    public function create(PeriodPayouts $payouts, DatevProfile $profile): array
     {
         $references = $this->references->forPayouts($payouts);
         $bookings = [];
@@ -46,7 +46,7 @@ final readonly class BookingFactory
     /**
      * @return list<Booking>
      */
-    private function bookings(Transaction $transaction, MonthlyPayouts $payouts, ?OrderReference $reference, DatevProfile $profile): array
+    private function bookings(Transaction $transaction, PeriodPayouts $payouts, ?OrderReference $reference, DatevProfile $profile): array
     {
         $payout = $payouts->payoutOf($transaction);
         $payoutDay = $payout?->arrivalDay->format('d.m.Y');
@@ -63,7 +63,7 @@ final readonly class BookingFactory
             $amount,
             $profile->balanceAccount,
             $contraAccount,
-            BookingMonth::dayOf($transaction->createdAt),
+            BookingPeriod::dayOf($transaction->createdAt),
             $openItemNumbers[0] ?? $openItemNumbers[1] ?? '',
             $transaction->kind === TransactionKind::Payout
                 ? implode(' ', array_filter([$label, $payoutDay]))

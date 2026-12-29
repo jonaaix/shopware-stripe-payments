@@ -2,7 +2,7 @@
 
 namespace Aaix\StripePayments\Datev;
 
-use Aaix\StripePayments\Payout\BookingMonth;
+use Aaix\StripePayments\Payout\BookingPeriod;
 
 final readonly class BookingBatchFile
 {
@@ -15,9 +15,9 @@ final readonly class BookingBatchFile
     /**
      * @param list<Booking> $bookings
      */
-    public static function render(array $bookings, DatevProfile $profile, BookingMonth $month, \DateTimeImmutable $now): string
+    public static function render(array $bookings, DatevProfile $profile, BookingPeriod $period, \DateTimeImmutable $now): string
     {
-        $lines = [self::header($profile, $month, $now), self::columns(), ...array_map(self::row(...), $bookings)];
+        $lines = [self::header($profile, $period, $now), self::columns(), ...array_map(self::row(...), $bookings)];
         $content = implode('', array_map(static fn (array $fields) => implode(';', $fields) . "\r\n", $lines));
 
         return mb_convert_encoding($content, self::CHARSET, 'UTF-8');
@@ -26,17 +26,15 @@ final readonly class BookingBatchFile
     /**
      * @return list<string>
      */
-    private static function header(DatevProfile $profile, BookingMonth $month, \DateTimeImmutable $now): array
+    private static function header(DatevProfile $profile, BookingPeriod $period, \DateTimeImmutable $now): array
     {
-        $period = $month->period;
-
         return [
             self::text('EXTF'), '700', '21', self::text('Buchungsstapel'), '13', $now->format('YmdHisv'), '',
             self::text('RE'), self::text(''), self::text(''),
             (string) $profile->consultantNumber, (string) $profile->clientNumber,
-            $profile->fiscalYearStart($period->firstDay)->format('Ymd'), (string) $profile->accountNumberLength,
-            $period->firstDay->format('Ymd'), $period->lastDay->format('Ymd'),
-            self::text('Stripe ' . $month->value), self::text(''), '1', '0', '0', self::text('EUR'), '', self::text(''), '', '',
+            $profile->fiscalYearStart($period->days->firstDay)->format('Ymd'), (string) $profile->accountNumberLength,
+            $period->days->firstDay->format('Ymd'), $period->days->lastDay->format('Ymd'),
+            self::text('Stripe ' . $period->label()), self::text(''), '1', '0', '0', self::text('EUR'), '', self::text(''), '', '',
             self::text($profile->chartOfAccounts), '', '', self::text(''), self::text(''),
         ];
     }

@@ -24,17 +24,17 @@ final readonly class PayoutReader
     {
     }
 
-    public function month(Account $account, BookingMonth $month): MonthlyPayouts
+    public function read(Account $account, BookingPeriod $period): PeriodPayouts
     {
         try {
             $client = $this->clients->forAccount($account);
-            $transactions = $this->transactions($client, $month->period);
-            $statements = $this->statements($client, $month, $transactions);
+            $transactions = $this->transactions($client, $period->days);
+            $statements = $this->statements($client, $period, $transactions);
         } catch (StripeException $e) {
             throw TransactionException::unreadable($e->getMessage());
         }
 
-        return $this->withOrders($month, $statements, $transactions);
+        return $this->withOrders($period, $statements, $transactions);
     }
 
     /**
@@ -52,15 +52,15 @@ final readonly class PayoutReader
      *
      * @return list<PayoutStatement> newest first
      */
-    private function statements(StripeClient $client, BookingMonth $month, array $transactions): array
+    private function statements(StripeClient $client, BookingPeriod $period, array $transactions): array
     {
-        $payouts = $this->payouts($client, $month->period);
-        $isInMonth = static fn (Payout $payout) => $month->contains($payout->createdAt);
-        $statements = $this->breakDown($client, array_values(array_filter($payouts, $isInMonth)));
+        $payouts = $this->payouts($client, $period->days);
+        $isInPeriod = static fn (Payout $payout) => $period->contains($payout->createdAt);
+        $statements = $this->breakDown($client, array_values(array_filter($payouts, $isInPeriod)));
 
         $open = array_filter($transactions, static fn (Transaction $transaction) => $transaction->kind !== TransactionKind::Payout);
         $open = array_diff_key($open, ...array_column($statements, 'transactions'));
-        foreach (array_chunk(array_filter($payouts, static fn (Payout $payout) => !$isInMonth($payout)), self::LATER_PAYOUTS_PER_ROUND) as $later) {
+        foreach (array_chunk(array_filter($payouts, static fn (Payout $payout) => !$isInPeriod($payout)), self::LATER_PAYOUTS_PER_ROUND) as $later) {
             if ($open === []) {
                 break;
             }
@@ -141,7 +141,7 @@ final readonly class PayoutReader
      * @param list<PayoutStatement>      $statements
      * @param array<string, Transaction> $transactions
      */
-    private function withOrders(BookingMonth $month, array $statements, array $transactions): MonthlyPayouts
+    private function withOrders(BookingPeriod $period, array $statements, array $transactions): PeriodPayouts
     {
         $all = $transactions;
         foreach ($statements as $statement) {
@@ -150,8 +150,8 @@ final readonly class PayoutReader
         $matched = array_column($this->orders->match(array_values($all)), null, 'ref');
         $match = static fn (Transaction $transaction) => $matched[$transaction->ref];
 
-        return new MonthlyPayouts(
-            $month,
+        return new PeriodPayouts(
+            $period,
             array_map(static fn (PayoutStatement $statement) => new PayoutStatement($statement->payout, array_map($match, $statement->transactions)), $statements),
             array_map($match, array_values($transactions)),
         );

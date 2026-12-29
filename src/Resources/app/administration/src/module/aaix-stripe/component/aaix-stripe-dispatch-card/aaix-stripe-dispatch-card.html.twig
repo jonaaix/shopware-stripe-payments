@@ -1,0 +1,91 @@
+<mt-card class="aaix-stripe-dispatch-card" position-identifier="aaix-stripe-dispatch" :title="$t('aaix-stripe.dispatch.title')">
+    <template v-if="!isLoading && !loadErrorMessage && hasDatevProfile" #headerRight>
+        <mt-switch
+            :model-value="form.isActive"
+            :label="$t('aaix-stripe.dispatch.automatic')"
+            :disabled="!canEdit || isSaving"
+            remove-top-margin
+            @update:model-value="toggle"
+        />
+    </template>
+
+    <mt-select
+        v-if="accounts.length > 1"
+        v-model="accountId"
+        :label="$t('aaix-stripe.transaction.account')"
+        :options="accountOptions"
+        :disabled="isSaving"
+    />
+
+    <mt-skeleton-bar v-for="row in isLoading ? 3 : 0" :key="row" />
+
+    <mt-empty-state
+        v-if="!isLoading && loadErrorMessage"
+        icon="regular-exclamation-triangle"
+        :headline="$t('aaix-stripe.loadError')"
+        :description="loadErrorMessage"
+    >
+        <template #button>
+            <mt-button variant="primary" @click="load">{{ $t('aaix-stripe.retry') }}</mt-button>
+        </template>
+    </mt-empty-state>
+
+    <p v-else-if="!isLoading && !hasDatevProfile" class="aaix-stripe-dispatch-card__note">{{ $t('aaix-stripe.datev.setUpFirst') }}</p>
+    <p v-else-if="!isLoading && !form.isActive" class="aaix-stripe-dispatch-card__note">{{ $t('aaix-stripe.dispatch.off') }}</p>
+
+    <form v-else-if="!isLoading" @submit.prevent="save">
+        <aaix-stripe-recipient-field v-model:value="form.recipients" :error="fieldError('recipients')" :disabled="!canEdit" />
+        <div class="aaix-stripe-dispatch-card__fields">
+            <mt-select
+                v-model="form.interval"
+                :label="$t('aaix-stripe.dispatch.intervalLabel')"
+                :options="intervalOptions"
+                :error="fieldError('interval')"
+                :disabled="!canEdit"
+                required
+            />
+            <mt-number-field
+                v-model="form.delayDays"
+                :label="$t('aaix-stripe.dispatch.delayDays')"
+                :error="fieldError('delayDays')"
+                :disabled="!canEdit"
+                number-type="int"
+                :min="1"
+                :max="60"
+                required
+            />
+            <mt-select
+                v-model="form.sendTime"
+                :label="$t('aaix-stripe.dispatch.sendTime')"
+                :options="timeOptions"
+                :error="fieldError('sendTime')"
+                :disabled="!canEdit"
+                required
+            />
+            <mt-select
+                v-model="form.nextDay"
+                :label="$t(hasDispatches ? 'aaix-stripe.dispatch.nextPeriod' : 'aaix-stripe.dispatch.firstPeriod')"
+                :options="periodOptions"
+                :error="fieldError('nextDay')"
+                :disabled="!canEdit"
+                required
+            />
+        </div>
+
+        <mt-banner v-if="preview" class="aaix-stripe-dispatch-card__preview" :variant="preview.variant" :title="preview.title">{{ preview.text }}</mt-banner>
+
+        <div class="aaix-stripe-dispatch-card__actions">
+            <template v-if="canEdit">
+                <mt-button type="submit" variant="primary" :disabled="!isComplete" :is-loading="isSaving">{{ $t('global.default.save') }}</mt-button>
+                <mt-button variant="secondary" :is-loading="isTesting" @click="sendTest">{{ $t('aaix-stripe.dispatch.test') }}</mt-button>
+            </template>
+            <router-link
+                v-if="mailTemplateId && acl.can('mail_templates.viewer')"
+                class="aaix-stripe-dispatch-card__template"
+                :to="{ name: 'sw.mail.template.detail', params: { id: mailTemplateId } }"
+            >
+                {{ $t('aaix-stripe.dispatch.editTemplate') }}
+            </router-link>
+        </div>
+    </form>
+</mt-card>

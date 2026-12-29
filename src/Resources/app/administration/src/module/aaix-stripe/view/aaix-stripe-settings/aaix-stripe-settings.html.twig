@@ -109,7 +109,8 @@
             </div>
         </mt-card>
 
-        <aaix-stripe-datev-card :accounts="accounts" :can-edit="canEdit" />
+        <aaix-stripe-datev-card :accounts="accounts" :can-edit="canEdit" @saved="datevVersion += 1" />
+        <aaix-stripe-dispatch-card :key="datevVersion" :accounts="accounts" :can-edit="canEdit" />
     </template>
 
     <aaix-stripe-account-modal

@@ -4,18 +4,22 @@
     "aaix-stripe-payments": {
       "css": [],
       "dynamic": [
-        "/bundles/aaixstripepayments/administration/assets/index-BIgelJ1C.js",
-        "/bundles/aaixstripepayments/administration/assets/index-Crs8Pabu.js",
-        "/bundles/aaixstripepayments/administration/assets/index-DBcSluc7.js",
-        "/bundles/aaixstripepayments/administration/assets/index-CArh9nnM.js",
+        "/bundles/aaixstripepayments/administration/assets/index-Or_MzPte.js",
+        "/bundles/aaixstripepayments/administration/assets/index-DtYgRdrO.js",
+        "/bundles/aaixstripepayments/administration/assets/index-BBjQ9LFX.js",
+        "/bundles/aaixstripepayments/administration/assets/index-QDbY4DNv.js",
+        "/bundles/aaixstripepayments/administration/assets/index-BKltAC7z.js",
         "/bundles/aaixstripepayments/administration/assets/index-C_LReMyw.js",
-        "/bundles/aaixstripepayments/administration/assets/index-nYEmKMO2.js",
+        "/bundles/aaixstripepayments/administration/assets/index-DnvdyDCI.js",
+        "/bundles/aaixstripepayments/administration/assets/index-_GwB7wr9.js",
+        "/bundles/aaixstripepayments/administration/assets/index-BZzkWCl3.js",
+        "/bundles/aaixstripepayments/administration/assets/index-CuPHTfc8.js",
         "/bundles/aaixstripepayments/administration/assets/index-C7PLh04b.js",
         "/bundles/aaixstripepayments/administration/assets/index-DObX2Kn-.js",
         "/bundles/aaixstripepayments/administration/assets/index-CidvS_nb.js"
       ],
       "js": [
-        "/bundles/aaixstripepayments/administration/assets/aaix-stripe-payments-DvSOwRHw.js"
+        "/bundles/aaixstripepayments/administration/assets/aaix-stripe-payments-KmG1YMjF.js"
       ],
       "legacy": false,
       "preload": []

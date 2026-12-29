@@ -1,0 +1,30 @@
+.aaix-stripe-dispatch-card {
+    & .mt-switch.mt-switch {
+        margin-bottom: 0;
+    }
+
+    &__fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0 16px;
+    }
+
+    &__note {
+        color: var(--color-text-secondary-default);
+    }
+
+    &__preview.mt-banner {
+        margin: 0 0 24px;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__template {
+        margin-left: auto;
+    }
+}

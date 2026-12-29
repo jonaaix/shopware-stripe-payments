@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transaktionen",
             "payouts": "Auszahlungen",
+            "dispatches": "DATEV-Versand",
             "settings": "Einstellungen"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "Passt eine Kundennummer nicht zur Kontenlänge, gilt das Sammelkonto."
             }
         },
+        "dispatch": {
+            "title": "DATEV-Versand",
+            "automatic": "Automatisch per E-Mail senden",
+            "off": "Der automatische Versand ist ausgeschaltet.",
+            "offHint": "Lass den Shop die DATEV-Datei an deine Kanzlei senden.",
+            "recipients": "Empfänger",
+            "addRecipient": "E-Mail-Adresse hinzufügen",
+            "invalidRecipient": "Prüfe die E-Mail-Adressen. Bis zu zehn sind möglich.",
+            "intervalLabel": "Intervall",
+            "interval": {
+                "daily": "Täglich",
+                "weekly": "Wöchentlich",
+                "monthly": "Monatlich",
+                "quarterly": "Vierteljährlich"
+            },
+            "delayDays": "Tage nach Zeitraumende",
+            "sendTime": "Uhrzeit (deutsche Zeit)",
+            "firstPeriod": "Erster Zeitraum",
+            "nextPeriod": "Nächster Zeitraum",
+            "nextTitle": "Nächster Versand am {day} um {time} Uhr",
+            "nextText": "Enthält alle Buchungen vom {period}.",
+            "dueTitle": "Ein Zeitraum ist schon fällig | {count} Zeiträume sind schon fällig",
+            "dueText": "Nach dem Speichern sendet der Shop die Buchungen vom {period} in den nächsten Minuten. | Nach dem Speichern sendet der Shop in den nächsten Minuten je Zeitraum eine E-Mail, insgesamt {period}.",
+            "saved": "DATEV-Versand gespeichert.",
+            "switchedOff": "Automatischer DATEV-Versand ausgeschaltet.",
+            "test": "Testmail senden",
+            "testSent": "Testmail an {recipient} gesendet.",
+            "editTemplate": "E-Mail-Vorlage bearbeiten",
+            "setUp": "Versand einstellen",
+            "startedAt": "Versand",
+            "period": "Zeitraum",
+            "bookings": "Buchungen",
+            "statusLabel": "Status",
+            "sentAutomatically": "Automatisch",
+            "sentBy": "Von {name}",
+            "noMail": "Keine E-Mail",
+            "download": "DATEV-Datei herunterladen",
+            "resend": "Erneut senden",
+            "resendTitle": "{period} erneut senden",
+            "resendHint": "Diese Datei wurde schon einmal verschickt. Wird sie ein zweites Mal importiert, sind die Buchungen doppelt.",
+            "resent": "{period} gesendet.",
+            "nothingSent": "Im Zeitraum {period} gibt es keine Buchungen, deshalb ging keine E-Mail raus.",
+            "failedTitle": "{period} wurde nicht versendet",
+            "overdueTitle": "Der Versand ist überfällig",
+            "overdueText": "Die geplanten Aufgaben des Shops laufen gerade nicht. Der Versand wird nachgeholt, sobald sie wieder laufen.",
+            "empty": "Noch kein Versand",
+            "emptyHint": "Hier steht jede verschickte DATEV-Datei.",
+            "loadError": "Versandprotokoll nicht geladen",
+            "status": {
+                "waiting": "Geplant",
+                "retry": "Neuer Versuch um {time} Uhr",
+                "sending": "Wird versendet",
+                "sent": "Versendet",
+                "resent": "Erneut versendet",
+                "empty": "Keine Buchungen",
+                "failed": "Fehlgeschlagen"
+            }
+        },
         "payment": {
             "title": "Stripe-Zahlung",
             "sync": "Aktualisieren",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "Inzwischen wurde an anderer Stelle erstattet. Der erstattbare Betrag ist aktualisiert.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Es wurde nichts erstattet. Stripe meldet: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "Es ist unklar, ob die Erstattung angekommen ist. Versuche es erneut, es wird nicht doppelt erstattet.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe hat die Erstattungen nicht geliefert: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe hat die Erstattungen nicht geliefert: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "Eine Einstellung des DATEV-Versands ist ungültig.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "Diesen Versand gibt es nicht mehr.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "In diesem Zeitraum gibt es keine Buchungen.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "Dieser Zeitraum wird gerade versendet.",
+            "AAIX_STRIPE__MAIL_DISABLED": "Der E-Mail-Versand ist in diesem Shop ausgeschaltet.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "Die E-Mail-Vorlage für den DATEV-Versand wurde gelöscht.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "Die E-Mail wurde nicht versendet: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "Der Versand wurde unterbrochen. Frag bei den Empfängern nach, ob die E-Mail angekommen ist, bevor du sie erneut sendest."
         },
         "rule": {
             "group": "Stripe",

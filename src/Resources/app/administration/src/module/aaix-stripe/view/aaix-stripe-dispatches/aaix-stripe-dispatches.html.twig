@@ -1,0 +1,126 @@
+<div class="aaix-stripe-dispatches">
+    <div v-if="accounts.length" class="aaix-stripe-filters">
+        <mt-select
+            class="aaix-stripe-filters__account"
+            :model-value="accountId"
+            :options="accountOptions"
+            :aria-label="$t('aaix-stripe.transaction.account')"
+            @update:model-value="selectAccount"
+        />
+        <div class="aaix-stripe-dispatches__next">
+            <span v-if="next">{{ $t('aaix-stripe.dispatch.nextTitle', moment(next.dueAt)) }}</span>
+            <span v-else-if="!isLoading && !loadErrorMessage">{{ $t('aaix-stripe.dispatch.off') }}</span>
+            <mt-button variant="secondary" @click="openSettings">
+                <mt-icon name="regular-cog" size="16px" />
+                {{ $t('aaix-stripe.dispatch.setUp') }}
+            </mt-button>
+        </div>
+    </div>
+
+    <template v-if="!isLoading && !loadErrorMessage">
+        <mt-banner v-if="isOverdue" variant="attention" :title="$t('aaix-stripe.dispatch.overdueTitle')">{{ $t('aaix-stripe.dispatch.overdueText') }}</mt-banner>
+        <mt-banner
+            v-for="dispatch in unresolved"
+            :key="dispatch.id"
+            variant="critical"
+            :title="$t('aaix-stripe.dispatch.failedTitle', { period: periodName(dispatch) })"
+        >
+            <div class="aaix-stripe-dispatches__failure">
+                <span>{{ failureText(dispatch) }}</span>
+                <mt-button v-if="canEdit" variant="primary" size="small" @click="dispatchToSend = dispatch">{{ $t('aaix-stripe.dispatch.resend') }}</mt-button>
+            </div>
+        </mt-banner>
+    </template>
+
+    <div class="aaix-stripe-panel">
+        <mt-empty-state v-if="loadErrorMessage" icon="regular-exclamation-triangle" :headline="$t('aaix-stripe.dispatch.loadError')" :description="loadErrorMessage">
+            <template #button>
+                <mt-button variant="primary" @click="load">{{ $t('aaix-stripe.retry') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <mt-empty-state
+            v-else-if="!isLoading && !accounts.length"
+            icon="regular-credit-card"
+            :headline="$t('aaix-stripe.account.empty')"
+            :description="$t('aaix-stripe.account.emptyHint')"
+        >
+            <template #button>
+                <mt-button variant="primary" @click="$router.push({ name: 'aaix.stripe.index.settings' })">{{ $t('aaix-stripe.tab.settings') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <mt-empty-state
+            v-else-if="!isLoading && !dispatches.length"
+            icon="regular-envelope"
+            :headline="$t('aaix-stripe.dispatch.empty')"
+            :description="$t(next ? 'aaix-stripe.dispatch.emptyHint' : 'aaix-stripe.dispatch.offHint')"
+        >
+            <template v-if="!next" #button>
+                <mt-button variant="primary" @click="openSettings">{{ $t('aaix-stripe.dispatch.setUp') }}</mt-button>
+            </template>
+        </mt-empty-state>
+
+        <table v-else class="aaix-stripe-table aaix-stripe-dispatches__table" :aria-busy="isLoading">
+            <thead>
+                <tr>
+                    <th scope="col">{{ $t('aaix-stripe.dispatch.startedAt') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.dispatch.period') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.dispatch.recipients') }}</th>
+                    <th scope="col" class="is--figure">{{ $t('aaix-stripe.dispatch.bookings') }}</th>
+                    <th scope="col">{{ $t('aaix-stripe.dispatch.statusLabel') }}</th>
+                    <th scope="col"><span class="visually-hidden">{{ $t('aaix-stripe.dispatch.download') }}</span></th>
+                </tr>
+            </thead>
+            <tbody v-if="isLoading">
+                <tr v-for="row in 6" :key="row">
+                    <td colspan="6"><mt-skeleton-bar /></td>
+                </tr>
+            </tbody>
+            <tbody v-else>
+                <tr v-for="dispatch in dispatches" :key="dispatch.id">
+                    <td>
+                        <p class="is--strong">{{ startedAt(dispatch) }}</p>
+                        <p class="is--muted aaix-stripe-dispatches__detail">
+                            {{ dispatch.sentBy ? $t('aaix-stripe.dispatch.sentBy', { name: dispatch.sentBy }) : $t('aaix-stripe.dispatch.sentAutomatically') }}
+                        </p>
+                    </td>
+                    <td>{{ periodDays(dispatch) }}</td>
+                    <td>
+                        <template v-if="dispatch.status === 'empty'">{{ $t('aaix-stripe.dispatch.noMail') }}</template>
+                        <template v-else><p v-for="recipient in dispatch.recipients" :key="recipient">{{ recipient }}</p></template>
+                    </td>
+                    <td class="is--figure">{{ dispatch.bookingCount ?? '–' }}</td>
+                    <td>
+                        <mt-badge v-tooltip="{ message: failureText(dispatch), disabled: !dispatch.failure }" :variant="status(dispatch).variant">
+                            {{ status(dispatch).label }}
+                        </mt-badge>
+                    </td>
+                    <td class="is--figure">
+                        <div v-if="dispatch.status !== 'empty'" class="aaix-stripe-dispatches__actions">
+                            <button
+                                v-if="dispatch.bookingCount"
+                                v-tooltip="{ message: $t('aaix-stripe.dispatch.download') }"
+                                type="button"
+                                class="aaix-stripe-table__action"
+                                :aria-label="$t('aaix-stripe.dispatch.download')"
+                                @click="downloadFiles(dispatch)"
+                            >
+                                <mt-icon name="regular-download" size="16px" />
+                            </button>
+                            <sw-context-button v-if="canEdit" :disabled="!isFinished(dispatch) || undefined">
+                                <sw-context-menu-item @click="dispatchToSend = dispatch">{{ $t('aaix-stripe.dispatch.resend') }}</sw-context-menu-item>
+                            </sw-context-button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <mt-button v-if="hasMore && !isLoading" class="aaix-stripe-dispatches__more" variant="secondary" :is-loading="isLoadingMore" @click="loadMore">
+        {{ $t('aaix-stripe.transaction.loadMore') }}
+    </mt-button>
+
+    <aaix-stripe-dispatch-modal v-if="dispatchToSend" :dispatch="dispatchToSend" @close="dispatchToSend = null" @sent="onSent" />
+</div>

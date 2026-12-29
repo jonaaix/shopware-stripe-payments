@@ -3,11 +3,10 @@
 namespace Aaix\StripePayments\Administration;
 
 use Aaix\StripePayments\Account\AccountRepository;
-use Aaix\StripePayments\Datev\BookingBatchFile;
-use Aaix\StripePayments\Datev\BookingFactory;
 use Aaix\StripePayments\Datev\DatevException;
+use Aaix\StripePayments\Datev\DatevExporter;
 use Aaix\StripePayments\Datev\DatevProfileRepository;
-use Aaix\StripePayments\Payout\BookingMonth;
+use Aaix\StripePayments\Payout\BookingPeriod;
 use Aaix\StripePayments\Payout\OrderReferenceReader;
 use Aaix\StripePayments\Payout\PayoutReader;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,7 +22,7 @@ final readonly class PayoutController
         private OrderReferenceReader $references,
         private PayoutPresenter $presenter,
         private DatevProfileRepository $profiles,
-        private BookingFactory $bookings,
+        private DatevExporter $exporter,
     ) {
     }
 
@@ -36,7 +35,7 @@ final readonly class PayoutController
     public function month(string $accountId, string $month, Request $request): JsonResponse
     {
         $account = $this->accounts->get($accountId);
-        $payouts = $this->payouts->month($account, BookingMonth::fromString($month));
+        $payouts = $this->payouts->read($account, BookingPeriod::ofMonth($month));
 
         return new JsonResponse([
             ...$this->presenter->present($payouts, $this->references->forPayouts($payouts), $account, $request->query->getString('locale', 'en-GB')),
@@ -53,16 +52,12 @@ final readonly class PayoutController
     public function datev(string $accountId, string $month): JsonResponse
     {
         $account = $this->accounts->get($accountId);
-        $profile = $this->profiles->get($account->id);
-        $bookingMonth = BookingMonth::fromString($month);
-        $bookings = $this->bookings->create($this->payouts->month($account, $bookingMonth), $profile);
-        if ($bookings === []) {
+        $export = $this->exporter->export($account, BookingPeriod::ofMonth($month));
+        if ($export->files === []) {
             throw DatevException::nothingToExport();
         }
+        ['name' => $name, 'content' => $content] = $export->files[0];
 
-        return new JsonResponse([
-            'fileName' => 'EXTF_Stripe_' . $bookingMonth->value . '.csv',
-            'content' => base64_encode(BookingBatchFile::render($bookings, $profile, $bookingMonth, BookingMonth::dayOf(new \DateTimeImmutable()))),
-        ]);
+        return new JsonResponse(['fileName' => $name, 'content' => $content]);
     }
 }

@@ -23,6 +23,8 @@ export default {
 
     mixins: [Shopware.Mixin.getByName('aaix-stripe-error'), Shopware.Mixin.getByName('aaix-stripe-accounts')],
 
+    emits: ['saved'],
+
     props: {
         accounts: {
             type: Array,
@@ -106,6 +108,7 @@ export default {
             try {
                 await this.aaixStripeApiService.saveDatevProfile(this.accountId, { ...this.profile, chartOfAccounts: this.profile.chartOfAccounts ?? '' });
                 this.createNotificationSuccess({ message: this.$t('aaix-stripe.datev.saved') });
+                this.$emit('saved');
             } catch (error) {
                 this.invalidField = error.response?.data?.errors?.[0]?.meta?.parameters?.field ?? null;
                 if (!this.invalidField) {

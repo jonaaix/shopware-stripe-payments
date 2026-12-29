@@ -19,7 +19,7 @@ final readonly class OrderReferenceReader
     /**
      * @return array<string, OrderReference> by order id
      */
-    public function forPayouts(MonthlyPayouts $payouts): array
+    public function forPayouts(PeriodPayouts $payouts): array
     {
         $transactions = array_merge($payouts->transactions, ...array_column($payouts->statements, 'transactions'));
         $orderIds = array_values(array_unique(array_filter(array_column($transactions, 'orderId'))));

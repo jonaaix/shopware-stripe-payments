@@ -1,0 +1,12 @@
+<div class="aaix-stripe-recipient-field" @focusout="commit">
+    <sw-tagged-field
+        :value="value"
+        :label="$t('aaix-stripe.dispatch.recipients')"
+        :placeholder="$t('aaix-stripe.dispatch.addRecipient')"
+        :add-on-key="['enter', ',', ';', ' ']"
+        :disabled="disabled"
+        :error="error"
+        required
+        @update:value="update"
+    />
+</div>

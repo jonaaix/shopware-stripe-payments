@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transacciones",
             "payouts": "Transferencias",
+            "dispatches": "Envío DATEV",
             "settings": "Configuración"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "Si un número de cliente no encaja con la longitud de las cuentas, se usa la cuenta colectiva."
             }
         },
+        "dispatch": {
+            "title": "Envío DATEV",
+            "automatic": "Enviar automáticamente por correo electrónico",
+            "off": "El envío automático está desactivado.",
+            "offHint": "Deja que la tienda envíe el archivo DATEV a tu asesoría fiscal.",
+            "recipients": "Destinatarios",
+            "addRecipient": "Añadir dirección de correo",
+            "invalidRecipient": "Comprueba las direcciones de correo. Se admiten hasta diez.",
+            "intervalLabel": "Intervalo",
+            "interval": {
+                "daily": "Diario",
+                "weekly": "Semanal",
+                "monthly": "Mensual",
+                "quarterly": "Trimestral"
+            },
+            "delayDays": "Días tras el período",
+            "sendTime": "Hora (hora alemana)",
+            "firstPeriod": "Primer período",
+            "nextPeriod": "Período siguiente",
+            "nextTitle": "Próximo envío el {day} a las {time}",
+            "nextText": "Contiene todos los asientos de {period}.",
+            "dueTitle": "Un período ya ha vencido | {count} períodos ya han vencido",
+            "dueText": "Al guardar, la tienda envía los asientos de {period} en los próximos minutos. | Al guardar, la tienda envía un correo por cada período en los próximos minutos, {period} en total.",
+            "saved": "Envío DATEV guardado.",
+            "switchedOff": "Envío DATEV automático desactivado.",
+            "test": "Enviar correo de prueba",
+            "testSent": "Correo de prueba enviado a {recipient}.",
+            "editTemplate": "Editar plantilla de correo",
+            "setUp": "Configurar envío",
+            "startedAt": "Envío",
+            "period": "Período",
+            "bookings": "Asientos",
+            "statusLabel": "Estado",
+            "sentAutomatically": "Automático",
+            "sentBy": "Por {name}",
+            "noMail": "Sin correo",
+            "download": "Descargar archivo DATEV",
+            "resend": "Enviar de nuevo",
+            "resendTitle": "Enviar {period} de nuevo",
+            "resendHint": "Este archivo ya se ha enviado. Si se importa por segunda vez, los asientos quedarán duplicados.",
+            "resent": "Enviado: {period}.",
+            "nothingSent": "No hay asientos en {period}, por eso no se ha enviado ningún correo.",
+            "failedTitle": "No enviado: {period}",
+            "overdueTitle": "El envío está retrasado",
+            "overdueText": "Las tareas programadas de la tienda no se están ejecutando. El envío se hará en cuanto vuelvan a funcionar.",
+            "empty": "Aún no hay envíos",
+            "emptyHint": "Aquí aparece cada archivo DATEV enviado.",
+            "loadError": "Registro de envíos no cargado",
+            "status": {
+                "waiting": "Programado",
+                "retry": "Nuevo intento a las {time}",
+                "sending": "Enviando",
+                "sent": "Enviado",
+                "resent": "Enviado de nuevo",
+                "empty": "Sin asientos",
+                "failed": "Fallido"
+            }
+        },
         "payment": {
             "title": "Pago con Stripe",
             "sync": "Actualizar",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "Entretanto se ha hecho un reembolso en otro lugar. El importe reembolsable está actualizado.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "No se ha reembolsado nada. Respuesta de Stripe: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "No está claro si el reembolso se ha realizado. Inténtalo de nuevo, no se reembolsará dos veces.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe no ha devuelto los reembolsos: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe no ha devuelto los reembolsos: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "Un ajuste del envío DATEV no es válido.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "Este envío ya no existe.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "No hay asientos en este período.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "Este período se está enviando ahora mismo.",
+            "AAIX_STRIPE__MAIL_DISABLED": "El envío de correos está desactivado en esta tienda.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "Se ha eliminado la plantilla de correo del envío DATEV.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "El correo no se ha enviado: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "El envío se ha interrumpido. Pregunta a los destinatarios si les ha llegado el correo antes de enviarlo de nuevo."
         },
         "rule": {
             "group": "Stripe",

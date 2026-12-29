@@ -5,8 +5,8 @@ namespace Aaix\StripePayments\Tests\Payout;
 use Aaix\StripePayments\Account\Account;
 use Aaix\StripePayments\Account\SecretCipher;
 use Aaix\StripePayments\Api\StripeClientFactory;
-use Aaix\StripePayments\Payout\BookingMonth;
-use Aaix\StripePayments\Payout\MonthlyPayouts;
+use Aaix\StripePayments\Payout\BookingPeriod;
+use Aaix\StripePayments\Payout\PeriodPayouts;
 use Aaix\StripePayments\Payout\PayoutReader;
 use Aaix\StripePayments\Payout\PayoutState;
 use Aaix\StripePayments\Tests\StripeSamples as Sample;
@@ -151,7 +151,7 @@ final class PayoutReaderTest extends TestCase
     public function testRejectsAnInvalidMonth(): void
     {
         $this->expectException(TransactionException::class);
-        BookingMonth::fromString('2026-13');
+        BookingPeriod::ofMonth('2026-13');
     }
 
     /**
@@ -159,7 +159,7 @@ final class PayoutReaderTest extends TestCase
      * @param array<string, list<array<string, mixed>>> $contents      transactions by payout
      * @param list<array<string, mixed>>                $withoutPayout
      */
-    private function read(array $payouts, array $contents, array $withoutPayout = [], int $pageSize = 100): MonthlyPayouts
+    private function read(array $payouts, array $contents, array $withoutPayout = [], int $pageSize = 100): PeriodPayouts
     {
         $all = array_values(array_column(array_merge($withoutPayout, ...array_values($contents)), null, 'id'));
         $stripe = function (RequestInterface $request) use ($payouts, $contents, $all, $pageSize): PromiseInterface {
@@ -186,6 +186,6 @@ final class PayoutReaderTest extends TestCase
         $account = new Account('a', 'Shop', null, false, 'pk_test_1', $cipher->encrypt('sk_test_1'), '', null, null, [], null);
 
         return (new PayoutReader(new StripeClientFactory($cipher, new Client(['handler' => $stripe])), new OrderMatcher($connection)))
-            ->month($account, BookingMonth::fromString('2026-12'));
+            ->read($account, BookingPeriod::ofMonth('2026-12'));
     }
 }

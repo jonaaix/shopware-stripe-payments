@@ -5,6 +5,7 @@ namespace Aaix\StripePayments;
 use Aaix\StripePayments\Checkout\StripePaymentHandler;
 use Aaix\StripePayments\Migration\Migration1798394400AllowReopeningRefunds;
 use Aaix\StripePayments\Migration\Migration1798405260CreateRules;
+use Aaix\StripePayments\Migration\Migration1798475460AddDatevMailTemplate;
 use Doctrine\DBAL\Connection;
 use Shopware\Core\Framework\Plugin;
 use Shopware\Core\Framework\Plugin\Context\DeactivateContext;
@@ -26,10 +27,20 @@ final class AaixStripePayments extends Plugin
         }
 
         $connection = $this->connection();
-        foreach (['aaix_stripe_subscription_payment', 'aaix_stripe_datev_profile', 'aaix_stripe_payment', 'aaix_stripe_sales_channel', 'aaix_stripe_account'] as $table) {
+        $tables = [
+            'aaix_stripe_subscription_payment',
+            'aaix_stripe_datev_dispatch',
+            'aaix_stripe_datev_schedule',
+            'aaix_stripe_datev_profile',
+            'aaix_stripe_payment',
+            'aaix_stripe_sales_channel',
+            'aaix_stripe_account',
+        ];
+        foreach ($tables as $table) {
             $connection->executeStatement('DROP TABLE IF EXISTS ' . $table);
         }
         Migration1798405260CreateRules::removeUnused($connection);
+        Migration1798475460AddDatevMailTemplate::remove($connection);
         $connection->delete('state_machine_transition', ['id' => Uuid::fromHexToBytes(Migration1798394400AllowReopeningRefunds::TRANSITION_ID)]);
     }
 

@@ -8,6 +8,7 @@
         "tab": {
             "transactions": "Transazioni",
             "payouts": "Accrediti",
+            "dispatches": "Invio DATEV",
             "settings": "Impostazioni"
         },
         "account": {
@@ -151,6 +152,64 @@
                 "customerNumber": "Se un numero cliente non corrisponde alla lunghezza dei conti, vale il conto collettivo."
             }
         },
+        "dispatch": {
+            "title": "Invio DATEV",
+            "automatic": "Invia automaticamente per e-mail",
+            "off": "L’invio automatico è disattivato.",
+            "offHint": "Lascia che il negozio invii il file DATEV al tuo commercialista.",
+            "recipients": "Destinatari",
+            "addRecipient": "Aggiungi indirizzo e-mail",
+            "invalidRecipient": "Controlla gli indirizzi e-mail. Sono possibili al massimo dieci indirizzi.",
+            "intervalLabel": "Intervallo",
+            "interval": {
+                "daily": "Giornaliero",
+                "weekly": "Settimanale",
+                "monthly": "Mensile",
+                "quarterly": "Trimestrale"
+            },
+            "delayDays": "Giorni dopo il periodo",
+            "sendTime": "Ora (ora tedesca)",
+            "firstPeriod": "Primo periodo",
+            "nextPeriod": "Periodo successivo",
+            "nextTitle": "Prossimo invio il {day} alle {time}",
+            "nextText": "Contiene tutte le registrazioni del periodo {period}.",
+            "dueTitle": "Un periodo è già scaduto | {count} periodi sono già scaduti",
+            "dueText": "Dopo il salvataggio il negozio invia le registrazioni del periodo {period} nei prossimi minuti. | Dopo il salvataggio il negozio invia un’e-mail per ogni periodo nei prossimi minuti, in totale {period}.",
+            "saved": "Invio DATEV salvato.",
+            "switchedOff": "Invio DATEV automatico disattivato.",
+            "test": "Invia e-mail di prova",
+            "testSent": "E-mail di prova inviata a {recipient}.",
+            "editTemplate": "Modifica modello e-mail",
+            "setUp": "Configura invio",
+            "startedAt": "Invio",
+            "period": "Periodo",
+            "bookings": "Registrazioni",
+            "statusLabel": "Stato",
+            "sentAutomatically": "Automatico",
+            "sentBy": "Da {name}",
+            "noMail": "Nessuna e-mail",
+            "download": "Scarica file DATEV",
+            "resend": "Invia di nuovo",
+            "resendTitle": "Invia di nuovo {period}",
+            "resendHint": "Questo file è già stato inviato. Se viene importato una seconda volta, le registrazioni risultano doppie.",
+            "resent": "Inviato: {period}.",
+            "nothingSent": "Non ci sono registrazioni in {period}, quindi non è stata inviata alcuna e-mail.",
+            "failedTitle": "Non inviato: {period}",
+            "overdueTitle": "L’invio è in ritardo",
+            "overdueText": "Le attività pianificate del negozio non sono in esecuzione. L’invio avverrà non appena riprenderanno.",
+            "empty": "Ancora nessun invio",
+            "emptyHint": "Qui compare ogni file DATEV inviato.",
+            "loadError": "Registro degli invii non caricato",
+            "status": {
+                "waiting": "Pianificato",
+                "retry": "Nuovo tentativo alle {time}",
+                "sending": "Invio in corso",
+                "sent": "Inviato",
+                "resent": "Inviato di nuovo",
+                "empty": "Nessuna registrazione",
+                "failed": "Non riuscito"
+            }
+        },
         "payment": {
             "title": "Pagamento Stripe",
             "sync": "Aggiorna",
@@ -236,7 +295,15 @@
             "AAIX_STRIPE__REFUNDED_MEANWHILE": "Nel frattempo è stato effettuato un rimborso altrove. L’importo rimborsabile è aggiornato.",
             "AAIX_STRIPE__REFUND_NOT_CREATED": "Non è stato rimborsato nulla. Risposta di Stripe: {reason}",
             "AAIX_STRIPE__REFUND_UNKNOWN": "Non è chiaro se il rimborso sia andato a buon fine. Riprova, non verrà rimborsato due volte.",
-            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe non ha restituito i rimborsi: {reason}"
+            "AAIX_STRIPE__REFUNDS_UNREADABLE": "Stripe non ha restituito i rimborsi: {reason}",
+            "AAIX_STRIPE__INVALID_DATEV_SCHEDULE": "Un’impostazione dell’invio DATEV non è valida.",
+            "AAIX_STRIPE__DATEV_DISPATCH_NOT_FOUND": "Questo invio non esiste più.",
+            "AAIX_STRIPE__DATEV_NOTHING_TO_SEND": "In questo periodo non ci sono registrazioni.",
+            "AAIX_STRIPE__DATEV_DISPATCH_RUNNING": "Questo periodo è in corso di invio.",
+            "AAIX_STRIPE__MAIL_DISABLED": "L’invio di e-mail è disattivato in questo negozio.",
+            "AAIX_STRIPE__MAIL_TEMPLATE_MISSING": "Il modello e-mail dell’invio DATEV è stato eliminato.",
+            "AAIX_STRIPE__MAIL_NOT_SENT": "L’e-mail non è stata inviata: {reason}",
+            "AAIX_STRIPE__DATEV_DISPATCH_INTERRUPTED": "L’invio è stato interrotto. Chiedi ai destinatari se l’e-mail è arrivata prima di inviarla di nuovo."
         },
         "rule": {
             "group": "Stripe",

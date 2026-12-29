@@ -8,8 +8,8 @@ use Aaix\StripePayments\Datev\CustomerAccountSource;
 use Aaix\StripePayments\Datev\DatevException;
 use Aaix\StripePayments\Datev\DatevProfile;
 use Aaix\StripePayments\Datev\OpenItemNumber;
-use Aaix\StripePayments\Payout\BookingMonth;
-use Aaix\StripePayments\Payout\MonthlyPayouts;
+use Aaix\StripePayments\Payout\BookingPeriod;
+use Aaix\StripePayments\Payout\PeriodPayouts;
 use Aaix\StripePayments\Payout\OrderReferenceReader;
 use Aaix\StripePayments\Payout\Payout;
 use Aaix\StripePayments\Payout\PayoutStatement;
@@ -116,8 +116,8 @@ final class BookingBatchFileTest extends TestCase
 
     public function testBooksAroundMidnightInTheMonthOfTheTaxAdvisor(): void
     {
-        self::assertTrue(BookingMonth::fromString('2027-01')->contains(new \DateTimeImmutable('2026-12-31T23:30:00Z')));
-        self::assertFalse(BookingMonth::fromString('2026-12')->contains(new \DateTimeImmutable('2026-12-31T23:30:00Z')));
+        self::assertTrue(BookingPeriod::ofMonth('2027-01')->contains(new \DateTimeImmutable('2026-12-31T23:30:00Z')));
+        self::assertFalse(BookingPeriod::ofMonth('2026-12')->contains(new \DateTimeImmutable('2026-12-31T23:30:00Z')));
     }
 
     public function testLeavesOutOtherCurrencies(): void
@@ -168,7 +168,7 @@ final class BookingBatchFileTest extends TestCase
         yield 'customer account that is too long' => [['customerAccount' => 100000]];
     }
 
-    private function payout(): MonthlyPayouts
+    private function payout(): PeriodPayouts
     {
         $transactions = self::transactions([
             Sample::transaction('a', '2026-12-22T10:00:00Z', 'charge', 14890, 248, 'SP1'),
@@ -176,8 +176,8 @@ final class BookingBatchFileTest extends TestCase
             Sample::transaction('c', '2026-12-21T09:00:00Z', 'refund', -4500, 0, 'SP3'),
         ]);
 
-        return new MonthlyPayouts(
-            BookingMonth::fromString('2026-12'),
+        return new PeriodPayouts(
+            BookingPeriod::ofMonth('2026-12'),
             [new PayoutStatement(Payout::fromStripe(Sample::payout('po_1', '2026-12-24T01:00:00Z', 40374)), $transactions)],
             [...self::transactions([Sample::payoutTransaction('po_1', '2026-12-24T01:00:00Z', 40374)]), ...$transactions],
         );
@@ -186,9 +186,9 @@ final class BookingBatchFileTest extends TestCase
     /**
      * @param array<string, mixed> $transaction
      */
-    private function withoutPayout(array $transaction): MonthlyPayouts
+    private function withoutPayout(array $transaction): PeriodPayouts
     {
-        return new MonthlyPayouts(BookingMonth::fromString('2026-12'), [], self::transactions([$transaction]));
+        return new PeriodPayouts(BookingPeriod::ofMonth('2026-12'), [], self::transactions([$transaction]));
     }
 
     /**
@@ -211,7 +211,7 @@ final class BookingBatchFileTest extends TestCase
      *
      * @return list<list<string>>
      */
-    private function rows(MonthlyPayouts $payouts, array $changes = []): array
+    private function rows(PeriodPayouts $payouts, array $changes = []): array
     {
         $lines = \array_slice(explode("\r\n", mb_convert_encoding($this->render($payouts, $changes), 'UTF-8', 'Windows-1252')), 2, -1);
 
@@ -221,7 +221,7 @@ final class BookingBatchFileTest extends TestCase
     /**
      * @param array<string, mixed> $changes
      */
-    private function render(MonthlyPayouts $payouts, array $changes): string
+    private function render(PeriodPayouts $payouts, array $changes): string
     {
         $connection = $this->createStub(Connection::class);
         $connection->method('fetchAllKeyValue')->willReturn([md5('SP1') => '20001', md5('SP2') => '1234567', md5('SP3') => '70001', md5('SP4') => 'K-1']);
@@ -236,7 +236,7 @@ final class BookingBatchFileTest extends TestCase
         return BookingBatchFile::render(
             (new BookingFactory(new OrderReferenceReader($connection)))->create($payouts, $profile),
             $profile,
-            $payouts->month,
+            $payouts->period,
             new \DateTimeImmutable('2026-12-27T21:00:00Z'),
         );
     }

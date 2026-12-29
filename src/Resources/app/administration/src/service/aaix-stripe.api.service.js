@@ -74,6 +74,30 @@ class AaixStripeApiService extends ApiService {
         return this.request('put', `account/${accountId}/datev-profile`, profile);
     }
 
+    datevSchedule(accountId) {
+        return this.request('get', `account/${accountId}/datev-schedule`);
+    }
+
+    saveDatevSchedule(accountId, schedule) {
+        return this.request('put', `account/${accountId}/datev-schedule`, schedule);
+    }
+
+    sendDatevTest(accountId, interval) {
+        return this.request('post', `account/${accountId}/datev-schedule/test`, { interval });
+    }
+
+    datevDispatches(accountId, offset) {
+        return this.request('get', `account/${accountId}/datev-dispatches`, undefined, { offset });
+    }
+
+    datevDispatchFiles(dispatchId) {
+        return this.request('get', `datev-dispatch/${dispatchId}/files`);
+    }
+
+    sendDatevDispatch(dispatchId, recipients) {
+        return this.request('post', `datev-dispatch/${dispatchId}/send`, { recipients });
+    }
+
     async request(method, path, data, params = {}) {
         const response = await this.httpClient.request({
             method,

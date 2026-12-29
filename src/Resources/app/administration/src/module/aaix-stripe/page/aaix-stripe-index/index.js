@@ -10,7 +10,7 @@ export default {
 
     computed: {
         tabs() {
-            return ['transactions', 'payouts', 'settings'].map((view) => {
+            return ['transactions', 'payouts', 'dispatches', 'settings'].map((view) => {
                 const name = `aaix.stripe.index.${view}`;
 
                 return { name, label: this.$t(`aaix-stripe.tab.${view}`), onClick: () => this.$router.push({ name }) };

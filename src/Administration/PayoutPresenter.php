@@ -4,8 +4,8 @@ namespace Aaix\StripePayments\Administration;
 
 use Aaix\StripePayments\Account\Account;
 use Aaix\StripePayments\Payment\MinorUnits;
-use Aaix\StripePayments\Payout\BookingMonth;
-use Aaix\StripePayments\Payout\MonthlyPayouts;
+use Aaix\StripePayments\Payout\BookingPeriod;
+use Aaix\StripePayments\Payout\PeriodPayouts;
 use Aaix\StripePayments\Payout\OrderReference;
 use Aaix\StripePayments\Payout\PayoutStatement;
 use Aaix\StripePayments\Transaction\Transaction;
@@ -22,11 +22,11 @@ final readonly class PayoutPresenter
      *
      * @return array<string, mixed>
      */
-    public function present(MonthlyPayouts $payouts, array $references, Account $account, string $localeCode): array
+    public function present(PeriodPayouts $payouts, array $references, Account $account, string $localeCode): array
     {
         $present = fn (Transaction $transaction) => [
             ...$this->transactions->present($transaction, $account, $localeCode),
-            'bookedOn' => BookingMonth::dayOf($transaction->createdAt)->format('Y-m-d'),
+            'bookedOn' => BookingPeriod::dayOf($transaction->createdAt)->format('Y-m-d'),
             'invoiceNumbers' => ($references[$transaction->orderId ?? ''] ?? null)?->invoiceNumbers ?? [],
             'lacksOrder' => $transaction->lacksOrder(),
             'paymentRef' => $transaction->intentRef,
@@ -47,7 +47,7 @@ final readonly class PayoutPresenter
                 'transactions' => array_map($present, $statement->transactions),
             ], $payouts->statements),
             'withoutPayout' => array_map($present, $withoutPayout),
-            'nextPayoutFrom' => $withoutPayout === [] ? null : BookingMonth::dayOf(max(array_column($withoutPayout, 'availableOn')))->format('Y-m-d'),
+            'nextPayoutFrom' => $withoutPayout === [] ? null : BookingPeriod::dayOf(max(array_column($withoutPayout, 'availableOn')))->format('Y-m-d'),
         ];
     }
 
